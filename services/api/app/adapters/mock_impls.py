@@ -126,37 +126,40 @@ class MockPronunciationScorer:
         return True
 
 
-def synthesize_from_schema(schema: dict[str, Any], depth: int = 0) -> Any:
+def synthesize_from_schema(schema: dict[str, Any], depth: int = 0, enum_offset: int = 0) -> Any:
     """由 JSON Schema 合成一個最小合法實例（供 mock 與測試使用）。
 
-    支援本專案規格用到的子集：object/required、enum、const、type 清單、
-    array、string/number/integer/boolean、anyOf/oneOf（取第一支）。
+    支援本專案規格用到的子集：object/required、enum（可輪替取值）、const、
+    type 清單、array（含 minItems 展開）、string/number/integer/boolean、
+    anyOf/oneOf（取第一支）。
     """
     if depth > 12:
         raise ValueError("schema 太深，疑似循環")
     if "const" in schema:
         return schema["const"]
     if "enum" in schema:
-        return schema["enum"][0]
+        values = schema["enum"]
+        return values[enum_offset % len(values)]
     if "anyOf" in schema:
-        return synthesize_from_schema(schema["anyOf"][0], depth + 1)
+        return synthesize_from_schema(schema["anyOf"][0], depth + 1, enum_offset)
     if "oneOf" in schema:
-        return synthesize_from_schema(schema["oneOf"][0], depth + 1)
+        return synthesize_from_schema(schema["oneOf"][0], depth + 1, enum_offset)
     if "type" in schema:
         types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         chosen = next((t for t in types if t != "null"), "object")
-        return _synthesize_typed(chosen, schema, depth)
+        return _synthesize_typed(chosen, schema, depth, enum_offset)
     if "properties" in schema or "required" in schema:
-        return _synthesize_object(schema, depth)
+        return _synthesize_object(schema, depth, enum_offset)
     return None
 
 
-def _synthesize_typed(chosen: str, schema: dict[str, Any], depth: int) -> Any:
+def _synthesize_typed(chosen: str, schema: dict[str, Any], depth: int, enum_offset: int) -> Any:
     if chosen == "object":
-        return _synthesize_object(schema, depth)
+        return _synthesize_object(schema, depth, enum_offset)
     if chosen == "array":
         item = schema.get("items", {})
-        return [synthesize_from_schema(item, depth + 1)]
+        count = max(1, int(schema.get("minItems", 1)))
+        return [synthesize_from_schema(item, depth + 1, enum_offset=i) for i in range(count)]
     if chosen == "string":
         fmt = schema.get("format")
         if fmt == "uuid":
@@ -175,11 +178,11 @@ def _synthesize_typed(chosen: str, schema: dict[str, Any], depth: int) -> Any:
     return None
 
 
-def _synthesize_object(schema: dict[str, Any], depth: int) -> dict[str, Any]:
+def _synthesize_object(schema: dict[str, Any], depth: int, enum_offset: int) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key in schema.get("required", []):
         prop = schema.get("properties", {}).get(key, {})
-        out[key] = synthesize_from_schema(prop, depth + 1)
+        out[key] = synthesize_from_schema(prop, depth + 1, enum_offset)
     return out
 
 

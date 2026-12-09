@@ -1,0 +1,370 @@
+"""翻譯（SSE）與對比解說（T1.04 FR-04；T1.07 FR-09）。"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import unicodedata
+from typing import Annotated, Any, Literal
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+from app.adapters.router import AllImplementationsFailedError
+from app.api.deps import (
+    AdaptersDep,
+    CurrentUser,
+    SessionDep,
+    daily_limit_dependency,
+)
+from app.core.errors import ApiError
+from app.db import tables
+from app.services import romanize as romanize_svc
+
+router = APIRouter(tags=["phrases"])
+
+TranslateLimit = Annotated[
+    None, Depends(daily_limit_dependency("translations", "daily_limit_translations"))
+]
+
+
+class TranslateRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    text: str = Field(min_length=1, max_length=200)
+    source_lang: str | None = None
+    targets: list[Literal["en", "ja", "ko", "es", "fr", "de"]] = Field(min_length=1, max_length=6)
+    register_: Literal["neutral", "formal", "casual"] = Field(default="neutral", alias="register")
+
+
+def normalize(s: str) -> str:
+    """docs/03 快取鍵 normalize：NFC、去首尾空白、連續空白合一。"""
+    return " ".join(unicodedata.normalize("NFC", s).strip().split())
+
+
+def text_hash(source_text: str, source_lang: str) -> str:
+    return hashlib.sha256(f"{normalize(source_text)}{source_lang}".encode()).hexdigest()
+
+
+def _sse(event: str, data: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+async def _get_or_create_phrase(
+    session: Any, text: str, source_lang: str, confidence: float | None
+) -> UUID:
+    thash = text_hash(text, source_lang)
+    stmt = (
+        pg_insert(tables.phrase)
+        .values(
+            phrase_id=uuid4(),
+            source_text=text,
+            source_lang=source_lang,
+            lang_confidence=confidence,
+            text_hash=thash,
+            origin="user",
+        )
+        .on_conflict_do_nothing(index_elements=["text_hash", "origin"])
+    )
+    await session.execute(stmt)
+    await session.commit()
+    row = (
+        await session.execute(
+            select(tables.phrase.c.phrase_id).where(
+                tables.phrase.c.text_hash == thash, tables.phrase.c.origin == "user"
+            )
+        )
+    ).scalar_one()
+    found: UUID = row
+    return found
+
+
+async def _get_or_create_variant(
+    session: Any,
+    phrase_id: UUID,
+    lang: str,
+    register: str,
+    text: str,
+    provider: str,
+    *,
+    is_source: bool,
+    romanization: str | None,
+    ipa: str | None,
+) -> UUID:
+    row = (
+        await session.execute(
+            select(tables.phrase_variant.c.variant_id).where(
+                tables.phrase_variant.c.phrase_id == phrase_id,
+                tables.phrase_variant.c.lang_code == lang,
+                tables.phrase_variant.c.register == register,
+                tables.phrase_variant.c.superseded_by.is_(None),
+            )
+        )
+    ).scalar_one_or_none()
+    if row is not None:
+        found: UUID = row
+        return found
+    variant_id = uuid4()
+    await session.execute(
+        pg_insert(tables.phrase_variant)
+        .values(
+            variant_id=variant_id,
+            phrase_id=phrase_id,
+            lang_code=lang,
+            register=register,
+            text=text,
+            romanization=romanization,
+            ipa=ipa,
+            is_source=is_source,
+            provider=provider,
+        )
+        .on_conflict_do_nothing()
+    )
+    await session.commit()
+    created: UUID = variant_id
+    return created
+
+
+async def _translate_one(
+    adapters: AdaptersDep, redis: Any, req: TranslateRequest, src: str, tgt: str, text: str
+) -> dict[str, Any]:
+    """單一目標語言：快取 → 模型 →拼音 → variant 持久化。"""
+    digest = hashlib.sha256(normalize(text).encode()).hexdigest()
+    cache_key = f"tr:{digest}:{src}:{tgt}:{req.register_}:v1"
+    cached = await redis.get(cache_key)
+    if cached is not None:
+        variant: dict[str, Any] = dict(json.loads(cached))
+        variant["cached"] = True
+        return variant
+
+    if src == tgt:
+        translated = text
+        provider = "source"
+    else:
+        tr_router = adapters["translate"]
+
+        async def call_translate(impl: Any) -> str:
+            result: str = await impl.translate(text, src, tgt, req.register_)
+            return result
+
+        def supports_pair(impl: Any) -> bool:
+            return bool(impl.supports(src, tgt))
+
+        translated, provider = await tr_router.execute(call_translate, capable=supports_pair)
+    roma = romanize_svc.romanize(translated, tgt)
+    ipa = romanize_svc.ipa_for(translated, tgt) if tgt in {"en", "es", "fr", "de"} else None
+    variant = {
+        "lang": tgt,
+        "text": translated,
+        "romanization": roma,
+        "ipa": ipa,
+        "register": req.register_,
+        "is_source": src == tgt,
+        "reviewed": False,
+        "provider": provider,
+    }
+    await redis.set(cache_key, json.dumps(variant, ensure_ascii=False), ex=60 * 60 * 24 * 30)
+    variant["cached"] = False
+    return variant
+
+
+@router.post("/phrases/translate")
+async def translate(
+    req: TranslateRequest,
+    user: CurrentUser,
+    _: TranslateLimit,
+    session: SessionDep,
+    adapters: AdaptersDep,
+) -> StreamingResponse:
+    redis = _redis_from(adapters)
+    text = req.text
+
+    # 語言偵測（FR-04.AC-3：信心 <0.8 或 <4 字元時 needs_confirmation）
+    if req.source_lang:
+        src, confidence, needs_confirmation = req.source_lang, 1.0, False
+    else:
+        detected, _lid_impl = await adapters["lid"].execute(lambda impl: impl.detect(text))
+        src, confidence = detected
+        needs_confirmation = confidence < 0.8 or len(text) < 4
+
+    async def stream() -> Any:
+        detected = {"lang": src, "confidence": confidence, "needs_confirmation": needs_confirmation}
+        yield _sse("detected", detected)
+        phrase_id = await _get_or_create_phrase(session, text, src, confidence)
+
+        # 並行只做「快取／模型」呼叫；DB 寫入在完成迴圈中序列執行
+        # （AsyncSession 不可並行共用）
+        async def run_target(tgt: str) -> tuple[str, dict[str, Any] | None, dict[str, Any] | None]:
+            try:
+                variant = await _translate_one(adapters, redis, req, src, tgt, text)
+            except AllImplementationsFailedError as exc:
+                reason = "timeout" if "timeout" in str(exc) else "provider_failed"
+                return tgt, None, {"lang": tgt, "code": reason, "retryable": True}
+            return tgt, variant, None
+
+        results = [asyncio.create_task(run_target(t)) for t in req.targets]
+        for fut in asyncio.as_completed(results):
+            _tgt, variant, error = await fut
+            if error is not None or variant is None:
+                yield _sse("variant_error", error or {"lang": _tgt, "code": "unknown"})
+                continue
+            variant["phrase_id"] = str(phrase_id)
+            variant["variant_id"] = str(
+                await _get_or_create_variant(
+                    session,
+                    phrase_id,
+                    variant["lang"],
+                    req.register_,
+                    variant["text"],
+                    variant["provider"],
+                    is_source=variant["is_source"],
+                    romanization=variant["romanization"],
+                    ipa=variant["ipa"],
+                )
+            )
+            yield _sse("variant", variant)
+        yield _sse("done", {"phrase_id": str(phrase_id)})
+
+    return StreamingResponse(
+        stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"}
+    )
+
+
+def _redis_from(adapters: AdaptersDep) -> Any:
+    # redis 經可覆寫的單例取得（測試以 fakeredis 注入）。
+    from app.api.deps import get_redis_singleton
+
+    return get_redis_singleton()
+
+
+# ── 對比解說（T1.07、FR-09） ─────────────────────────────────────────────────
+
+CONTRAST_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["explain_lang", "langs", "sections"],
+    "properties": {
+        "explain_lang": {"type": "string", "enum": ["zh-Hant", "en"]},
+        "langs": {"type": "array", "items": {"type": "string"}},
+        "summary": {"type": "string"},
+        "sections": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+                "type": "object",
+                "required": ["type", "title", "body"],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": ["word_order", "key_words", "politeness", "grammar", "culture"],
+                    },
+                    "title": {"type": "string"},
+                    "body": {"type": "string"},
+                },
+            },
+        },
+        "machine_generated": {"const": True},
+    },
+}
+
+
+@router.get("/phrases/{phrase_id}/contrast")
+async def contrast(
+    phrase_id: str,
+    langs: str,
+    user: CurrentUser,
+    session: SessionDep,
+    adapters: AdaptersDep,
+) -> dict[str, Any]:
+    from jsonschema import ValidationError, validate
+
+    target_langs = [lang.strip() for lang in langs.split(",") if lang.strip()]
+    if not target_langs:
+        raise ApiError(422, "validation_error", "langs 不可為空。")
+    phrase_row = (
+        await session.execute(select(tables.phrase).where(tables.phrase.c.phrase_id == phrase_id))
+    ).first()
+    if phrase_row is None:
+        raise ApiError(404, "not_found", "phrase 不存在。")
+
+    explain_lang = user["native_lang"]
+    sorted_langs = sorted(target_langs)
+
+    # 快取：contrast_note（UNIQUE phrase_id, explain_lang, langs）
+    row = (
+        await session.execute(
+            select(tables.contrast_note).where(
+                tables.contrast_note.c.phrase_id == phrase_id,
+                tables.contrast_note.c.explain_lang == explain_lang,
+                tables.contrast_note.c.langs == sorted_langs,
+            )
+        )
+    ).first()
+    if row is not None:
+        content = row.content
+        return dict(content) if not isinstance(content, dict) else content
+
+    # 組提示詞（docs/05 §4 範本）
+    variants = (
+        await session.execute(
+            select(tables.phrase_variant).where(
+                tables.phrase_variant.c.phrase_id == phrase_id,
+                tables.phrase_variant.c.lang_code.in_(target_langs),
+                tables.phrase_variant.c.superseded_by.is_(None),
+            )
+        )
+    ).mappings()
+    variant_lines = "\n".join(f"- {v['lang_code']}: {v['text']}" for v in variants)
+    system = (
+        "You are a precise multilingual linguistics tutor. Output ONLY JSON that matches "
+        "the provided JSON Schema. Write every explanation in the learner's native language. "
+        "Do not translate the example sentences themselves. Be factual; if unsure about a "
+        "nuance, omit it rather than guess."
+    )
+    user_prompt = (
+        f"Source sentence ({phrase_row.source_lang}): {phrase_row.source_text}\n"
+        f"Translations:\n{variant_lines}\n"
+        f"Learner's native language: {explain_lang}\n"
+        "Task:\n1. summary: one sentence on the most useful difference to notice.\n"
+        "2. sections: word_order and key_words are required; add politeness if formality "
+        "differs; grammar/culture only if clearly useful.\n"
+        "3. alignment: group words with the same meaning across languages.\n"
+        f"JSON Schema:\n{json.dumps(CONTRAST_SCHEMA, ensure_ascii=False)}"
+    )
+
+    llm_router = adapters["llm"]
+    last_error: Exception | None = None
+    result: dict[str, Any] | None = None
+    for _attempt in range(2):  # FR-09.AC-4：不合格重試一次
+        try:
+            raw, _provider = await llm_router.execute(
+                lambda impl: impl.complete_json(system, user_prompt, CONTRAST_SCHEMA)
+            )
+            validate(instance=raw, schema=CONTRAST_SCHEMA)
+            result = raw
+            break
+        except (ValidationError, AllImplementationsFailedError, ValueError) as exc:
+            last_error = exc
+            result = None
+    if result is None:
+        raise ApiError(503, "contrast_unavailable", "解說暫時無法產生。") from last_error
+
+    content = {**result, "machine_generated": True}
+    await session.execute(
+        pg_insert(tables.contrast_note)
+        .values(
+            note_id=uuid4(),
+            phrase_id=phrase_id,
+            explain_lang=explain_lang,
+            langs=sorted_langs,
+            content=content,
+            provider="llm",
+        )
+        .on_conflict_do_nothing()
+    )
+    await session.commit()
+    return content

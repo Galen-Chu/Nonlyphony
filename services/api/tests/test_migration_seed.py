@@ -91,11 +91,14 @@ def test_migrations_upgrade_and_seed(migrated_db: None) -> None:
         assert targets == 6  # en, ja, ko, es, fr, de
         assert set(topics) == {"daily", "travel", "work"}
 
-        # 冪等：再跑一次種子不會重複
+        # 冪等：再跑一次種子不會重複（只數種子來源的 official 片語，
+        # 端點測試可能另外產生 origin='user' 的片語）
         seed_run(DB_URL)
         with engine.connect() as conn:
             langs2 = conn.execute(text("SELECT count(*) FROM language")).scalar_one()
-            phrases2 = conn.execute(text("SELECT count(*) FROM phrase")).scalar_one()
+            phrases2 = conn.execute(
+                text("SELECT count(*) FROM phrase WHERE origin = 'official'")
+            ).scalar_one()
         assert langs2 == 7
         assert phrases2 == len(starter["phrases"]) * 2
     finally:

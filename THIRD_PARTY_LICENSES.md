@@ -17,8 +17,11 @@
 | PyJWT | MIT | 訪客 JWT |
 | httpx | BSD-3-Clause | 呼叫推論服務 |
 | redis | MIT | 快取與用量計數 |
+| jsonschema | MIT | 對比解說 JSON Schema 驗證（FR-09.AC-4） |
+| boto3 | Apache-2.0 | S3 相容物件儲存（TTS 音檔，FR-12） |
+| python-multipart | Apache-2.0 | 跟讀評分 multipart 上傳（FR-14） |
 
-開發相依：pytest（MIT）、pytest-asyncio（Apache-2.0）、ruff（MIT）、mypy（MIT）。
+開發相依：pytest（MIT）、pytest-asyncio（Apache-2.0）、ruff（MIT）、mypy（MIT）、fakeredis（BSD-3-Clause）、types-jsonschema（Apache-2.0）。
 
 ## scripts/eval（模型實測）
 

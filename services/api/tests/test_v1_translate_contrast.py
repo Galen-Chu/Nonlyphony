@@ -1,0 +1,201 @@
+"""T1.04：POST /v1/phrases/translate（FR-04，SSE）；T1.07：對比解說（FR-09）。"""
+
+from __future__ import annotations
+
+import json
+
+from fakeredis.aioredis import FakeRedis
+from fastapi.testclient import TestClient
+
+
+def parse_sse(text: str) -> list[tuple[str, dict]]:
+    events = []
+    for block in text.strip().split("\n\n"):
+        if not block.strip():
+            continue
+        event = ""
+        data = ""
+        for line in block.split("\n"):
+            if line.startswith("event:"):
+                event = line.removeprefix("event:").strip()
+            elif line.startswith("data:"):
+                data = line.removeprefix("data:").strip()
+        events.append((event, json.loads(data)))
+    return events
+
+
+def do_translate(
+    tc: TestClient, headers: dict[str, str], body: dict
+) -> tuple[int, list[tuple[str, dict]]]:
+    with tc.stream("POST", "/v1/phrases/translate", json=body, headers=headers) as resp:
+        status = resp.status_code
+        text = "".join(resp.iter_text())
+    return status, parse_sse(text)
+
+
+def test_sse_flow_detected_variants_done(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-04.AC-1：各語言以 SSE 逐一回傳；AC-4 輸入即目標語言 → 原文標示。"""
+    tc, _ = client
+    status, events = do_translate(
+        tc, auth_headers, {"text": "今天天氣很好", "targets": ["ja", "en", "es"]}
+    )
+    assert status == 200
+    names = [e for e, _ in events]
+    assert names[0] == "detected"
+    assert names[-1] == "done"
+    assert sorted(names[1:-1]) == ["variant", "variant", "variant"]
+
+    detected = events[0][1]
+    assert detected["lang"] == "zh-Hant"
+    assert detected["needs_confirmation"] is False
+
+    variants = {d["lang"]: d for _, d in events[1:-1]}
+    phrase_id = events[-1][1]["phrase_id"]
+    for lang in ("ja", "en", "es"):
+        v = variants[lang]
+        assert v["phrase_id"] == phrase_id
+        assert v["variant_id"]
+        assert v["cached"] is False
+        assert v["is_source"] is False
+    assert variants["ja"]["romanization"]  # FR-06：ja 拼音（假名情況）
+
+
+def test_source_lang_equal_target_is_source(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-04.AC-4：輸入語言即目標語言 → 顯示原文、不呼叫翻譯。"""
+    tc, _ = client
+    status, events = do_translate(
+        tc, auth_headers, {"text": "Nice to meet you", "targets": ["en", "ja"]}
+    )
+    assert status == 200
+    variants = {d["lang"]: d for _, d in events[1:-1]}
+    assert variants["en"]["is_source"] is True
+    assert variants["en"]["text"] == "Nice to meet you"
+    assert variants["en"]["provider"] == "source"
+    assert variants["ja"]["is_source"] is False
+
+
+def test_cache_hit_second_call(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-04.AC-6：相同句子與語言組合由快取回傳（cached: true）。"""
+    tc, _ = client
+    body = {"text": "請問車站怎麼走", "targets": ["ja"]}
+    _, events1 = do_translate(tc, auth_headers, body)
+    _, events2 = do_translate(tc, auth_headers, body)
+    assert events1[1][1]["cached"] is False
+    assert events2[1][1]["cached"] is True
+    assert events1[1][1]["variant_id"] == events2[1][1]["variant_id"]  # 同一 variant
+    assert events1[-1][1]["phrase_id"] == events2[-1][1]["phrase_id"]  # 同一 phrase
+
+
+def test_provider_failure_emits_variant_error(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-04.AC-7：某語言失敗 → variant_error，其他語言照常。"""
+    tc, _ = client
+    from app.adapters.router import AdapterRouter
+
+    class Broken:
+        name = "broken"
+
+        def supports(self, src: str, tgt: str) -> bool:
+            return True
+
+        async def translate(self, text: str, src: str, tgt: str, register: str = "neutral") -> str:
+            raise RuntimeError("boom")
+
+        async def healthcheck(self) -> bool:
+            return False
+
+    tc.app.state.adapters["translate"] = AdapterRouter("translate", [Broken()], timeout_s=1)
+    status, events = do_translate(tc, auth_headers, {"text": "你好", "targets": ["ja"]})
+    assert status == 200
+    assert events[1][0] == "variant_error"
+    assert events[1][1]["lang"] == "ja"
+    assert events[1][1]["retryable"] is True
+    assert events[-1][0] == "done"
+
+
+def test_validation_422(client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]) -> None:
+    tc, _ = client
+    resp = tc.post(
+        "/v1/phrases/translate",
+        json={"text": "", "targets": ["ja"]},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 422
+    resp = tc.post(
+        "/v1/phrases/translate",
+        json={"text": "x" * 201, "targets": ["ja"]},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 422
+
+
+def test_contrast_note_flow(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-09.AC-1/AC-2：contrast 回傳符合結構；AC-4 失敗重試一次後 503。"""
+    tc, _ = client
+    _, events = do_translate(
+        tc, auth_headers, {"text": "我喜歡在早上喝咖啡。", "targets": ["ja", "es"]}
+    )
+    phrase_id = events[-1][1]["phrase_id"]
+
+    resp = tc.get(
+        f"/v1/phrases/{phrase_id}/contrast", params={"langs": "ja,es"}, headers=auth_headers
+    )
+    assert resp.status_code == 200
+    note = resp.json()
+    assert note["machine_generated"] is True
+    assert note["explain_lang"] == "zh-Hant"  # 母語為 zh-Hant（AC-2）
+    section_types = {s["type"] for s in note["sections"]}
+    assert {"word_order", "key_words"} <= section_types  # docs/05：必含兩類
+    assert len(note["sections"]) >= 2
+
+    # 快取：第二次回傳同一份（contrast_note 命中）
+    resp2 = tc.get(
+        f"/v1/phrases/{phrase_id}/contrast", params={"langs": "ja,es"}, headers=auth_headers
+    )
+    assert resp2.status_code == 200
+    assert resp2.json() == note
+
+    resp404 = tc.get(
+        f"/v1/phrases/{phrase_id[:-1]}0/contrast", params={"langs": "ja"}, headers=auth_headers
+    )
+    assert resp404.status_code in (404, 422)
+
+
+def test_contrast_llm_failure_503(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-09.AC-4：LLM 不合格 → 重試一次 → 仍失敗 503。"""
+    tc, _ = client
+    _, events = do_translate(tc, auth_headers, {"text": "我們明天見。", "targets": ["ja"]})
+    phrase_id = events[-1][1]["phrase_id"]
+
+    from app.adapters.router import AdapterRouter
+
+    class BadLLM:
+        name = "bad-llm"
+        calls = 0
+
+        async def complete_json(self, system: str, user: str, schema: dict) -> dict:
+            BadLLM.calls += 1
+            return {"wrong": "shape"}  # 不符合 schema
+
+        def stream(self, system: str, user: str):  # pragma: no cover
+            raise NotImplementedError
+
+        async def healthcheck(self) -> bool:
+            return True
+
+    tc.app.state.adapters["llm"] = AdapterRouter("llm", [BadLLM()], timeout_s=5)
+    resp = tc.get(f"/v1/phrases/{phrase_id}/contrast", params={"langs": "ja"}, headers=auth_headers)
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "contrast_unavailable"
+    assert BadLLM.calls == 2  # 重試一次
