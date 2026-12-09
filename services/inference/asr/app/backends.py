@@ -37,7 +37,7 @@ class ModelBackend:
         if self._model is not None:
             return self._model
         try:
-            from faster_whisper import WhisperModel  # noqa: PLC0415
+            from faster_whisper import WhisperModel
         except ImportError as exc:  # pragma: no cover - 需 model extra
             raise RuntimeError("模型模式需要 pip install .[model]（faster-whisper）") from exc
         self._model = WhisperModel("large-v3", download_root=self.models_dir)
@@ -55,7 +55,7 @@ class ModelBackend:
         try:
             self._load()
             return True
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
 
 

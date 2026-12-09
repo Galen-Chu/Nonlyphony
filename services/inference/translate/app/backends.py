@@ -55,7 +55,7 @@ class ModelBackend:
         if self._pipeline is not None:
             return self._pipeline
         try:
-            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer  # noqa: PLC0415
+            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
         except ImportError as exc:  # pragma: no cover - 需 model extra
             raise RuntimeError(
                 "模型模式需要 pip install .[model]（torch/transformers）"
@@ -74,7 +74,7 @@ class ModelBackend:
 
     async def translate(self, text: str, src: str, tgt: str, register: str) -> str:
         tokenizer, model = self._load()  # pragma: no cover - 需 GPU 環境
-        import torch  # noqa: PLC0415
+        import torch
 
         inputs = tokenizer(f"<2{tgt}> {text}", return_tensors="pt")  # type: ignore[attr-defined]
         with torch.no_grad():
@@ -85,7 +85,7 @@ class ModelBackend:
         try:
             self._load()
             return True
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
 
 

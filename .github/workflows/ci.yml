@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: API（pytest、ruff、mypy）
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: nonlyphony
+          POSTGRES_USER: nonlyphony
+          POSTGRES_PASSWORD: nonlyphony
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nonlyphony"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL_TEST: postgresql+psycopg://nonlyphony:nonlyphony@localhost:5432/nonlyphony
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 安裝 services/api
+        working-directory: services/api
+        run: pip install -e ".[dev]"
+      - name: ruff
+        working-directory: services/api
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+      - name: mypy --strict
+        working-directory: services/api
+        run: python -m mypy app
+      - name: pytest（含 DB 整合測試）
+        working-directory: services/api
+        run: python -m pytest -q
+
+  confusion-rules:
+    name: 混淆點規則參考實作（78 項）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python -m pytest tests/confusion_rules -q
+
+  inference:
+    name: 推論服務（mock 契約測試）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 依序測試五個服務（各自獨立套件名 app）
+        run: |
+          pip install fastapi 'uvicorn[standard]' pydantic pytest httpx
+          for svc in translate tts asr pronounce llm; do
+            (cd services/inference/$svc && python -m pytest -q)
+          done
+
+  openapi:
+    name: openapi-check（客戶端與規格一致）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 驗證並重新產生客戶端
+        run: |
+          GEN=openapitools/openapi-generator-cli:v7.28.0
+          docker run --rm -v "$PWD:/local" $GEN validate -i /local/docs/api/openapi.yaml
+          docker run --rm -v "$PWD:/local" $GEN generate -i /local/docs/api/openapi.yaml \
+            -g typescript-axios -o /local/packages/api-client/ts \
+            --additional-properties=npmName=@nonlyphony/api-client,supportsES6=true,withSeparateModelsAndApi=true,apiPackage=apis,modelPackage=models
+          docker run --rm -v "$PWD:/local" $GEN generate -i /local/docs/api/openapi.yaml \
+            -g dart-dio -o /local/packages/api-client/dart \
+            --additional-properties=pubName=nonlyphony_api,serializableModels=false,nullSafe=true
+          rm -rf packages/api-client/ts/doc packages/api-client/dart/doc
+          git diff --exit-code -- packages/api-client
+
+  mobile:
+    name: App（flutter analyze、flutter test）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 產生 l10n 與 drift 程式碼
+        working-directory: apps/mobile
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+      - name: analyze
+        working-directory: apps/mobile
+        run: flutter analyze --no-fatal-infos
+      - name: test
+        working-directory: apps/mobile
+        run: flutter test
+
+  docker-build:
+    name: 容器建置（mock 階段）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 建置 api 與五個推論服務（mock target）
+        run: |
+          docker build -t nonlyphony-api services/api
+          for svc in translate tts asr pronounce llm; do
+            docker build --target mock -t nonlyphony-$svc services/inference/$svc
+          done

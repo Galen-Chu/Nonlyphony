@@ -61,7 +61,7 @@ class ModelBackend:
         if self._model is not None:
             return self._model
         try:
-            from transformers import AutoModelForTextToWaveform  # noqa: PLC0415
+            from transformers import AutoModelForTextToWaveform
         except ImportError as exc:  # pragma: no cover - 需 model extra
             raise RuntimeError("模型模式需要 pip install .[model]（torch/transformers）") from exc
         repo = {"kokoro-82m": "hexgrad/Kokoro-82M"}.get(self.name, "Qwen/Qwen3-TTS-0.6B")
@@ -78,7 +78,7 @@ class ModelBackend:
         try:
             self._load()
             return True
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
 
 

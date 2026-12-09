@@ -114,7 +114,7 @@ class ModelBackend:
         if self._model is not None:
             return self._model
         try:
-            from transformers import AutoModelForCTC, Wav2Vec2Processor  # noqa: PLC0415
+            from transformers import AutoModelForCTC, Wav2Vec2Processor
         except ImportError as exc:  # pragma: no cover - 需 model extra
             raise RuntimeError("模型模式需要 pip install .[model]（torch/transformers）") from exc
         repo = "facebook/wav2vec2-lv-60-espeak-cv-ft"
@@ -132,7 +132,7 @@ class ModelBackend:
         try:
             self._load()
             return True
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
 
 

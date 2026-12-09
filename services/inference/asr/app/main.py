@@ -7,7 +7,6 @@ GET  /health → {service, impl, healthy}
 from __future__ import annotations
 
 import logging
-import os
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field

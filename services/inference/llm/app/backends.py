@@ -15,7 +15,9 @@ from typing import Any, Protocol, runtime_checkable
 class LLMBackend(Protocol):
     name: str
 
-    async def complete_json(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]: ...
+    async def complete_json(
+        self, system: str, user: str, schema: dict[str, Any]
+    ) -> dict[str, Any]: ...
 
     def stream(self, system: str, user: str) -> AsyncIterator[str]: ...
 
@@ -106,7 +108,7 @@ class ModelBackend:
         if self._model is not None:
             return self._model
         try:
-            from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
+            from transformers import AutoModelForCausalLM, AutoTokenizer
         except ImportError as exc:  # pragma: no cover - 需 model extra
             raise RuntimeError("模型模式需要 pip install .[model]（torch/transformers）") from exc
         repo = os.environ.get("LLM_MODEL", "Qwen/Qwen3-8B")
@@ -130,7 +132,7 @@ class ModelBackend:
         try:
             self._load()
             return True
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
 
 

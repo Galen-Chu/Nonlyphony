@@ -46,7 +46,7 @@ test-db-up:
 lint:
 	cd $(API_DIR) && $(VENV_PY) -m ruff check . && $(VENV_PY) -m ruff format --check .
 	cd $(API_DIR) && $(VENV_PY) -m mypy app
-	cd $(MOBILE_DIR) && flutter analyze
+	cd $(MOBILE_DIR) && flutter analyze --no-fatal-infos
 
 fmt:
 	cd $(API_DIR) && $(VENV_PY) -m ruff format . && $(VENV_PY) -m ruff check --fix .

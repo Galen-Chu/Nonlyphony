@@ -1,0 +1,145 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appTitle => '不只譯';
+
+  @override
+  String get tabTranslate => '翻譯';
+
+  @override
+  String get tabReview => '複習';
+
+  @override
+  String get tabCards => '句卡';
+
+  @override
+  String get tabSettings => '設定';
+
+  @override
+  String get onboardingNativeTitle => '你的母語';
+
+  @override
+  String get onboardingNativeSubtitle => '解說與介面文字會使用這個語言。';
+
+  @override
+  String get nativeLangZhHant => '繁體中文';
+
+  @override
+  String get nativeLangEn => 'English';
+
+  @override
+  String get onboardingConsentTitle => '學習研究（選填）';
+
+  @override
+  String get onboardingConsentBody => '同意後，假名化的複習紀錄將用於改進多語學習設計。可隨時在設定中變更。';
+
+  @override
+  String get onboardingConsentAgree => '同意參與';
+
+  @override
+  String get onboardingConsentSkip => '略過';
+
+  @override
+  String get onboardingTargetsTitle => '選擇目標語言';
+
+  @override
+  String onboardingTargetsCount(Object count, Object max) {
+    return '已選 $count／$max';
+  }
+
+  @override
+  String onboardingTargetsCount_plural(Object count, Object max) {
+    return '$count/$max selected';
+  }
+
+  @override
+  String get onboardingTargetsTooFew => '至少選擇 2 種語言。';
+
+  @override
+  String get onboardingTargetsTooMany => '最多選擇 6 種語言。';
+
+  @override
+  String get onboardingStart => '開始學習';
+
+  @override
+  String get inputHint => '輸入任何語言的一句話';
+
+  @override
+  String charCount(Object count) {
+    return '$count／200';
+  }
+
+  @override
+  String get translateButton => '翻譯';
+
+  @override
+  String reviewDueToday(Object count) {
+    return '今日待複習：$count 張';
+  }
+
+  @override
+  String get reviewEmpty => '目前沒有到期卡片。翻譯並收藏一些句子吧！';
+
+  @override
+  String get cardsEmpty => '收藏的句卡會顯示在這裡。';
+
+  @override
+  String get settingsLearning => '學習';
+
+  @override
+  String get settingsNativeLang => '母語';
+
+  @override
+  String get settingsTargets => '目標語言';
+
+  @override
+  String get settingsShowIpa => '顯示 IPA 音標';
+
+  @override
+  String get settingsPrivacy => '隱私';
+
+  @override
+  String get settingsKeepRecordings => '保存錄音';
+
+  @override
+  String get settingsResearch => '參與學習研究';
+
+  @override
+  String get settingsDeleteLocalData => '刪除本機資料';
+
+  @override
+  String get settingsAbout => '關於';
+
+  @override
+  String get settingsVersion => '版本';
+
+  @override
+  String get settingsLicenses => '開源授權';
+
+  @override
+  String get machineGeneratedNotice => '機器產生，可能有誤';
+
+  @override
+  String get languageBadgeSource => '原文';
+
+  @override
+  String get darkModeSystem => '跟隨系統';
+
+  @override
+  String get darkModeLight => '淺色';
+
+  @override
+  String get darkModeDark => '深色';
+
+  @override
+  String get settingsAppearance => '外觀';
+}

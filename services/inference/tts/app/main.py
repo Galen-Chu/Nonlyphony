@@ -10,7 +10,6 @@ ko、de 無備援時，上層退回「暫無朗讀」並記錄（docs/06 §2）�
 from __future__ import annotations
 
 import logging
-import os
 
 from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field

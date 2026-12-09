@@ -9,7 +9,6 @@ espeak-ng（GPL-3.0）只以獨立程序呼叫（ADR-002），不連結進主程
 from __future__ import annotations
 
 import logging
-import os
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field

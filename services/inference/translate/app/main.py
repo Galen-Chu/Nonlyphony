@@ -10,7 +10,6 @@ INFERENCE_PROFILE=mock 時回傳確定性結果，不載入模型、不安裝推
 from __future__ import annotations
 
 import logging
-import os
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
