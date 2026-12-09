@@ -27,6 +27,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "fakeredis>=2.24",
+    "types-jsonschema>=4.23",
 ]
 
 [build-system]
