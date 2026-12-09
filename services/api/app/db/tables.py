@@ -129,6 +129,19 @@ pronunciation_attempt = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
 )
 
+translation_report = Table(
+    "translation_report",
+    metadata,
+    Column("report_id", Uuid, primary_key=True),
+    Column("variant_id", Uuid, nullable=False),
+    Column("user_id", Uuid, nullable=False),
+    Column("category", Text, nullable=False),
+    Column("note", Text),
+    Column("status", Text, nullable=False, server_default=text("'open'")),
+    Column("resolved_by", Uuid),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
+)
+
 usage_daily = Table(
     "usage_daily",
     metadata,

@@ -323,6 +323,138 @@ abstract class AppLocalizations {
   /// **'Original'**
   String get languageBadgeSource;
 
+  /// No description provided for @contrastButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get contrastButton;
+
+  /// No description provided for @contrastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare & contrast'**
+  String get contrastTitle;
+
+  /// No description provided for @contrastUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation temporarily unavailable'**
+  String get contrastUnavailable;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @sectionTypeWordOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Word order'**
+  String get sectionTypeWordOrder;
+
+  /// No description provided for @sectionTypeKeyWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Key words'**
+  String get sectionTypeKeyWords;
+
+  /// No description provided for @sectionTypePoliteness.
+  ///
+  /// In en, this message translates to:
+  /// **'Formality'**
+  String get sectionTypePoliteness;
+
+  /// No description provided for @sectionTypeGrammar.
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar'**
+  String get sectionTypeGrammar;
+
+  /// No description provided for @sectionTypeCulture.
+  ///
+  /// In en, this message translates to:
+  /// **'Culture'**
+  String get sectionTypeCulture;
+
+  /// No description provided for @reportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportButton;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a translation issue'**
+  String get reportTitle;
+
+  /// No description provided for @reportPickVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Which language has the issue?'**
+  String get reportPickVariant;
+
+  /// No description provided for @reportCategoryWrongMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong meaning'**
+  String get reportCategoryWrongMeaning;
+
+  /// No description provided for @reportCategoryUnnatural.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnatural'**
+  String get reportCategoryUnnatural;
+
+  /// No description provided for @reportCategoryWrongRomanization.
+  ///
+  /// In en, this message translates to:
+  /// **'Romanization error'**
+  String get reportCategoryWrongRomanization;
+
+  /// No description provided for @reportCategoryOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive'**
+  String get reportCategoryOffensive;
+
+  /// No description provided for @reportCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportCategoryOther;
+
+  /// No description provided for @reportNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional note (optional)'**
+  String get reportNoteHint;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get reportSubmit;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported, thank you'**
+  String get reportSent;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Report failed, try again later'**
+  String get reportFailed;
+
   /// No description provided for @darkModeSystem.
   ///
   /// In en, this message translates to:

@@ -17,6 +17,47 @@ class SseEvent {
   final Map<String, dynamic> data;
 }
 
+/// FR-09：對比解說（ContrastNote，docs/05）
+class ContrastNote {
+  const ContrastNote({
+    required this.explainLang,
+    required this.langs,
+    this.summary,
+    required this.sections,
+    required this.machineGenerated,
+  });
+
+  factory ContrastNote.fromJson(Map<String, dynamic> j) => ContrastNote(
+        explainLang: j['explain_lang'] as String,
+        langs: (j['langs'] as List).cast<String>(),
+        summary: j['summary'] as String?,
+        sections: (j['sections'] as List)
+            .map((s) => ContrastSection.fromJson(s as Map<String, dynamic>))
+            .toList(),
+        machineGenerated: j['machine_generated'] == true,
+      );
+
+  final String explainLang;
+  final List<String> langs;
+  final String? summary;
+  final List<ContrastSection> sections;
+  final bool machineGenerated;
+}
+
+class ContrastSection {
+  const ContrastSection({required this.type, required this.title, required this.body});
+
+  factory ContrastSection.fromJson(Map<String, dynamic> j) => ContrastSection(
+        type: j['type'] as String,
+        title: j['title'] as String,
+        body: j['body'] as String,
+      );
+
+  final String type;
+  final String title;
+  final String body;
+}
+
 class TranslateRequest {
   const TranslateRequest({
     required this.text,
@@ -108,6 +149,42 @@ class NonlyphonyApi {
       if (line.startsWith(prefix)) return line.substring(prefix.length).trim();
     }
     return null;
+  }
+
+  /// FR-09.AC-1：取得對比解說（503 → ApiException，App 顯示「解說暫時無法產生」）
+  Future<ContrastNote> getContrast(
+    String phraseId,
+    List<String> langs, {
+    required String token,
+  }) async {
+    final resp = await _client.get(
+      Uri.parse('$baseUrl/phrases/$phraseId/contrast?langs=${langs.join(',')}'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode == 503) {
+      throw ApiException(503, 'contrast_unavailable');
+    }
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'contrast failed');
+    }
+    return ContrastNote.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+  }
+
+  /// FR-08：回報翻譯錯誤（201 建立／200 已回報過，皆視為成功）
+  Future<void> reportVariant(
+    String variantId, {
+    required String category,
+    String? note,
+    required String token,
+  }) async {
+    final resp = await _client.post(
+      Uri.parse('$baseUrl/variants/$variantId/reports'),
+      headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+      body: jsonEncode({'category': category, if (note != null) 'note': note}),
+    );
+    if (resp.statusCode != 200 && resp.statusCode != 201) {
+      throw ApiException(resp.statusCode, 'report failed');
+    }
   }
 }
 

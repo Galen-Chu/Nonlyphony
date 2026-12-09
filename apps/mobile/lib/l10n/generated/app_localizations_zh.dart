@@ -132,6 +132,72 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageBadgeSource => '原文';
 
   @override
+  String get contrastButton => '對比';
+
+  @override
+  String get contrastTitle => '對比解說';
+
+  @override
+  String get contrastUnavailable => '解說暫時無法產生';
+
+  @override
+  String get retry => '重試';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get sectionTypeWordOrder => '語序';
+
+  @override
+  String get sectionTypeKeyWords => '關鍵詞';
+
+  @override
+  String get sectionTypePoliteness => '正式程度';
+
+  @override
+  String get sectionTypeGrammar => '文法';
+
+  @override
+  String get sectionTypeCulture => '文化';
+
+  @override
+  String get reportButton => '回報';
+
+  @override
+  String get reportTitle => '回報翻譯問題';
+
+  @override
+  String get reportPickVariant => '哪個語言的翻譯有問題？';
+
+  @override
+  String get reportCategoryWrongMeaning => '意思錯誤';
+
+  @override
+  String get reportCategoryUnnatural => '不自然';
+
+  @override
+  String get reportCategoryWrongRomanization => '拼音錯誤';
+
+  @override
+  String get reportCategoryOffensive => '冒犯性內容';
+
+  @override
+  String get reportCategoryOther => '其他';
+
+  @override
+  String get reportNoteHint => '補充說明（選填）';
+
+  @override
+  String get reportSubmit => '送出回報';
+
+  @override
+  String get reportSent => '已回報，感謝你';
+
+  @override
+  String get reportFailed => '回報失敗，請稍後再試';
+
+  @override
   String get darkModeSystem => '跟隨系統';
 
   @override

@@ -11,6 +11,7 @@ import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
+import 'contrast_panel.dart';
 import 'lang_badge.dart';
 import 'language_card.dart';
 
@@ -29,11 +30,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   String? _detectedLang;
   double? _confidence;
   bool _needsConfirmation = false;
-  // phrase_id 供 T1.08 對比面板與 T1.10 播放使用
-  // ignore: unused_field
-  String? _phraseId;
-  // ignore: unused_field
-  bool _done = false;
+  String? _phraseId; // done 事件回傳；對比面板（T1.08）使用
 
   @override
   void initState() {
@@ -58,7 +55,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           ),
           token: token,
         )
-        .listen(_onEvent, onError: (_) => _markAllPendingError(), onDone: () => _done = true);
+        .listen(_onEvent, onError: (_) => _markAllPendingError());
   }
 
   StreamSubscription<SseEvent>? _sub;
@@ -74,6 +71,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           final lang = event.data['lang'] as String;
           _views[lang] = VariantView(
             lang: lang,
+            variantId: event.data['variant_id'] as String?,
             text: event.data['text'] as String?,
             romanization: event.data['romanization'] as String?,
             ipa: event.data['ipa'] as String?,
@@ -87,7 +85,6 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               .copyWith(status: VariantStatus.error);
         case 'done':
           _phraseId = event.data['phrase_id'] as String?;
-          _done = true;
       }
     });
   }
@@ -157,6 +154,22 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                       '(${(_confidence ?? 0).toStringAsFixed(0)}%)',
               style: Theme.of(context).textTheme.labelSmall,
             ),
+          const SizedBox(height: Spacing.md),
+          // S04 工具列：對比解說（播放／收藏於 T1.10/T1.13 加入）
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.compare_arrows),
+              label: Text(l10n.contrastButton),
+              onPressed: _phraseId == null
+                  ? null
+                  : () => showContrastSheet(
+                        context,
+                        phraseId: _phraseId!,
+                        variants: views,
+                      ),
+            ),
+          ),
           const SizedBox(height: Spacing.lg),
           for (final view in views)
             Padding(

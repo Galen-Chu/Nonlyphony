@@ -199,3 +199,68 @@ def test_contrast_llm_failure_503(
     assert resp.status_code == 503
     assert resp.json()["code"] == "contrast_unavailable"
     assert BadLLM.calls == 2  # 重試一次
+
+
+def _translate_one_variant(tc: TestClient, headers: dict[str, str]) -> tuple[str, str]:
+    _, events = do_translate(tc, headers, {"text": "這個說法很自然。", "targets": ["ja"]})
+    variant = events[1][1]
+    return events[-1][1]["phrase_id"], variant["variant_id"]
+
+
+def test_report_variant_created_and_idempotent(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-08.AC-1：建立 TranslationReport（201）；AC-2 同人不重複（200）。"""
+    tc, _ = client
+    _, variant_id = _translate_one_variant(tc, auth_headers)
+
+    resp = tc.post(
+        f"/v1/variants/{variant_id}/reports",
+        json={"category": "wrong_meaning", "note": "語感不對"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 201
+    assert resp.json()["report_id"]
+
+    # 同一使用者同一 variant 重複回報 → 不重複建立
+    resp2 = tc.post(
+        f"/v1/variants/{variant_id}/reports",
+        json={"category": "other"},
+        headers=auth_headers,
+    )
+    assert resp2.status_code == 200
+    assert resp2.json()["status"] == "already_reported"
+
+
+def test_report_validation_and_not_found(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-08：類別必填且為枚舉、note ≤ 500、未知 variant 404。"""
+    tc, _ = client
+    _, variant_id = _translate_one_variant(tc, auth_headers)
+
+    resp = tc.post(
+        f"/v1/variants/{variant_id}/reports",
+        json={"category": "not_a_category"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 422
+
+    resp = tc.post(
+        f"/v1/variants/{variant_id}/reports",
+        json={"category": "other", "note": "x" * 501},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 422
+
+    unknown = "00000000-0000-0000-0000-000000000000"
+    resp = tc.post(
+        f"/v1/variants/{unknown}/reports",
+        json={"category": "other"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 404
+
+    # 未攜帶 Token → 401（回報需身分才能去重）
+    resp = tc.post(f"/v1/variants/{variant_id}/reports", json={"category": "other"})
+    assert resp.status_code in (401, 403)

@@ -1,4 +1,4 @@
-"""翻譯（SSE）與對比解說（T1.04 FR-04；T1.07 FR-09）。"""
+"""翻譯（SSE）、對比解說與回報（T1.04 FR-04；T1.07 FR-09；FR-08）。"""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -368,3 +368,48 @@ async def contrast(
     )
     await session.commit()
     return content
+
+
+# ── 回報翻譯錯誤（FR-08） ─────────────────────────────────────────────────────
+
+
+class ReportRequest(BaseModel):
+    category: Literal["wrong_meaning", "unnatural", "wrong_romanization", "offensive", "other"]
+    note: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/variants/{variant_id}/reports", status_code=201)
+async def report_variant(
+    variant_id: UUID,
+    req: ReportRequest,
+    user: CurrentUser,
+    session: SessionDep,
+) -> Any:
+    variant_row = (
+        await session.execute(
+            select(tables.phrase_variant.c.variant_id).where(
+                tables.phrase_variant.c.variant_id == variant_id
+            )
+        )
+    ).first()
+    if variant_row is None:
+        raise ApiError(404, "not_found", "譯文不存在。")
+
+    # UNIQUE (variant_id, user_id)：同一人同一譯文不重複建立（FR-08.AC-2）
+    stmt = (
+        pg_insert(tables.translation_report)
+        .values(
+            report_id=uuid4(),
+            variant_id=variant_id,
+            user_id=user["user_id"],
+            category=req.category,
+            note=req.note,
+        )
+        .on_conflict_do_nothing(index_elements=["variant_id", "user_id"])
+        .returning(tables.translation_report.c.report_id)
+    )
+    row = (await session.execute(stmt)).first()
+    await session.commit()
+    if row is None:
+        return JSONResponse({"status": "already_reported"}, status_code=200)
+    return {"report_id": str(row[0])}

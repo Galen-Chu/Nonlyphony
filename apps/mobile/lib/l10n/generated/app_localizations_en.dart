@@ -134,6 +134,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageBadgeSource => 'Original';
 
   @override
+  String get contrastButton => 'Compare';
+
+  @override
+  String get contrastTitle => 'Compare & contrast';
+
+  @override
+  String get contrastUnavailable => 'Explanation temporarily unavailable';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get sectionTypeWordOrder => 'Word order';
+
+  @override
+  String get sectionTypeKeyWords => 'Key words';
+
+  @override
+  String get sectionTypePoliteness => 'Formality';
+
+  @override
+  String get sectionTypeGrammar => 'Grammar';
+
+  @override
+  String get sectionTypeCulture => 'Culture';
+
+  @override
+  String get reportButton => 'Report';
+
+  @override
+  String get reportTitle => 'Report a translation issue';
+
+  @override
+  String get reportPickVariant => 'Which language has the issue?';
+
+  @override
+  String get reportCategoryWrongMeaning => 'Wrong meaning';
+
+  @override
+  String get reportCategoryUnnatural => 'Unnatural';
+
+  @override
+  String get reportCategoryWrongRomanization => 'Romanization error';
+
+  @override
+  String get reportCategoryOffensive => 'Offensive';
+
+  @override
+  String get reportCategoryOther => 'Other';
+
+  @override
+  String get reportNoteHint => 'Additional note (optional)';
+
+  @override
+  String get reportSubmit => 'Submit report';
+
+  @override
+  String get reportSent => 'Reported, thank you';
+
+  @override
+  String get reportFailed => 'Report failed, try again later';
+
+  @override
   String get darkModeSystem => 'Follow system';
 
   @override
