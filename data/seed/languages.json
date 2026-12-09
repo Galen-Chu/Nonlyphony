@@ -1,0 +1,9 @@
+[
+  { "lang_code": "zh-Hant", "name_en": "Traditional Chinese", "name_zh_hant": "繁體中文", "family": "sino-tibetan", "branch": "sinitic", "script": "Hant", "romanization": null, "is_target": false, "is_native_ui": true, "tts_supported": false, "asr_supported": true, "pronounce_supported": false },
+  { "lang_code": "en", "name_en": "English", "name_zh_hant": "英文", "family": "indo-european", "branch": "germanic", "script": "Latn", "romanization": "ipa", "is_target": true, "is_native_ui": true, "tts_supported": true, "asr_supported": true, "pronounce_supported": true },
+  { "lang_code": "de", "name_en": "German", "name_zh_hant": "德文", "family": "indo-european", "branch": "germanic", "script": "Latn", "romanization": "ipa", "is_target": true, "is_native_ui": false, "tts_supported": true, "asr_supported": true, "pronounce_supported": true },
+  { "lang_code": "es", "name_en": "Spanish", "name_zh_hant": "西班牙文", "family": "indo-european", "branch": "romance", "script": "Latn", "romanization": "ipa", "is_target": true, "is_native_ui": false, "tts_supported": true, "asr_supported": true, "pronounce_supported": true },
+  { "lang_code": "fr", "name_en": "French", "name_zh_hant": "法文", "family": "indo-european", "branch": "romance", "script": "Latn", "romanization": "ipa", "is_target": true, "is_native_ui": false, "tts_supported": true, "asr_supported": true, "pronounce_supported": true },
+  { "lang_code": "ja", "name_en": "Japanese", "name_zh_hant": "日文", "family": "japonic", "branch": "japanese", "script": "Jpan", "romanization": "hepburn", "is_target": true, "is_native_ui": false, "tts_supported": true, "asr_supported": true, "pronounce_supported": true },
+  { "lang_code": "ko", "name_en": "Korean", "name_zh_hant": "韓文", "family": "koreanic", "branch": "korean", "script": "Kore", "romanization": "revised", "is_target": true, "is_native_ui": false, "tts_supported": true, "asr_supported": true, "pronounce_supported": true }
+]

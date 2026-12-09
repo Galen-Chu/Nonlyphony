@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+build/
+
+# Node
+node_modules/
+
+# Flutter / Dart
+apps/mobile/.dart_tool/
+apps/mobile/.flutter-plugins*
+apps/mobile/.metadata
+apps/mobile/build/
+apps/mobile/lib/generated/
+*.iml
+.idea/
+
+# OpenAPI 產物暫存
+/tmp/
+
+# 環境與密鑰
+.env
+*.pem
+*.key
+
+# 作業系統
+.DS_Store
+Thumbs.db

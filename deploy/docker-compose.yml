@@ -1,0 +1,86 @@
+# Nonlyphony 不只譯 — 自架部署骨架（T0.01 / T2.14 依此實作）
+# 使用：cp .env.example .env && docker compose up -d
+# 無 GPU：設定 INFERENCE_PROFILE=cpu，並移除各推論服務的 deploy.resources 區塊。
+
+name: nonlyphony
+
+x-inference: &inference
+  restart: unless-stopped
+  networks: [internal]
+  env_file: .env
+  volumes:
+    - models:/models
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+services:
+  api:
+    build: ../services/api
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on: [postgres, redis, minio]
+    networks: [public, internal]
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nonlyphony
+      POSTGRES_USER: nonlyphony
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    networks: [internal]
+
+  minio:
+    image: minio/minio
+    command: server /data
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+    volumes:
+      - objects:/data
+    networks: [internal]
+
+  translate:
+    <<: *inference
+    build: ../services/inference/translate
+
+  tts:
+    <<: *inference
+    build: ../services/inference/tts
+
+  asr:
+    <<: *inference
+    build: ../services/inference/asr
+
+  pronounce:
+    <<: *inference
+    build: ../services/inference/pronounce
+
+  llm:
+    <<: *inference
+    build: ../services/inference/llm
+
+networks:
+  public: {}
+  internal:
+    internal: true   # 推論服務與資料庫不對外（NFR-08）
+
+volumes:
+  pgdata: {}
+  objects: {}
+  models: {}

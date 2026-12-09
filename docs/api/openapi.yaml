@@ -1,0 +1,773 @@
+openapi: 3.1.0
+info:
+  title: Nonlyphony 不只譯 API
+  version: 1.0.0
+  summary: 多語音翻譯學習系統後端 API
+  description: |
+    - 所有路徑以 `/v1` 開頭；回應 JSON，時間為 ISO 8601 UTC。
+    - 認證：Bearer JWT。訪客以 `POST /v1/auth/anonymous` 取得。
+    - 串流端點（翻譯、AI 家教）使用 Server-Sent Events（`text/event-stream`）。
+    - 複習排程（FSRS）在 App 端計算；伺服器只負責同步（`/v1/sync`）。
+    - 錯誤格式統一為 `Error`；超過每日用量回傳 `429` 與 `Retry-After`。
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://api.nonlyphony.example/v1
+    description: 官方服務（網址待定）
+  - url: http://localhost:8000/v1
+    description: 本機開發
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: settings
+  - name: server
+  - name: phrases
+  - name: voice
+  - name: learning
+  - name: tutor
+  - name: experiments
+  - name: admin
+
+paths:
+  /auth/anonymous:
+    post:
+      tags: [auth]
+      summary: 以裝置匿名 ID 取得訪客 Token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, native_lang]
+              properties:
+                device_id: { type: string, description: App 首次啟動產生的 UUID，伺服器只存雜湊 }
+                native_lang: { $ref: '#/components/schemas/NativeLang' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: 登入（FR-01，選用）。訪客 Token 一併送出時，伺服器合併訪客資料
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider]
+              properties:
+                provider: { type: string, enum: [google, apple, email] }
+                id_token: { type: string, description: Google 或 Apple 的 ID token }
+                email: { type: string, format: email }
+                magic_code: { type: string, description: Email 登入驗證碼 }
+                guest_token: { type: string, description: 目前的訪客 Token，用於合併 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
+        '202': { description: 已寄出 Email 驗證碼，需再次呼叫並帶 magic_code }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /me:
+    delete:
+      tags: [auth]
+      summary: 刪除帳號（30 天內完全刪除伺服器端個人資料）
+      responses:
+        '204': { description: 已排程刪除 }
+
+  /me/languages:
+    get:
+      tags: [settings]
+      summary: 讀取母語與目標語言
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LanguageSettings' } } } }
+    put:
+      tags: [settings]
+      summary: 更新母語與目標語言（FR-02）
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LanguageSettings' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LanguageSettings' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /me/consent:
+    put:
+      tags: [settings]
+      summary: 研究參與與錄音保存同意（FR-24、NFR-09）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                research: { type: boolean }
+                keep_recordings: { type: boolean }
+      responses:
+        '204': { description: OK }
+
+  /server/info:
+    get:
+      tags: [server]
+      summary: 伺服器資訊（FR-26 切換伺服器時驗證）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [api_version, target_languages, features]
+                properties:
+                  name: { type: string, example: Nonlyphony Official }
+                  api_version: { type: string, example: 1.0.0 }
+                  target_languages: { type: array, items: { $ref: '#/components/schemas/LangCode' } }
+                  native_languages: { type: array, items: { $ref: '#/components/schemas/NativeLang' } }
+                  features:
+                    type: object
+                    properties:
+                      contrast: { type: boolean }
+                      tutor: { type: boolean }
+                      asr: { type: boolean }
+                      pronunciation: { type: array, items: { $ref: '#/components/schemas/LangCode' }, description: 支援評分的語言 }
+                  daily_limits:
+                    type: [object, 'null']
+                    description: NULL 表示不設限（自架預設）
+                    properties:
+                      translations: { type: integer }
+                      pronunciation_checks: { type: integer }
+                      tutor_questions: { type: integer }
+
+  /languages:
+    get:
+      tags: [server]
+      summary: 語言清單與語系資訊（FR-03）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Language' } }
+
+  /phrases/translate:
+    post:
+      tags: [phrases]
+      summary: 一句多語翻譯（FR-04、FR-06、FR-07），以 SSE 串流回傳
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, targets]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 200 }
+                source_lang: { type: string, description: 使用者手動指定時才帶；否則自動偵測 }
+                targets: { type: array, minItems: 1, maxItems: 6, items: { $ref: '#/components/schemas/LangCode' } }
+                register: { type: string, enum: [neutral, formal, casual], default: neutral }
+      responses:
+        '200':
+          description: |
+            SSE 事件序列：
+            - `detected`：`{"lang":"zh-Hant","confidence":0.97,"needs_confirmation":false}`
+            - `variant`：`PhraseVariant`（每個目標語言一次，順序不保證）
+            - `variant_error`：`{"lang":"ko","code":"timeout","retryable":true}`
+            - `done`：`{"phrase_id":"…"}`
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /phrases/{phrase_id}/contrast:
+    get:
+      tags: [phrases]
+      summary: 對比解說（FR-09、FR-10）
+      parameters:
+        - $ref: '#/components/parameters/PhraseId'
+        - name: langs
+          in: query
+          required: true
+          schema: { type: string, example: 'ja,es' }
+          description: 逗號分隔的目標語言
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ContrastNote' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+
+  /phrases/{phrase_id}/confusions:
+    get:
+      tags: [phrases]
+      summary: 命中的混淆點規則（FR-11）
+      parameters:
+        - $ref: '#/components/parameters/PhraseId'
+        - name: langs
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ConfusionHit' } }
+
+  /phrasebook:
+    get:
+      tags: [phrases]
+      summary: 官方主題句庫（FR-20）
+      parameters:
+        - name: topic
+          in: query
+          schema: { type: string, enum: [travel, work, daily] }
+        - name: langs
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    phrase_id: { type: string, format: uuid }
+                    source_text: { type: string }
+                    topic: { type: string }
+                    variants: { type: array, items: { $ref: '#/components/schemas/PhraseVariant' } }
+
+  /variants/{variant_id}/audio:
+    get:
+      tags: [voice]
+      summary: 取得 TTS 音檔（FR-12）。回傳 302 轉址到物件儲存的簽名網址
+      parameters:
+        - $ref: '#/components/parameters/VariantId'
+        - name: speed
+          in: query
+          schema: { type: number, enum: [0.5, 0.75, 1.0, 1.25, 1.5], default: 1.0 }
+      responses:
+        '302': { description: 轉址到音檔（audio/mpeg） }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /variants/{variant_id}/pronunciation:
+    post:
+      tags: [voice]
+      summary: 跟讀評分（FR-14、FR-15）
+      parameters:
+        - $ref: '#/components/parameters/VariantId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio: { type: string, format: binary, description: 16 kHz mono，WAV 或 Opus，≤ 15 秒 }
+                keep_audio: { type: boolean, default: false }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PronunciationResult' } } } }
+        '409': { description: 此語言不支援評分（App 改為錄音回放對照） }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /variants/{variant_id}/reports:
+    post:
+      tags: [phrases]
+      summary: 回報翻譯錯誤（FR-08）
+      parameters:
+        - $ref: '#/components/parameters/VariantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category]
+              properties:
+                category: { type: string, enum: [wrong_meaning, unnatural, wrong_romanization, offensive, other] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '201': { description: 已建立 }
+        '200': { description: 已回報過（不重複建立） }
+
+  /asr:
+    post:
+      tags: [voice]
+      summary: 語音輸入轉文字（FR-05）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio: { type: string, format: binary }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text: { type: string }
+                  detected_lang: { type: string }
+                  confidence: { type: number }
+
+  /sync:
+    post:
+      tags: [learning]
+      summary: 同步句卡與複習紀錄（FR-01 登入者；FR-24 A/B 參與者上傳假名化紀錄）
+      description: 以 `card_id` 為鍵、`updated_at` 較新者為準；review_log 只增不改。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                since: { type: [string, 'null'], format: date-time, description: 上次同步時間 }
+                cards: { type: array, items: { $ref: '#/components/schemas/Card' } }
+                review_logs: { type: array, items: { $ref: '#/components/schemas/ReviewLog' } }
+      responses:
+        '200':
+          description: 回傳伺服器端較新的資料
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  server_time: { type: string, format: date-time }
+                  cards: { type: array, items: { $ref: '#/components/schemas/Card' } }
+                  review_logs: { type: array, items: { $ref: '#/components/schemas/ReviewLog' } }
+
+  /tutor/ask:
+    post:
+      tags: [tutor]
+      summary: AI 家教追問（FR-21），以 SSE 串流回答
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variant_id, question]
+              properties:
+                variant_id: { type: string, format: uuid }
+                question: { type: string, maxLength: 300 }
+                history:
+                  type: array
+                  maxItems: 6
+                  items:
+                    type: object
+                    properties:
+                      role: { type: string, enum: [user, assistant] }
+                      content: { type: string }
+      responses:
+        '200':
+          description: SSE：`delta`（文字片段）、`done`
+          content: { text/event-stream: { schema: { type: string } } }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /experiments/assignment:
+    get:
+      tags: [experiments]
+      summary: 取得 A/B 分組（FR-24）。未同意研究參與回傳 204
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exp_id: { type: string }
+                  group: { type: string, enum: [A, B] }
+                  min_langs: { type: integer }
+                  max_langs: { type: integer }
+                  delayed_test_after_days: { type: integer, example: 7 }
+        '204': { description: 未參與實驗 }
+
+  /admin/confusion-rules:
+    get:
+      tags: [admin]
+      summary: 混淆點規則清單（FR-23）
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ConfusionRule' } } } } }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [admin]
+      summary: 新增規則
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ConfusionRule' } } }
+      responses:
+        '201': { description: 已建立 }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/confusion-rules/{rule_id}:
+    patch:
+      tags: [admin]
+      summary: 編輯或停用規則
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ConfusionRule' } } }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/phrasebook:
+    post:
+      tags: [admin]
+      summary: 新增官方句庫句子與人工校對翻譯
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source_text, source_lang, topic]
+              properties:
+                source_text: { type: string }
+                source_lang: { type: string }
+                topic: { type: string, enum: [travel, work, daily] }
+                variants:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      lang: { $ref: '#/components/schemas/LangCode' }
+                      text: { type: string }
+                      romanization: { type: string }
+      responses:
+        '201': { description: 已建立 }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/reports:
+    get:
+      tags: [admin]
+      summary: 翻譯回報清單
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [open, fixed, rejected], default: open }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/reports/{report_id}:
+    patch:
+      tags: [admin]
+      summary: 處理回報；修正時寫入新 variant（provider = human）
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [fixed, rejected] }
+                corrected_text: { type: string }
+                corrected_romanization: { type: string }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/settings:
+    get:
+      tags: [admin]
+      summary: 用量上限與模型實作設定
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AdminSettings' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [admin]
+      summary: 更新用量上限、啟用或停用模型實作
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AdminSettings' } } }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/health:
+    get:
+      tags: [admin]
+      summary: 各模型服務健康狀態與延遲
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    capability: { type: string, enum: [translate, llm, tts, asr, pronounce, lid] }
+                    implementation: { type: string }
+                    healthy: { type: boolean }
+                    p95_ms: { type: integer }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/experiments/{exp_id}/export:
+    get:
+      tags: [admin]
+      summary: 匯出 A/B 指標資料（CSV，僅假名化 ID）
+      parameters:
+        - name: exp_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: CSV, content: { text/csv: { schema: { type: string } } } }
+        '403': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PhraseId:
+      name: phrase_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    VariantId:
+      name: variant_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    Error:
+      description: 錯誤
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    LangCode:
+      type: string
+      enum: [en, ja, ko, es, fr, de]
+      description: 目標語言（首批六種；新增語言由設定驅動）
+    NativeLang:
+      type: string
+      enum: [zh-Hant, en]
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: daily_limit_exceeded }
+        message: { type: string }
+        details: { type: object }
+    TokenResponse:
+      type: object
+      required: [access_token, expires_in, user_id, is_guest]
+      properties:
+        access_token: { type: string }
+        refresh_token: { type: string }
+        expires_in: { type: integer }
+        user_id: { type: string, format: uuid }
+        is_guest: { type: boolean }
+    LanguageSettings:
+      type: object
+      required: [native_lang, targets]
+      properties:
+        native_lang: { $ref: '#/components/schemas/NativeLang' }
+        targets:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items: { $ref: '#/components/schemas/LangCode' }
+          description: 順序即顯示與和聲播放順序；一般為 2–6 種，A/B 的 A 組為 1 種
+        show_ipa: { type: boolean, default: false }
+    Language:
+      type: object
+      properties:
+        lang_code: { type: string }
+        name_en: { type: string }
+        name_zh_hant: { type: string }
+        family: { type: string }
+        branch: { type: string }
+        script: { type: string }
+        romanization: { type: [string, 'null'] }
+        tts_supported: { type: boolean }
+        asr_supported: { type: boolean }
+        pronounce_supported: { type: boolean }
+    PhraseVariant:
+      type: object
+      required: [variant_id, phrase_id, lang, text]
+      properties:
+        variant_id: { type: string, format: uuid }
+        phrase_id: { type: string, format: uuid }
+        lang: { $ref: '#/components/schemas/LangCode' }
+        text: { type: string }
+        romanization: { type: [string, 'null'] }
+        ipa: { type: [string, 'null'] }
+        register: { type: string, enum: [neutral, formal, casual] }
+        is_source: { type: boolean, description: 輸入語言即此語言，顯示「原文」 }
+        reviewed: { type: boolean, description: 人工校對過 }
+        cached: { type: boolean }
+        provider: { type: string }
+    ContrastNote:
+      type: object
+      description: 結構定義見 docs/05-learning-engine.md §4
+      required: [explain_lang, langs, sections]
+      properties:
+        explain_lang: { $ref: '#/components/schemas/NativeLang' }
+        langs: { type: array, items: { $ref: '#/components/schemas/LangCode' } }
+        summary: { type: string }
+        sections:
+          type: array
+          items:
+            type: object
+            required: [type, title, body]
+            properties:
+              type: { type: string, enum: [word_order, key_words, politeness, grammar, culture] }
+              title: { type: string }
+              body: { type: string }
+              examples:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    lang: { $ref: '#/components/schemas/LangCode' }
+                    text: { type: string }
+                    note: { type: string }
+        alignment:
+          type: array
+          description: 詞對齊群組（FR-10），每組為各語言中同義的詞
+          items:
+            type: object
+            properties:
+              gloss: { type: string, description: 以母語寫的詞義 }
+              spans:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    lang: { $ref: '#/components/schemas/LangCode' }
+                    start: { type: integer }
+                    end: { type: integer }
+        machine_generated: { type: boolean, const: true }
+    ConfusionRule:
+      type: object
+      required: [rule_id, type, lang_a, pattern, explanation]
+      properties:
+        rule_id: { type: string }
+        type: { type: string, enum: [pronunciation, false_friend, spelling, word_order] }
+        lang_a: { $ref: '#/components/schemas/LangCode' }
+        lang_b: { type: [string, 'null'] }
+        pattern: { type: object }
+        explanation:
+          type: object
+          properties:
+            zh-Hant: { type: string }
+            en: { type: string }
+        enabled: { type: boolean }
+    ConfusionHit:
+      type: object
+      properties:
+        rule_id: { type: string }
+        type: { type: string }
+        lang: { $ref: '#/components/schemas/LangCode' }
+        start: { type: integer }
+        end: { type: integer }
+        explanation: { type: string }
+    PronunciationResult:
+      type: object
+      required: [attempt_id, grade, words]
+      properties:
+        attempt_id: { type: string, format: uuid }
+        score: { type: number, minimum: 0, maximum: 100 }
+        grade: { type: string, enum: [great, good, try_again] }
+        words:
+          type: array
+          items:
+            type: object
+            properties:
+              word: { type: string }
+              score: { type: number }
+              grade: { type: string, enum: [great, good, try_again] }
+              phonemes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    expected: { type: string }
+                    heard: { type: string }
+                    ok: { type: boolean }
+        influence_hint:
+          type: [object, 'null']
+          description: FR-15（P2）可能受哪個已學語言影響
+          properties:
+            lang: { type: string }
+            rule_id: { type: string }
+        audio_kept: { type: boolean }
+    Card:
+      type: object
+      required: [card_id, variant_id, due_at, updated_at]
+      properties:
+        card_id: { type: string, format: uuid }
+        variant_id: { type: string, format: uuid }
+        stability: { type: number }
+        difficulty: { type: number }
+        reps: { type: integer }
+        lapses: { type: integer }
+        state: { type: string, enum: [new, learning, review, relearning] }
+        due_at: { type: string, format: date-time }
+        deleted: { type: boolean }
+        updated_at: { type: string, format: date-time }
+    ReviewLog:
+      type: object
+      required: [log_id, card_id, question_type, rating, correct, reviewed_at]
+      properties:
+        log_id: { type: string, format: uuid }
+        card_id: { type: string, format: uuid }
+        question_type: { type: string, enum: [speak_from_native, listen_choose, cloze] }
+        rating: { type: integer, minimum: 1, maximum: 4 }
+        correct: { type: boolean }
+        confused_with_lang: { type: [string, 'null'] }
+        pronunciation_grade: { type: [string, 'null'], enum: [great, good, try_again, null] }
+        is_delayed_test: { type: boolean }
+        reviewed_at: { type: string, format: date-time }
+    AdminSettings:
+      type: object
+      properties:
+        daily_limits:
+          type: [object, 'null']
+          properties:
+            translations: { type: integer }
+            pronunciation_checks: { type: integer }
+            tutor_questions: { type: integer }
+        implementations:
+          type: object
+          description: 每個能力的實作清單與啟用順序，例如 {"translate":["madlad400-3b","opus-mt"]}
+          additionalProperties:
+            type: array
+            items: { type: string }

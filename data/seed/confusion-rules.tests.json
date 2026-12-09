@@ -1,0 +1,51 @@
+{
+  "_note": "每條規則的正例（should_match，需命中）與反例（should_not_match，不得命中）。新增或修改規則時必須同步新增測試案例；後台 A02 的「測試比對」也可載入這些案例。",
+  "cases": {
+    "es-en-false-friend-embarazada": {
+      "should_match": ["Mi hermana está embarazada.", "Ellas están embarazadas.", "EMBARAZADA"],
+      "should_not_match": ["Estoy muy avergonzado.", "El embarazo va bien."]
+    },
+    "es-en-false-friend-constipado": {
+      "should_match": ["Estoy constipado.", "Ella está constipada hoy."],
+      "should_not_match": ["Estoy resfriado.", "Estoy estreñido."]
+    },
+    "de-en-false-friend-gift": {
+      "should_match": ["Das ist Gift.", "Gift ist gefährlich."],
+      "should_not_match": ["Das Geschenk ist schön.", "Die Mitgift war hoch.", "Diese Pflanze ist giftig."]
+    },
+    "de-en-false-friend-bekommen": {
+      "should_match": ["Ich bekomme ein Paket.", "Er bekam einen Brief.", "Was bekommen Sie?", "Wenn ich es bekäme, wäre ich froh."],
+      "should_not_match": ["Ich werde Arzt.", "Wir kommen morgen."]
+    },
+    "fr-en-false-friend-librairie": {
+      "should_match": ["Je vais à la librairie.", "Les librairies ferment tôt."],
+      "should_not_match": ["Je vais à la bibliothèque.", "C'est un libraire sympathique."]
+    },
+    "ja-en-false-friend-mansion": {
+      "should_match": ["私はマンションに住んでいます。", "新しいマンションを買いました。"],
+      "should_not_match": ["私は家に住んでいます。", "アパートを探しています。"]
+    },
+    "de-en-pron-w": {
+      "should_match": ["Wo ist der Bahnhof?", "Ich weiß es nicht."],
+      "should_not_match": ["Ich bin müde.", "Danke schön."]
+    },
+    "es-fr-pron-j": {
+      "should_match": ["Juan trabaja aquí.", "¿Dónde está la caja?"],
+      "should_not_match": ["¿Cómo llego a la estación?", "Buenos días."]
+    },
+    "fr-es-pron-u": {
+      "should_match": ["Tu es là ?", "Une rue calme.", "Le bureau est fermé.", "Il a bu."],
+      "should_not_match": ["Bonjour, ça va ?", "Il fait chaud.", "Un café, s'il vous plaît.", "Quel temps !", "Je veux un parfum.", "La guerre est finie."]
+    },
+    "fr-de-pron-h": {
+      "should_match": ["J'habite à Paris.", "Hôtel de ville.", "Le héros arrive."],
+      "should_not_match": ["Je cherche la gare.", "C'est très bien."]
+    }
+  },
+  "trigger_cases": [
+    { "rule_id": "es-en-false-friend-embarazada", "variant_lang": "es", "user_langs": ["zh-Hant", "es", "en"], "text": "Está embarazada.", "expect": true, "why": "使用者同時有 es 與 en" },
+    { "rule_id": "es-en-false-friend-embarazada", "variant_lang": "es", "user_langs": ["zh-Hant", "es", "ja"], "text": "Está embarazada.", "expect": false, "why": "使用者沒有 en，不觸發" },
+    { "rule_id": "es-en-false-friend-embarazada", "variant_lang": "fr", "user_langs": ["zh-Hant", "es", "en", "fr"], "text": "embarazada", "expect": false, "why": "規則只套用在 es 的譯文" },
+    { "rule_id": "de-en-pron-w", "variant_lang": "de", "user_langs": ["en", "de"], "text": "Wo ist das?", "expect": true, "why": "母語為英文的使用者也會觸發" }
+  ]
+}

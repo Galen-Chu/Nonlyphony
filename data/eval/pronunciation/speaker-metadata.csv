@@ -1,0 +1,3 @@
+speaker_id,lang,speaker_type,native_lang,learner_months,age_range,gender_optional,device,environment,consent_signed,consent_training_optional,consent_retention_optional,recorded_at,notes
+N01,ja,native,ja,,25-34,,iPhone 15 內建麥克風,安靜臥室,Y,N,N,2027-01-10,範例列，正式填寫前請刪除
+L01,ja,learner,zh-Hant,14,18-24,,USB 耳麥,安靜辦公室,Y,Y,N,2027-01-11,範例列，正式填寫前請刪除

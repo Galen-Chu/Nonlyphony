@@ -1,0 +1,21 @@
+﻿seq,item_id,text,file_name
+1,d01,저는 매일 아침 7시에 일어나요.,ko_{speaker_id}_d01.wav
+2,d06,내일 비가 올 수도 있으니까 우산 챙기세요.,ko_{speaker_id}_d06.wav
+3,d11,여동생은 저보다 세 살 어려요.,ko_{speaker_id}_d11.wav
+4,d16,생일 축하해요! 모든 일이 잘되길 바라요.,ko_{speaker_id}_d16.wav
+5,d21,소금 좀 건네주세요.,ko_{speaker_id}_d21.wav
+6,d26,이 문제는 그렇게 간단하지 않아요.,ko_{speaker_id}_d26.wav
+7,d31,"조금 늦을 것 같아요, 죄송해요.",ko_{speaker_id}_d31.wav
+8,d36,아이들이 공원에서 놀고 있어요.,ko_{speaker_id}_d36.wav
+9,d41,요즘 훨씬 나아졌어요.,ko_{speaker_id}_d41.wav
+10,d46,이 근처에 약국 있어요?,ko_{speaker_id}_d46.wav
+11,t01,체크인하고 싶어요. 예약했어요.,ko_{speaker_id}_t01.wav
+12,t06,제 짐이 없어졌어요.,ko_{speaker_id}_t06.wav
+13,t11,창가 자리로 주세요.,ko_{speaker_id}_t11.wav
+14,t16,가장 가까운 지하철역이 어디예요?,ko_{speaker_id}_t16.wav
+15,t21,조식이 요금에 포함돼 있어요?,ko_{speaker_id}_t21.wav
+16,t26,환승 비행기를 놓쳤어요.,ko_{speaker_id}_t26.wav
+17,w01,오후 3시에 회의가 있어요.,ko_{speaker_id}_w01.wav
+18,w06,이 메일을 팀에 전달해 주세요.,ko_{speaker_id}_w06.wav
+19,w11,이 고객 담당자가 누구예요?,ko_{speaker_id}_w11.wav
+20,w16,기다려 주셔서 감사합니다.,ko_{speaker_id}_w16.wav

@@ -1,0 +1,51 @@
+# 第三方授權清單（THIRD_PARTY_LICENSES.md）
+
+新增任何相依套件、模型或資料時，必須同步更新本清單（CLAUDE.md §6）。授權政策見 `CONTRIBUTING.md`：只接受可商用授權；GPL 元件只能以獨立程序或服務呼叫；非商業授權一律不得使用。
+
+## services/api（Python）
+
+| 套件 | 授權 | 用途 |
+| --- | --- | --- |
+| fastapi | MIT | Web 框架 |
+| uvicorn | BSD-3-Clause | ASGI 伺服器 |
+| pydantic | MIT | 資料驗證 |
+| pydantic-settings | MIT | 設定 |
+| SQLAlchemy | MIT | ORM |
+| alembic | MIT | 資料庫遷移 |
+| asyncpg | Apache-2.0 | PostgreSQL 異步驅動 |
+| psycopg | LGPL-3.0 | PostgreSQL 同步驅動（僅供 Alembic 遷移使用） |
+| PyJWT | MIT | 訪客 JWT |
+| httpx | BSD-3-Clause | 呼叫推論服務 |
+| redis | MIT | 快取與用量計數 |
+
+開發相依：pytest（MIT）、pytest-asyncio（Apache-2.0）、ruff（MIT）、mypy（MIT）。
+
+> psycopg 授權為 LGPL-3.0：以獨立安裝的套件形式使用、不修改其原始碼，不構成連結進主程式；若未來造成疑慮，可改用 pg8000（BSD-3-Clause）作為遷移驅動。
+
+## services/inference/*（Python）
+
+mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相依於階段 0 實測後定案並登錄於此。
+
+## apps/mobile（Flutter/Dart）
+
+| 套件 | 授權 | 用途 |
+| --- | --- | --- |
+| flutter_riverpod | MIT | 狀態管理 |
+| go_router | BSD-3-Clause | 路由 |
+| drift | MIT | 本機資料庫（SQLite） |
+| sqlite3_flutter_libs | MIT | SQLite 原生函式庫 |
+| shared_preferences | BSD-3-Clause | 簡單設定 |
+
+## 模型（權重授權，階段 0 實測後選定）
+
+| 模型 | 授權 | 能力 | 備註 |
+| --- | --- | --- | --- |
+| MADLAD-400-MT | Apache-2.0 | 翻譯（主要） | |
+| OPUS-MT | CC-BY 4.0 | 翻譯（備援） | App「關於」頁須標示出處 |
+| Qwen3-TTS | Apache-2.0 | TTS（主要） | |
+| Kokoro-82M | Apache-2.0 | TTS（備援，僅 en/ja/es/fr） | ko、de 無備援時退回「暫無朗讀」 |
+| Whisper | MIT | ASR、語音語言偵測 | |
+| wav2vec2-lv-60-espeak-cv-ft | 待確認 | 發音評分 | 階段 0 確認（docs/06 §2） |
+| espeak-ng | GPL-3.0 | 音素轉換（發音評分用） | 僅以獨立程序呼叫（ADR-002） |
+
+**明確排除**（非商業授權，ADR-003）：NLLB-200（CC-BY-NC 4.0）、Coqui XTTS-v2（Coqui Public Model License）。

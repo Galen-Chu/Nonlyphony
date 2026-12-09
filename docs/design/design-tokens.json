@@ -1,0 +1,49 @@
+{
+  "_note": "語言色取自 Okabe–Ito 色盲友善色票。顏色不可作為辨識語言的唯一依據：每張語言卡片必須同時顯示語言代碼徽章（NFR-12）。",
+  "language": {
+    "en": { "light": "#0072B2", "dark": "#5AB0E8", "badge": "EN" },
+    "ja": { "light": "#D55E00", "dark": "#FF8A3D", "badge": "JA" },
+    "ko": { "light": "#009E73", "dark": "#3FD3A5", "badge": "KO" },
+    "es": { "light": "#B57F00", "dark": "#F2C14E", "badge": "ES" },
+    "fr": { "light": "#B4568F", "dark": "#E59CC8", "badge": "FR" },
+    "de": { "light": "#3E8EBF", "dark": "#8CCBF0", "badge": "DE" },
+    "source": { "light": "#5F6368", "dark": "#BDC1C6", "badge": "原文 / Original" }
+  },
+  "color": {
+    "light": {
+      "bg": "#FFFFFF", "surface": "#F6F7F9", "border": "#E1E4E8",
+      "text": "#1F2328", "textMuted": "#59636E",
+      "primary": "#3B4CCA", "onPrimary": "#FFFFFF",
+      "great": "#1A7F37", "good": "#9A6700", "tryAgain": "#CF222E"
+    },
+    "dark": {
+      "bg": "#0F1115", "surface": "#1A1D23", "border": "#30363D",
+      "text": "#E6EDF3", "textMuted": "#9198A1",
+      "primary": "#8C9EFF", "onPrimary": "#0F1115",
+      "great": "#3FB950", "good": "#D29922", "tryAgain": "#F85149"
+    }
+  },
+  "font": {
+    "family": { "ui": "system-ui", "cjk": "Noto Sans TC / Noto Sans JP / Noto Sans KR（依語言切換）" },
+    "size": { "caption": 12, "body": 15, "bodyLarge": 17, "title": 20, "headline": 24 },
+    "lineHeight": { "body": 1.5, "cjk": 1.6 },
+    "weight": { "regular": 400, "medium": 500, "bold": 600 }
+  },
+  "space": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "xxl": 32 },
+  "radius": { "sm": 6, "md": 12, "lg": 16, "pill": 999 },
+  "languageCard": {
+    "accentBarWidth": 4,
+    "padding": 16,
+    "gap": 12,
+    "minTouchTarget": 44
+  },
+  "motion": {
+    "harmonyGapMs": 800,
+    "highlightFadeMs": 200
+  },
+  "pronunciationGrade": {
+    "great": { "minScore": 80, "labelZh": "很棒", "labelEn": "Great" },
+    "good": { "minScore": 60, "labelZh": "不錯", "labelEn": "Good" },
+    "try_again": { "minScore": 0, "labelZh": "再試一次", "labelEn": "Try again" }
+  }
+}

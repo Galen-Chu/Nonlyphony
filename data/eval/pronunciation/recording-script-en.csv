@@ -1,0 +1,21 @@
+﻿seq,item_id,text,file_name
+1,d01,I get up at seven every morning.,en_{speaker_id}_d01.wav
+2,d06,"It might rain tomorrow, so remember to bring an umbrella.",en_{speaker_id}_d06.wav
+3,d11,My younger sister is three years younger than me.,en_{speaker_id}_d11.wav
+4,d16,Happy birthday! I wish you all the best.,en_{speaker_id}_d16.wav
+5,d21,Please pass me the salt.,en_{speaker_id}_d21.wav
+6,d26,This problem isn't that simple.,en_{speaker_id}_d26.wav
+7,d31,"I'm running a little late, sorry.",en_{speaker_id}_d31.wav
+8,d36,The kids are playing in the park.,en_{speaker_id}_d36.wav
+9,d41,I've been feeling much better lately.,en_{speaker_id}_d41.wav
+10,d46,Is there a pharmacy near here?,en_{speaker_id}_d46.wav
+11,t01,I'd like to check in. I have a reservation.,en_{speaker_id}_t01.wav
+12,t06,My luggage is missing.,en_{speaker_id}_t06.wav
+13,t11,We'd like a table by the window.,en_{speaker_id}_t11.wav
+14,t16,Where is the nearest subway station?,en_{speaker_id}_t16.wav
+15,t21,Is breakfast included in the price?,en_{speaker_id}_t21.wav
+16,t26,We missed our connecting flight.,en_{speaker_id}_t26.wav
+17,w01,I have a meeting at three this afternoon.,en_{speaker_id}_w01.wav
+18,w06,Please forward this email to the team.,en_{speaker_id}_w06.wav
+19,w11,Who is in charge of this client?,en_{speaker_id}_w11.wav
+20,w16,Thanks for your patience.,en_{speaker_id}_w16.wav

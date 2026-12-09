@@ -1,0 +1,75 @@
+{
+  "_note": "已完成 AI 語言學初審並通過自動測試（tests/confusion_rules/），預設啟用。正式上線前仍建議各語言母語者複審；複審後將 reviewed_by 改為審核者。比對規則見 docs/05 §3。",
+  "rules": [
+    {
+      "rule_id": "es-en-false-friend-embarazada",
+      "type": "false_friend", "lang_a": "es", "lang_b": "en",
+      "pattern": { "target": "variant_text", "lang": "es", "regex": "\\bembarazad[ao]s?\\b", "flags": "i" },
+      "explanation": { "zh-Hant": "西班牙文 embarazada 是「懷孕的」，不是英文 embarrassed（尷尬的）；尷尬是 avergonzado／a。", "en": "Spanish 'embarazada' means 'pregnant', not 'embarrassed' (that is 'avergonzado/a')." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "es-en-false-friend-constipado",
+      "type": "false_friend", "lang_a": "es", "lang_b": "en",
+      "pattern": { "target": "variant_text", "lang": "es", "regex": "\\bconstipad[ao]s?\\b", "flags": "i" },
+      "explanation": { "zh-Hant": "西班牙文 constipado 在西班牙通常指「感冒、鼻塞」，不是英文 constipated（便秘）；用法因地區而異，便秘一般說 estreñido。", "en": "In Spain, 'constipado' usually means 'having a cold', not 'constipated'; usage varies by region, and 'constipated' is usually 'estreñido'." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "de-en-false-friend-gift",
+      "type": "false_friend", "lang_a": "de", "lang_b": "en",
+      "pattern": { "target": "variant_text", "lang": "de", "regex": "\\bGift\\b", "flags": "" },
+      "explanation": { "zh-Hant": "德文 Gift 是「毒藥」，不是英文 gift（禮物）；禮物是 Geschenk。", "en": "German 'Gift' means 'poison', not 'gift' (that is 'Geschenk')." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "de-en-false-friend-bekommen",
+      "type": "false_friend", "lang_a": "de", "lang_b": "en",
+      "pattern": { "target": "variant_text", "lang": "de", "regex": "\\bbek(?:omm|am|äm)\\w*", "flags": "i" },
+      "explanation": { "zh-Hant": "德文 bekommen 是「得到、收到」，不是英文 become（變成）；變成是 werden。", "en": "German 'bekommen' means 'to get/receive', not 'to become' (that is 'werden')." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "fr-en-false-friend-librairie",
+      "type": "false_friend", "lang_a": "fr", "lang_b": "en",
+      "pattern": { "target": "variant_text", "lang": "fr", "regex": "\\blibrairies?\\b", "flags": "i" },
+      "explanation": { "zh-Hant": "法文 librairie 是「書店」；圖書館是 bibliothèque。", "en": "French 'librairie' is a bookshop; a library is 'bibliothèque'." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "ja-en-false-friend-mansion",
+      "type": "false_friend", "lang_a": "ja", "lang_b": "en",
+      "pattern": { "target": "variant_text", "lang": "ja", "contains": "マンション" },
+      "explanation": { "zh-Hant": "日文マンション指「公寓大樓（通常是鋼筋混凝土的集合住宅）」，不是英文 mansion（豪宅）。", "en": "Japanese 'マンション' means an apartment/condominium building, not a mansion." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "de-en-pron-w",
+      "type": "pronunciation", "lang_a": "de", "lang_b": "en",
+      "pattern": { "target": "variant_text", "lang": "de", "regex": "\\b[Ww]\\w*", "flags": "" },
+      "explanation": { "zh-Hant": "德文的 w 唸成 [v]（像英文的 v），不是英文的 [w]。", "en": "German 'w' is pronounced [v], not English [w]." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "es-fr-pron-j",
+      "type": "pronunciation", "lang_a": "es", "lang_b": "fr",
+      "pattern": { "target": "variant_text", "lang": "es", "regex": "j", "flags": "i" },
+      "explanation": { "zh-Hant": "西班牙文 j 唸 [x]（喉音，像用力的 h；拉丁美洲常較輕，接近 [h]）；法文 j 唸 [ʒ]。", "en": "Spanish 'j' is [x], a throaty h (often softer, close to [h], in Latin America); French 'j' is [ʒ]." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "fr-es-pron-u",
+      "type": "pronunciation", "lang_a": "fr", "lang_b": "es",
+      "pattern": { "target": "variant_text", "lang": "fr", "regex": "(?<![aeoqg])u(?!n(?![aeiouyéèê])|m(?![aeiouyéèê]))", "flags": "i" },
+      "explanation": { "zh-Hant": "法文的 u（不在 ou、au、eu、qu、gu 或鼻音 un、um 中）唸 [y]：嘴唇圓、舌位在前，與西班牙文的 u [u] 不同。", "en": "French 'u' (outside ou, au, eu, qu, gu and nasal un/um) is [y]: rounded lips, tongue forward, unlike Spanish [u]." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    },
+    {
+      "rule_id": "fr-de-pron-h",
+      "type": "pronunciation", "lang_a": "fr", "lang_b": "de",
+      "pattern": { "target": "variant_text", "lang": "fr", "regex": "\\bh", "flags": "i" },
+      "explanation": { "zh-Hant": "法文字首的 h 不發音；德文字首的 h 要發 [h]。", "en": "French initial 'h' is silent; German initial 'h' is pronounced [h]." },
+      "enabled": true, "reviewed_by": "AI 初審 2026-12-08（待母語者複審）"
+    }
+  ]
+}

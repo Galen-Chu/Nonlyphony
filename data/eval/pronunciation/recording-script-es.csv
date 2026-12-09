@@ -1,0 +1,21 @@
+﻿seq,item_id,text,file_name
+1,d01,Me levanto a las siete todas las mañanas.,es_{speaker_id}_d01.wav
+2,d06,"Puede que llueva mañana, así que acuérdate de llevar paraguas.",es_{speaker_id}_d06.wav
+3,d11,Mi hermana menor tiene tres años menos que yo.,es_{speaker_id}_d11.wav
+4,d16,¡Feliz cumpleaños! Te deseo lo mejor.,es_{speaker_id}_d16.wav
+5,d21,"Pásame la sal, por favor.",es_{speaker_id}_d21.wav
+6,d26,Este problema no es tan sencillo.,es_{speaker_id}_d26.wav
+7,d31,"Voy un poco tarde, lo siento.",es_{speaker_id}_d31.wav
+8,d36,Los niños están jugando en el parque.,es_{speaker_id}_d36.wav
+9,d41,Últimamente me siento mucho mejor.,es_{speaker_id}_d41.wav
+10,d46,¿Hay una farmacia cerca de aquí?,es_{speaker_id}_d46.wav
+11,t01,Quisiera registrarme. Tengo una reserva.,es_{speaker_id}_t01.wav
+12,t06,Mi equipaje se ha perdido.,es_{speaker_id}_t06.wav
+13,t11,Querríamos una mesa junto a la ventana.,es_{speaker_id}_t11.wav
+14,t16,¿Dónde está la estación de metro más cercana?,es_{speaker_id}_t16.wav
+15,t21,¿El desayuno está incluido en el precio?,es_{speaker_id}_t21.wav
+16,t26,Hemos perdido el vuelo de conexión.,es_{speaker_id}_t26.wav
+17,w01,Tengo una reunión a las tres de la tarde.,es_{speaker_id}_w01.wav
+18,w06,"Por favor, reenvía este correo al equipo.",es_{speaker_id}_w06.wav
+19,w11,¿Quién se encarga de este cliente?,es_{speaker_id}_w11.wav
+20,w16,Gracias por tu paciencia.,es_{speaker_id}_w16.wav

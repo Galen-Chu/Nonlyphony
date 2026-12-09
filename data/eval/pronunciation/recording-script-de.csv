@@ -1,0 +1,21 @@
+﻿seq,item_id,text,file_name
+1,d01,Ich stehe jeden Morgen um sieben Uhr auf.,de_{speaker_id}_d01.wav
+2,d06,"Morgen könnte es regnen, denk an einen Regenschirm.",de_{speaker_id}_d06.wav
+3,d11,Meine jüngere Schwester ist drei Jahre jünger als ich.,de_{speaker_id}_d11.wav
+4,d16,Herzlichen Glückwunsch zum Geburtstag! Ich wünsche dir alles Gute.,de_{speaker_id}_d16.wav
+5,d21,Gib mir bitte das Salz.,de_{speaker_id}_d21.wav
+6,d26,Dieses Problem ist nicht so einfach.,de_{speaker_id}_d26.wav
+7,d31,"Ich bin etwas spät dran, tut mir leid.",de_{speaker_id}_d31.wav
+8,d36,Die Kinder spielen im Park.,de_{speaker_id}_d36.wav
+9,d41,In letzter Zeit geht es mir viel besser.,de_{speaker_id}_d41.wav
+10,d46,Gibt es hier in der Nähe eine Apotheke?,de_{speaker_id}_d46.wav
+11,t01,Ich möchte einchecken. Ich habe reserviert.,de_{speaker_id}_t01.wav
+12,t06,Mein Gepäck ist verschwunden.,de_{speaker_id}_t06.wav
+13,t11,Wir hätten gern einen Tisch am Fenster.,de_{speaker_id}_t11.wav
+14,t16,Wo ist die nächste U-Bahn-Station?,de_{speaker_id}_t16.wav
+15,t21,Ist das Frühstück im Preis inbegriffen?,de_{speaker_id}_t21.wav
+16,t26,Wir haben unseren Anschlussflug verpasst.,de_{speaker_id}_t26.wav
+17,w01,Ich habe um fünfzehn Uhr eine Besprechung.,de_{speaker_id}_w01.wav
+18,w06,Bitte leite diese E-Mail an das Team weiter.,de_{speaker_id}_w06.wav
+19,w11,Wer ist für diesen Kunden zuständig?,de_{speaker_id}_w11.wav
+20,w16,Danke für Ihre Geduld.,de_{speaker_id}_w16.wav
