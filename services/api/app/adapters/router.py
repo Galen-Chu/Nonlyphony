@@ -1,0 +1,170 @@
+"""能力 Router：依設定順序嘗試實作，失敗或逾時自動切換下一個（NFR-05、ADR-005）。
+
+逾時值由設定檔提供（docs/01 前言）：translate 8s、tts 5s、pronounce 6s、llm 首字 3s。
+``llm_first_token_timeout_s`` 於串流端點（T1.07/T1.10）以首字逾時的形式套用；
+``complete_json`` 於階段 0 先以同一逾時約束整體呼叫。
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from collections import deque
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass
+from typing import Any, TypeVar
+
+ImplT = TypeVar("ImplT")
+ResultT = TypeVar("ResultT")
+
+
+class AllImplementationsFailedError(Exception):
+    """所有實作皆失敗或逾時。"""
+
+    def __init__(self, capability: str, causes: dict[str, str]) -> None:
+        self.capability = capability
+        self.causes = causes
+        detail = "; ".join(f"{name}: {reason}" for name, reason in causes.items())
+        super().__init__(f"capability {capability} 的全部實作失敗：{detail}")
+
+
+@dataclass(frozen=True)
+class ImplHealth:
+    capability: str
+    implementation: str
+    healthy: bool
+    p95_ms: int | None
+
+
+class AdapterRouter[ImplT]:
+    """單一能力的實作路由器。"""
+
+    def __init__(
+        self,
+        capability: str,
+        impls: Sequence[ImplT],
+        timeout_s: float,
+        latency_window: int = 50,
+    ) -> None:
+        if not impls:
+            raise ValueError(f"capability {capability} 至少需要一個實作")
+        self.capability = capability
+        self.impls = list(impls)
+        self.timeout_s = timeout_s
+        self._latencies: dict[str, deque[float]] = {
+            getattr(i, "name", str(i)): deque(maxlen=latency_window) for i in impls
+        }
+
+    async def execute(
+        self,
+        op: Callable[[ImplT], Awaitable[ResultT]],
+        *,
+        capable: Callable[[ImplT], bool] | None = None,
+    ) -> tuple[ResultT, str]:
+        """依序嘗試各實作；回傳 (結果, 實作名稱)。
+
+        任一實作例外或逾時即切換下一個；全部失敗拋出 AllImplementationsFailedError。
+        """
+        causes: dict[str, str] = {}
+        for impl in self.impls:
+            name = getattr(impl, "name", str(impl))
+            if capable is not None and not capable(impl):
+                continue
+            started = time.monotonic()
+            try:
+                result = await asyncio.wait_for(op(impl), timeout=self.timeout_s)
+            except TimeoutError:
+                causes[name] = f"timeout after {self.timeout_s}s"
+                continue
+            except Exception as exc:
+                causes[name] = f"{type(exc).__name__}: {exc}"
+                continue
+            self._latencies[name].append(time.monotonic() - started)
+            return result, name
+        raise AllImplementationsFailedError(self.capability, causes)
+
+    def p95_ms(self, impl: ImplT) -> int | None:
+        name = getattr(impl, "name", str(impl))
+        samples = sorted(self._latencies[name])
+        if not samples:
+            return None
+        return int(samples[max(0, round(0.95 * (len(samples) - 1)))] * 1000)
+
+    async def health(self) -> list[ImplHealth]:
+        """各實作健康狀態與 P95 延遲（/v1/admin/health 用）。"""
+        results: list[ImplHealth] = []
+        for impl in self.impls:
+            name = getattr(impl, "name", str(impl))
+            check = getattr(impl, "healthcheck", None)
+            healthy = False
+            if callable(check):
+                try:
+                    healthy = bool(await asyncio.wait_for(check(), timeout=self.timeout_s))
+                except (TimeoutError, Exception):
+                    healthy = False
+            results.append(ImplHealth(self.capability, name, healthy, self.p95_ms(impl)))
+        return results
+
+
+def build_routers(settings: Any) -> dict[str, AdapterRouter[Any]]:
+    """依設定組立各能力的 Router（實作清單 → mock 或 HTTP 實作）。
+
+    階段 0：mock 設定檔優先；HTTP 實作對接推論服務容器（T0.06–T0.10）。
+    """
+    from app.adapters import http_impls, mock_impls
+
+    profile = settings.inference_profile
+
+    def impls_for(capability: str, mock_factory: Any, http_factory: Any) -> list[Any]:
+        if profile == "mock":
+            return [mock_factory()]
+        names = getattr(settings, capability, "")
+        out: list[Any] = []
+        for n in filter(None, (s.strip() for s in names.split(","))):
+            out.append(http_factory(n))
+        return out or [mock_factory()]
+
+    return {
+        "translate": AdapterRouter(
+            "translate",
+            impls_for(
+                "translate_impls",
+                mock_impls.MockTranslator,
+                lambda n: http_impls.HttpTranslator(n, "http://translate:8000"),
+            ),
+            timeout_s=settings.translate_timeout_s,
+        ),
+        "lid": AdapterRouter(
+            "lid",
+            [mock_impls.MockLanguageIdentifier()],
+            timeout_s=settings.translate_timeout_s,
+        ),
+        "llm": AdapterRouter(
+            "llm",
+            impls_for(
+                "llm_model",
+                mock_impls.MockLLM,
+                lambda n: http_impls.HttpLLM(n, "http://llm:8000"),
+            ),
+            timeout_s=settings.llm_first_token_timeout_s,
+        ),
+        "tts": AdapterRouter(
+            "tts",
+            impls_for(
+                "tts_impls",
+                mock_impls.MockTTS,
+                lambda n: http_impls.HttpTTS(n, "http://tts:8000"),
+            ),
+            timeout_s=settings.tts_timeout_s,
+        ),
+        "asr": AdapterRouter(
+            "asr",
+            [mock_impls.MockASR()],
+            timeout_s=settings.tts_timeout_s,
+        ),
+        "pronounce": AdapterRouter(
+            "pronounce",
+            [mock_impls.MockPronunciationScorer()],
+            timeout_s=settings.pronounce_timeout_s,
+        ),
+    }
