@@ -3,7 +3,8 @@ name: nonlyphony-dev
 
 x-inference-mock: &inference-mock
   restart: unless-stopped
-  networks: [internal]
+  # public 僅為了讓主機經發佈埠連入驗收測試；正式拓撲仍只有 api 可呼叫（NFR-08）
+  networks: [public, internal]
   environment:
     INFERENCE_PROFILE: mock
 
@@ -24,20 +25,21 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
-    networks: [internal]
+    networks: [public, internal]  # public：讓主機可經 55433 連入（internal 網路無法發佈埠）
 
   redis:
     image: redis:7
     restart: unless-stopped
     networks: [internal]
 
-  minio:
-    image: minio/minio
-    command: server /data
+  # S3 相容物件儲存：MinIO 已轉閉源並撤出公開映像庫（2025），
+  # 改用 RustFS（Apache 2.0、MinIO 相容）
+  s3:
+    image: rustfs/rustfs:1.0.7
     restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      RUSTFS_ACCESS_KEY: minioadmin
+      RUSTFS_SECRET_KEY: minioadmin
     volumes:
       - objects_dev:/data
     networks: [internal]
@@ -50,14 +52,16 @@ services:
       REDIS_URL: redis://redis:6379/0
       JWT_SECRET: dev-secret
       INFERENCE_PROFILE: mock
-      S3_ENDPOINT: http://minio:9000
+      S3_ENDPOINT: http://s3:9000
       S3_BUCKET: nonlyphony-audio
       S3_ACCESS_KEY: minioadmin
       S3_SECRET_KEY: minioadmin
     command: >
       sh -c "python -m alembic upgrade head
-      && python -m app.seed --db postgresql+psycopg://nonlyphony:nonlyphony@postgres:5432/nonlyphony
+      && python -m app.seed --db postgresql+psycopg://nonlyphony:nonlyphony@postgres:5432/nonlyphony --data-dir /srv/data/seed
       && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - ./data/seed:/srv/data/seed:ro
     ports:
       - "55800:8000"
     depends_on:
@@ -72,26 +76,31 @@ services:
     build:
       context: ./services/inference/translate
       target: mock
+    ports: ["55810:8000"]
   tts:
     <<: *inference-mock
     build:
       context: ./services/inference/tts
       target: mock
+    ports: ["55811:8000"]
   asr:
     <<: *inference-mock
     build:
       context: ./services/inference/asr
       target: mock
+    ports: ["55812:8000"]
   pronounce:
     <<: *inference-mock
     build:
       context: ./services/inference/pronounce
       target: mock
+    ports: ["55813:8000"]
   llm:
     <<: *inference-mock
     build:
       context: ./services/inference/llm
       target: mock
+    ports: ["55814:8000"]
 
 networks:
   public: {}

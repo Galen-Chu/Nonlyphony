@@ -1,0 +1,17 @@
+[project]
+name = "nonlyphony-inference-llm"
+version = "1.0.0"
+description = "Nonlyphony llm 推論服務（開源 LLM，JSON 輸出與串流）"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.32", "pydantic>=2.9"]
+
+[project.optional-dependencies]
+model = ["torch>=2.5", "transformers>=4.46"]
+dev = ["pytest>=8.3", "httpx>=0.28"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

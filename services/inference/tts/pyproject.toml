@@ -1,0 +1,17 @@
+[project]
+name = "nonlyphony-inference-tts"
+version = "1.0.0"
+description = "Nonlyphony tts 推論服務（Qwen3-TTS／Kokoro-82M）"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.32", "pydantic>=2.9"]
+
+[project.optional-dependencies]
+model = ["torch>=2.5", "transformers>=4.46", "soundfile>=0.12", "numpy>=2"]
+dev = ["pytest>=8.3", "httpx>=0.28"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

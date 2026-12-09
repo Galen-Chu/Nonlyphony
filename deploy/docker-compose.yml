@@ -25,7 +25,7 @@ services:
     env_file: .env
     ports:
       - "${API_PORT:-8000}:8000"
-    depends_on: [postgres, redis, minio]
+    depends_on: [postgres, redis, s3]
     networks: [public, internal]
 
   postgres:
@@ -44,13 +44,13 @@ services:
     restart: unless-stopped
     networks: [internal]
 
-  minio:
-    image: minio/minio
-    command: server /data
+  # S3 相容物件儲存：MinIO 已轉閉源並撤出公開映像庫（2025），改用 RustFS（Apache 2.0）
+  s3:
+    image: rustfs/rustfs:1.0.7
     restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
     volumes:
       - objects:/data
     networks: [internal]

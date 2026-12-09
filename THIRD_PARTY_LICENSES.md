@@ -36,6 +36,14 @@ mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相�
 | sqlite3_flutter_libs | MIT | SQLite 原生函式庫 |
 | shared_preferences | BSD-3-Clause | 簡單設定 |
 
+## 基礎設施容器
+
+| 元件 | 授權 | 用途 | 備註 |
+| --- | --- | --- | --- |
+| PostgreSQL 16 | PostgreSQL License | 主資料庫 | |
+| Redis 7 | RSALv2/SSPLv1 | 快取、限流、佇列 | 獨立服務、以協定互動，不連結程式 |
+| RustFS | Apache-2.0 | S3 相容物件儲存（TTS 音檔） | MinIO 已於 2025 年轉閉源並撤出公開映像庫，故改用 RustFS |
+
 ## 模型（權重授權，階段 0 實測後選定）
 
 | 模型 | 授權 | 能力 | 備註 |

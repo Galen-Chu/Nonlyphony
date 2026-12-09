@@ -19,8 +19,13 @@ from typing import Any
 
 from sqlalchemy import create_engine, text
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_SEED_DIR = REPO_ROOT / "data" / "seed"
+
+def default_seed_dir() -> Path:
+    """repo 檢出時為 <repo>/data/seed；容器內找不到時退回 /srv/data/seed（由 --data-dir 或掛載提供）。"""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "data" / "seed" / "languages.json").is_file():
+            return parent / "data" / "seed"
+    return Path("/srv/data/seed")
 
 
 def normalize(s: str) -> str:
@@ -46,7 +51,8 @@ def load_seed(
     return languages, rules, phrases
 
 
-def run(db_url: str, seed_dir: Path = DEFAULT_SEED_DIR) -> dict[str, int]:
+def run(db_url: str, seed_dir: Path | None = None) -> dict[str, int]:
+    seed_dir = seed_dir or default_seed_dir()
     languages, rules, phrases = load_seed(seed_dir)
     engine = create_engine(to_sync_url(db_url))
     counts: dict[str, int] = {}
@@ -137,7 +143,7 @@ def main() -> None:
         default="postgresql+psycopg://nonlyphony:nonlyphony@localhost:55433/nonlyphony",
         help="資料庫 URL（同步驅動或 asyncpg 形式皆可）",
     )
-    parser.add_argument("--data-dir", type=Path, default=DEFAULT_SEED_DIR, help="seed 目錄")
+    parser.add_argument("--data-dir", type=Path, default=None, help="seed 目錄（預設自動偵測）")
     args = parser.parse_args()
     counts = run(args.db, args.data_dir)
     print(f"seed 完成：{counts}")
