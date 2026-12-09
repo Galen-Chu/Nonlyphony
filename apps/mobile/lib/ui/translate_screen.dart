@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/settings.dart';
+import 'results_screen.dart';
 import 'lang_badge.dart';
 
 class TranslateScreen extends ConsumerStatefulWidget {
@@ -61,8 +62,14 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
             ),
             const SizedBox(height: Spacing.md),
             FilledButton(
-              // 階段 0 骨架：送出動作於 T1.06 串接 SSE 翻譯
-              onPressed: length >= 1 ? () {} : null,
+              // T1.06：送出 → S03 多語結果（SSE 串流）
+              onPressed: length >= 1
+                  ? () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ResultsScreen(text: _controller.text),
+                        ),
+                      )
+                  : null,
               child: Text(l10n.translateButton),
             ),
             const SizedBox(height: Spacing.xl),

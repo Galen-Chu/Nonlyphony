@@ -44,6 +44,11 @@ mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相�
 | drift | MIT | 本機資料庫（SQLite） |
 | sqlite3_flutter_libs | MIT | SQLite 原生函式庫 |
 | shared_preferences | BSD-3-Clause | 簡單設定 |
+| http | BSD-3-Clause | API 客戶端／SSE 串流（T1.06） |
+| uuid | MIT | 裝置匿名 ID（FR-01） |
+| path | BSD-3-Clause | 路徑處理 |
+| path_provider | BSD-3-Clause | 本機檔案路徑 |
+| intl | BSD-3-Clause | l10n 訊息（由 Flutter SDK 帶入） |
 
 ## 基礎設施容器
 

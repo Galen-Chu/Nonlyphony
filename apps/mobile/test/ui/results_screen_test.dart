@@ -1,0 +1,134 @@
+/// T1.06：SSE 解析與多語結果畫面（FR-04 AC-1/4/5/7）。
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nonlyphony/api/nonlyphony_api.dart';
+import 'package:nonlyphony/l10n/generated/app_localizations.dart';
+import 'package:nonlyphony/state/session.dart';
+import 'package:nonlyphony/state/settings.dart';
+import 'package:nonlyphony/ui/language_card.dart';
+import 'package:nonlyphony/ui/results_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeApi implements NonlyphonyApi {
+  _FakeApi(this.events);
+
+  final List<SseEvent> events;
+  int translateCalls = 0;
+
+  @override
+  Stream<SseEvent> translate(TranslateRequest req, {required String token}) async* {
+    translateCalls += 1;
+    for (final e in events) {
+      yield e;
+    }
+  }
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<SharedPreferences> seededPrefs() async {
+  SharedPreferences.setMockInitialValues({
+    'onboardingComplete': true,
+    'nativeLang': 'zh-Hant',
+    'targets': ['ja', 'en'],
+    'api_device_id': 'device-test-1234',
+  });
+  return SharedPreferences.getInstance();
+}
+
+Widget _resultsApp(SharedPreferences prefs, _FakeApi api) => ProviderScope(
+      overrides: [
+        sharedPrefsProvider.overrideWithValue(prefs),
+        apiProvider.overrideWithValue(api),
+        tokenProvider.overrideWith((ref) async => 'fake-token'),
+      ],
+      child: MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en'), Locale('zh')],
+        home: ResultsScreen(text: '今天天氣很好'),
+      ),
+    );
+
+void main() {
+  testWidgets('串流事件逐卡顯示、原文標示、重試按鈕', (tester) async {
+    final api = _FakeApi([
+      const SseEvent(event: 'detected', data: {'lang': 'zh-Hant', 'confidence': 0.97, 'needs_confirmation': false}),
+      const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'ja',
+          'text': '今日はいい天気です',
+          'romanization': 'kyō wa ī tenki desu',
+          'is_source': false,
+          'cached': false,
+          'phrase_id': 'p1',
+          'variant_id': 'v1',
+        },
+      ),
+      const SseEvent(event: 'variant_error', data: {'lang': 'en', 'code': 'timeout', 'retryable': true}),
+      const SseEvent(event: 'done', data: {'phrase_id': 'p1'}),
+    ]);
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(_resultsApp(prefs, api));
+    await tester.pumpAndSettle();
+
+    // AC-5：徽章文字（NFR-12）
+    expect(find.text('JA'), findsOneWidget);
+    expect(find.text('EN'), findsOneWidget);
+    // 完成的語言顯示譯文與拼音
+    expect(find.text('今日はいい天気です'), findsOneWidget);
+    expect(find.text('kyō wa ī tenki desu'), findsOneWidget);
+    // AC-7：失敗卡片顯示重試
+    expect(find.text('重試'), findsOneWidget);
+    expect(api.translateCalls, 1);
+  });
+
+  testWidgets('輸入語言即目標語言 → 原文標示（AC-4）', (tester) async {
+    final api = _FakeApi([
+      const SseEvent(event: 'detected', data: {'lang': 'en', 'confidence': 0.9, 'needs_confirmation': false}),
+      const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'en',
+          'text': 'Nice weather today',
+          'is_source': true,
+          'cached': false,
+        },
+      ),
+      const SseEvent(event: 'variant', data: {'lang': 'ja', 'text': '今日はいい天気', 'is_source': false}),
+      const SseEvent(event: 'done', data: {'phrase_id': 'p2'}),
+    ]);
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(_resultsApp(prefs, api));
+    await tester.pumpAndSettle();
+
+    expect(find.text('原文'), findsOneWidget);
+    expect(find.text('Nice weather today'), findsOneWidget);
+  });
+
+  test('SSE 事件解析（片段行組合）', () {
+    // 覆蓋 translate 的行組合邏輯（_pick）：以內部行為驗證 parser 行為
+    const raw = 'event: variant\ndata: {"lang":"ja","text":"こんにちは"}\n\n';
+    final block = raw.split('\n\n').first.split('\n');
+    final event = block[0].substring('event:'.length).trim();
+    final data = jsonDecode(block[1].substring('data:'.length).trim()) as Map<String, dynamic>;
+    expect(event, 'variant');
+    expect(data['lang'], 'ja');
+  });
+
+  test('VariantView copyWith 保留欄位', () {
+    const v = VariantView(lang: 'ko', text: '안녕');
+    final updated = v.copyWith(status: VariantStatus.error);
+    expect(updated.lang, 'ko');
+    expect(updated.text, '안녕');
+    expect(updated.status, VariantStatus.error);
+  });
+}

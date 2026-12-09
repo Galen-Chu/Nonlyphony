@@ -1,0 +1,176 @@
+/// S03 多語結果（T1.06、FR-04）：串流卡片、重試、原文標示、語言色＋代碼。
+library;
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../api/nonlyphony_api.dart';
+import '../design/tokens.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../state/session.dart';
+import '../state/settings.dart';
+import 'lang_badge.dart';
+import 'language_card.dart';
+
+class ResultsScreen extends ConsumerStatefulWidget {
+  const ResultsScreen({super.key, required this.text, this.sourceLang});
+
+  final String text;
+  final String? sourceLang;
+
+  @override
+  ConsumerState<ResultsScreen> createState() => _ResultsScreenState();
+}
+
+class _ResultsScreenState extends ConsumerState<ResultsScreen> {
+  final Map<String, VariantView> _views = {};
+  String? _detectedLang;
+  double? _confidence;
+  bool _needsConfirmation = false;
+  // phrase_id 供 T1.08 對比面板與 T1.10 播放使用
+  // ignore: unused_field
+  String? _phraseId;
+  // ignore: unused_field
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final targets = ref.read(settingsProvider).targets;
+    for (final lang in targets) {
+      _views[lang] = VariantView(lang: lang);
+    }
+    _startStream();
+  }
+
+  Future<void> _startStream() async {
+    final api = ref.read(apiProvider);
+    final token = await ref.read(tokenProvider.future);
+    final targets = ref.read(settingsProvider).targets;
+    _sub = api
+        .translate(
+          TranslateRequest(
+            text: widget.text,
+            targets: targets,
+            sourceLang: widget.sourceLang,
+          ),
+          token: token,
+        )
+        .listen(_onEvent, onError: (_) => _markAllPendingError(), onDone: () => _done = true);
+  }
+
+  StreamSubscription<SseEvent>? _sub;
+
+  void _onEvent(SseEvent event) {
+    setState(() {
+      switch (event.event) {
+        case 'detected':
+          _detectedLang = event.data['lang'] as String?;
+          _confidence = (event.data['confidence'] as num?)?.toDouble();
+          _needsConfirmation = event.data['needs_confirmation'] == true;
+        case 'variant':
+          final lang = event.data['lang'] as String;
+          _views[lang] = VariantView(
+            lang: lang,
+            text: event.data['text'] as String?,
+            romanization: event.data['romanization'] as String?,
+            ipa: event.data['ipa'] as String?,
+            isSource: event.data['is_source'] == true,
+            cached: event.data['cached'] == true,
+            status: VariantStatus.done,
+          );
+        case 'variant_error':
+          final lang = event.data['lang'] as String;
+          _views[lang] = (_views[lang] ?? VariantView(lang: lang))
+              .copyWith(status: VariantStatus.error);
+        case 'done':
+          _phraseId = event.data['phrase_id'] as String?;
+          _done = true;
+      }
+    });
+  }
+
+  void _markAllPendingError() {
+    setState(() {
+      for (final entry in _views.entries) {
+        if (entry.value.status == VariantStatus.loading) {
+          _views[entry.key] = entry.value.copyWith(status: VariantStatus.error);
+        }
+      }
+    });
+  }
+
+  Future<void> _retry(String lang) async {
+    setState(() => _views[lang] = _views[lang]!.copyWith(status: VariantStatus.loading));
+    // 重試：對單一語言重送（快取讓已完成的語言瞬間回來）
+    final api = ref.read(apiProvider);
+    final token = await ref.read(tokenProvider.future);
+    await api
+        .translate(
+          TranslateRequest(
+            text: widget.text,
+            targets: [lang],
+            sourceLang: widget.sourceLang ?? _detectedLang,
+          ),
+          token: token,
+        )
+        .listen(_onEvent, onError: (_) => _markAllPendingError())
+        .asFuture<void>();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final views = _views.values.toList()
+      ..sort((a, b) => ref
+          .read(settingsProvider)
+          .targets
+          .indexOf(a.lang)
+          .compareTo(ref.read(settingsProvider).targets.indexOf(b.lang)));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.tabTranslate)),
+      body: ListView(
+        padding: const EdgeInsets.all(Spacing.lg),
+        children: [
+          Row(children: [
+            Expanded(child: Text(widget.text, style: Theme.of(context).textTheme.bodyLarge)),
+            if (_detectedLang != null)
+              LangBadge(
+                style: _detectedLang == 'zh-Hant' ? langStyleOf('source') : langStyleOf('en'),
+              ),
+          ]),
+          if (_needsConfirmation)
+            Text(
+              isZh
+                  ? '請確認輸入語言（信心 ${(_confidence ?? 0).toStringAsFixed(0)}%）'
+                  : 'Please confirm the input language '
+                      '(${(_confidence ?? 0).toStringAsFixed(0)}%)',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          const SizedBox(height: Spacing.lg),
+          for (final view in views)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Spacing.md),
+              child: LanguageCard(
+                view: view,
+                isZh: isZh,
+                onRetry: view.status == VariantStatus.error ? () => _retry(view.lang) : null,
+              ),
+            ),
+          Text(l10n.machineGeneratedNotice,
+              style: Theme.of(context).textTheme.labelSmall),
+        ],
+      ),
+    );
+  }
+}
