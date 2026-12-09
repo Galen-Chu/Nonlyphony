@@ -186,6 +186,25 @@ class NonlyphonyApi {
       throw ApiException(resp.statusCode, 'report failed');
     }
   }
+
+  /// FR-12：取得 TTS 音檔網址（API 回 302 → 物件儲存簽名網址）
+  Future<Uri> audioUrl(String variantId, {required double speed, required String token}) async {
+    final request = http.Request(
+      'GET',
+      Uri.parse('$baseUrl/variants/$variantId/audio?speed=${speed.toStringAsFixed(2)}'),
+    )
+      ..headers['Authorization'] = 'Bearer $token'
+      ..followRedirects = false;
+    final resp = await _client.send(request);
+    if (resp.statusCode != 302) {
+      throw ApiException(resp.statusCode, 'audio url failed');
+    }
+    final location = resp.headers['location'];
+    if (location == null || location.isEmpty) {
+      throw ApiException(resp.statusCode, 'audio url missing location');
+    }
+    return Uri.parse(location);
+  }
 }
 
 class ApiException implements Exception {

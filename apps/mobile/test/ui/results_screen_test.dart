@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nonlyphony/api/nonlyphony_api.dart';
+import 'package:nonlyphony/audio/audio_sink.dart';
 import 'package:nonlyphony/l10n/generated/app_localizations.dart';
+import 'package:nonlyphony/state/playback.dart';
 import 'package:nonlyphony/state/session.dart';
 import 'package:nonlyphony/state/settings.dart';
 import 'package:nonlyphony/ui/language_card.dart';
@@ -30,7 +32,25 @@ class _FakeApi implements NonlyphonyApi {
   }
 
   @override
+  Future<Uri> audioUrl(String variantId, {required double speed, required String token}) async {
+    return Uri.parse('https://s3.test/audio-$variantId.mp3');
+  }
+
+  @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _SinkSpy implements AudioSink {
+  final urls = <String>[];
+
+  @override
+  Future<void> play(Uri url, {required double speed}) async => urls.add(url.toString());
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  void dispose() {}
 }
 
 Future<SharedPreferences> seededPrefs() async {
@@ -43,11 +63,18 @@ Future<SharedPreferences> seededPrefs() async {
   return SharedPreferences.getInstance();
 }
 
-Widget _resultsApp(SharedPreferences prefs, _FakeApi api) => ProviderScope(
+Widget _resultsApp(
+  SharedPreferences prefs,
+  _FakeApi api, {
+  AudioSink? sink,
+}) =>
+    ProviderScope(
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
         apiProvider.overrideWithValue(api),
         tokenProvider.overrideWith((ref) async => 'fake-token'),
+        if (sink != null) audioSinkProvider.overrideWithValue(sink),
+        playbackProvider.overrideWith(() => PlaybackController(gap: Duration.zero)),
       ],
       child: MaterialApp(
         locale: const Locale('zh'),
@@ -122,6 +149,53 @@ void main() {
     final data = jsonDecode(block[1].substring('data:'.length).trim()) as Map<String, dynamic>;
     expect(event, 'variant');
     expect(data['lang'], 'ja');
+  });
+
+  testWidgets('FR-12/13：卡片播放鈕與和聲播放（依序，速度套用）', (tester) async {
+    final api = _FakeApi([
+      const SseEvent(event: 'detected', data: {'lang': 'zh-Hant', 'confidence': 0.97, 'needs_confirmation': false}),
+      const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'ja',
+          'variant_id': 'v-ja-9',
+          'text': '今日はいい天気です',
+          'is_source': false,
+          'cached': false,
+        },
+      ),
+      const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'en',
+          'variant_id': 'v-en-9',
+          'text': 'Nice weather today',
+          'is_source': false,
+          'cached': false,
+        },
+      ),
+      const SseEvent(event: 'done', data: {'phrase_id': 'p-9'}),
+    ]);
+    final prefs = await seededPrefs();
+    final sink = _SinkSpy();
+    await tester.pumpWidget(_resultsApp(prefs, api, sink: sink));
+    await tester.pumpAndSettle();
+
+    // 單卡播放（FR-12.AC-1）
+    await tester.tap(find.byIcon(Icons.play_arrow).first);
+    await tester.pumpAndSettle();
+    expect(sink.urls, ['https://s3.test/audio-v-ja-9.mp3']);
+
+    // 和聲播放（FR-13.AC-1）：依設定順序 ja → en
+    await tester.tap(find.text('和聲播放'));
+    await tester.pumpAndSettle();
+    expect(sink.urls.sublist(1), [
+      'https://s3.test/audio-v-ja-9.mp3',
+      'https://s3.test/audio-v-en-9.mp3',
+    ]);
+
+    // 播放結束後按鈕回到「和聲播放」
+    expect(find.text('和聲播放'), findsOneWidget);
   });
 
   test('VariantView copyWith 保留欄位', () {

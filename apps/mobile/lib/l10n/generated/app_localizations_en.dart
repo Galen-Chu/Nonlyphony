@@ -140,6 +140,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contrastTitle => 'Compare & contrast';
 
   @override
+  String get harmonyPlay => 'Harmony play';
+
+  @override
+  String get modeSequential => 'In order';
+
+  @override
+  String get modeInterleaved => 'Interleaved';
+
+  @override
+  String get stopButton => 'Stop';
+
+  @override
+  String get speedLabel => 'Speed';
+
+  @override
   String get contrastUnavailable => 'Explanation temporarily unavailable';
 
   @override

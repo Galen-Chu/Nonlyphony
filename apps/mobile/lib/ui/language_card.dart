@@ -56,11 +56,19 @@ class LanguageCard extends StatelessWidget {
     required this.view,
     required this.isZh,
     this.onRetry,
+    this.onPlay,
+    this.playing = false,
   });
 
   final VariantView view;
   final bool isZh;
   final VoidCallback? onRetry;
+
+  /// 播放單語（FR-12.AC-1）；status != done 或無 variantId 時為 null
+  final VoidCallback? onPlay;
+
+  /// 和聲播放中：色條加粗並高亮（ui-spec S03、FR-13.AC-1）
+  final bool playing;
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +78,13 @@ class LanguageCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
+      key: ValueKey('lang-card-${view.lang}'),
       decoration: BoxDecoration(
         border: Border(
           left: BorderSide(
-            width: LanguageCardMetrics.accentBarWidth,
+            width: playing
+                ? LanguageCardMetrics.accentBarWidth * 2.5
+                : LanguageCardMetrics.accentBarWidth,
             color: accent,
           ),
         ),
@@ -93,9 +104,21 @@ class LanguageCard extends StatelessWidget {
                 style: theme.textTheme.labelSmall,
               ),
               const Spacer(),
+              if (playing)
+                Padding(
+                  padding: const EdgeInsets.only(right: Spacing.xs),
+                  child: Icon(Icons.graphic_eq, size: 18, color: accent,
+                      semanticLabel: isZh ? '播放中' : 'playing'),
+                ),
               // is_source 時名稱已是「原文」，角落只標示快取
               if (!view.isSource && view.cached)
                 Text(isZh ? '快取' : 'cached', style: theme.textTheme.labelSmall),
+              if (onPlay != null)
+                IconButton(
+                  onPressed: onPlay,
+                  icon: Icon(Icons.play_arrow, color: accent),
+                  tooltip: isZh ? '播放' : 'Play',
+                ),
             ],
           ),
           const SizedBox(height: Spacing.md),

@@ -335,6 +335,36 @@ abstract class AppLocalizations {
   /// **'Compare & contrast'**
   String get contrastTitle;
 
+  /// No description provided for @harmonyPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmony play'**
+  String get harmonyPlay;
+
+  /// No description provided for @modeSequential.
+  ///
+  /// In en, this message translates to:
+  /// **'In order'**
+  String get modeSequential;
+
+  /// No description provided for @modeInterleaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Interleaved'**
+  String get modeInterleaved;
+
+  /// No description provided for @stopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopButton;
+
+  /// No description provided for @speedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get speedLabel;
+
   /// No description provided for @contrastUnavailable.
   ///
   /// In en, this message translates to:

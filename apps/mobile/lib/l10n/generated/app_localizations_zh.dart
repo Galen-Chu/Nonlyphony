@@ -138,6 +138,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contrastTitle => '對比解說';
 
   @override
+  String get harmonyPlay => '和聲播放';
+
+  @override
+  String get modeSequential => '依序';
+
+  @override
+  String get modeInterleaved => '交錯';
+
+  @override
+  String get stopButton => '停止';
+
+  @override
+  String get speedLabel => '語速';
+
+  @override
   String get contrastUnavailable => '解說暫時無法產生';
 
   @override

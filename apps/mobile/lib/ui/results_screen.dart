@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/nonlyphony_api.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../state/playback.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
 import 'contrast_panel.dart';
@@ -31,10 +32,12 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   double? _confidence;
   bool _needsConfirmation = false;
   String? _phraseId; // done 事件回傳；對比面板（T1.08）使用
+  late final PlaybackController _playback; // dispose 時 ref 不可用，先持有
 
   @override
   void initState() {
     super.initState();
+    _playback = ref.read(playbackProvider.notifier);
     final targets = ref.read(settingsProvider).targets;
     for (final lang in targets) {
       _views[lang] = VariantView(lang: lang);
@@ -120,6 +123,8 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   @override
   void dispose() {
     _sub?.cancel();
+    // 離開頁面停止播放（未曾播放時 stop 本身為 no-op）
+    _playback.stop();
     super.dispose();
   }
 
@@ -127,6 +132,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final playback = ref.watch(playbackProvider);
     final views = _views.values.toList()
       ..sort((a, b) => ref
           .read(settingsProvider)
@@ -155,29 +161,96 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               style: Theme.of(context).textTheme.labelSmall,
             ),
           const SizedBox(height: Spacing.md),
-          // S04 工具列：對比解說（播放／收藏於 T1.10/T1.13 加入）
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.compare_arrows),
-              label: Text(l10n.contrastButton),
-              onPressed: _phraseId == null
-                  ? null
-                  : () => showContrastSheet(
-                        context,
-                        phraseId: _phraseId!,
-                        variants: views,
-                      ),
-            ),
+          // S03 工具列：和聲播放（模式）＋語速＋對比（收藏於 T1.13 加入）
+          Wrap(
+            spacing: Spacing.sm,
+            runSpacing: Spacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SegmentedButton<HarmonyMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: HarmonyMode.sequential,
+                    label: Text(l10n.modeSequential),
+                  ),
+                  ButtonSegment(
+                    value: HarmonyMode.interleaved,
+                    label: Text(l10n.modeInterleaved),
+                  ),
+                ],
+                selected: {playback.mode},
+                onSelectionChanged: (s) =>
+                    ref.read(playbackProvider.notifier).setMode(s.first),
+              ),
+              FilledButton.icon(
+                onPressed: _views.values.every((v) => v.status != VariantStatus.done)
+                    ? null
+                    : () {
+                        final controller = ref.read(playbackProvider.notifier);
+                        if (playback.playingLang != null) {
+                          controller.stop();
+                        } else {
+                          controller.playHarmony(
+                            views.where((v) => v.status == VariantStatus.done).toList(),
+                          );
+                        }
+                      },
+                icon: Icon(
+                  playback.playingLang != null ? Icons.stop_circle : Icons.play_circle,
+                ),
+                label: Text(
+                  playback.playingLang != null ? l10n.stopButton : l10n.harmonyPlay,
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.speedLabel, style: Theme.of(context).textTheme.labelSmall),
+                  const SizedBox(width: Spacing.xs),
+                  DropdownButton<double>(
+                    value: playback.speed,
+                    items: [
+                      for (final s in kAllowedSpeeds)
+                        DropdownMenuItem(value: s, child: Text('${s}×')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) ref.read(playbackProvider.notifier).setSpeed(v);
+                    },
+                  ),
+                ],
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.compare_arrows),
+                label: Text(l10n.contrastButton),
+                onPressed: _phraseId == null
+                    ? null
+                    : () => showContrastSheet(
+                          context,
+                          phraseId: _phraseId!,
+                          variants: views,
+                        ),
+              ),
+            ],
           ),
           const SizedBox(height: Spacing.lg),
           for (final view in views)
             Padding(
               padding: const EdgeInsets.only(bottom: Spacing.md),
-              child: LanguageCard(
-                view: view,
-                isZh: isZh,
-                onRetry: view.status == VariantStatus.error ? () => _retry(view.lang) : null,
+              // FR-13.AC-3：播放中點任一卡片立即停止
+              child: InkWell(
+                onTap: playback.playingLang != null
+                    ? () => ref.read(playbackProvider.notifier).stop()
+                    : null,
+                child: LanguageCard(
+                  view: view,
+                  isZh: isZh,
+                  playing: playback.playingLang == view.lang,
+                  onPlay: view.status == VariantStatus.done && view.variantId != null
+                      ? () => ref.read(playbackProvider.notifier).playOne(view)
+                      : null,
+                  onRetry: view.status == VariantStatus.error ? () => _retry(view.lang) : null,
+                ),
               ),
             ),
           Text(l10n.machineGeneratedNotice,
