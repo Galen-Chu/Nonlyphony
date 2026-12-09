@@ -16,7 +16,7 @@ DEV_DB_URL ?= postgresql+psycopg://nonlyphony:nonlyphony@localhost:55433/nonlyph
 DEV_DB_URL_ASYNC ?= postgresql+asyncpg://nonlyphony:nonlyphony@localhost:55433/nonlyphony
 
 # OpenAPI 產生器（固定版本，確保產出可重現）
-GENERATOR_IMAGE := openapitools/openapi-generator-cli:v7.14.0
+GENERATOR_IMAGE := openapitools/openapi-generator-cli:v7.28.0
 GENERATOR := docker run --rm -v $(CURDIR):/local $(GENERATOR_IMAGE)
 
 .PHONY: dev dev-down test lint openapi-check seed fmt api-setup

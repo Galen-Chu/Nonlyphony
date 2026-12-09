@@ -1,0 +1,6 @@
+# OpenAPI Generator Ignore
+# 不要覆寫的產出（本專案不追蹤產生器的輔助檔）
+
+git_push.sh
+docs/
+.openapi-generator/
