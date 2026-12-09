@@ -20,6 +20,12 @@
 
 開發相依：pytest（MIT）、pytest-asyncio（Apache-2.0）、ruff（MIT）、mypy（MIT）。
 
+## scripts/eval（模型實測）
+
+| 套件 | 授權 | 用途 |
+| --- | --- | --- |
+| sacrebleu | Apache-2.0 | chrF++ 機器翻譯評分 |
+
 > psycopg 授權為 LGPL-3.0：以獨立安裝的套件形式使用、不修改其原始碼，不構成連結進主程式；若未來造成疑慮，可改用 pg8000（BSD-3-Clause）作為遷移驅動。
 
 ## services/inference/*（Python）
