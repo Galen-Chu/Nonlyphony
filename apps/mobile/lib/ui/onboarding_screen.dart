@@ -48,6 +48,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             );
         await api.putConsent(research: true, token: token);
         final a = await api.getAssignment(token: token);
+        if (a != null) {
+          // T1.18：延遲測驗天數（複習頁據此顯示延遲測驗入口）
+          await ref.read(sharedPrefsProvider).setString(
+                'delayed_test_days',
+                a.delayedTestAfterDays.toString(),
+              );
+        }
         if (mounted) setState(() => _assignment = a);
       } on Exception {
         // 未連上伺服器：不影響設定流程（分組於上傳時重試）

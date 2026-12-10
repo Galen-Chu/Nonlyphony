@@ -62,6 +62,7 @@
   "uploadFailed": "Upload failed, please try again",
   "tryAgainButton": "Record again",
   "startReview": "Start review",
+  "startDelayedTest": "Start delayed test",
   "reviewProgress": "Question {index} of {total}",
   "reviewDone": "Today's review complete!",
   "qTypeSpeak": "Say it",

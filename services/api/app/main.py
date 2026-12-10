@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.adapters.router import build_routers
 from app.api import deps
-from app.api.v1 import auth, experiments, learning, phrases, server, voice
+from app.api.v1 import admin, auth, experiments, learning, phrases, server, voice
 from app.api.v1 import settings as settings_api
 from app.core.errors import error_body, install_error_handlers
 from app.core.settings import Settings, get_settings
@@ -80,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(voice.router, prefix="/v1")
     app.include_router(experiments.router, prefix="/v1")
     app.include_router(learning.router, prefix="/v1")
+    app.include_router(admin.router, prefix="/v1")
     return app
 
 

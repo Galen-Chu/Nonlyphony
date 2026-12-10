@@ -61,6 +61,7 @@
   "uploadFailed": "上傳失敗，請再試一次",
   "tryAgainButton": "再錄一次",
   "startReview": "開始複習",
+  "startDelayedTest": "開始延遲測驗",
   "reviewProgress": "第 {index}／{total} 題",
   "reviewDone": "今日複習完成！",
   "qTypeSpeak": "看母語說目標語",

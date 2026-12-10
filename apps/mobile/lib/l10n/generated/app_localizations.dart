@@ -467,6 +467,12 @@ abstract class AppLocalizations {
   /// **'Start review'**
   String get startReview;
 
+  /// No description provided for @startDelayedTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Start delayed test'**
+  String get startDelayedTest;
+
   /// No description provided for @reviewProgress.
   ///
   /// In en, this message translates to:

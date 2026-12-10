@@ -206,6 +206,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startReview => '開始複習';
 
   @override
+  String get startDelayedTest => '開始延遲測驗';
+
+  @override
   String reviewProgress(Object index, Object total) {
     return '第 $index／$total 題';
   }

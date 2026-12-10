@@ -14,7 +14,10 @@ import '../state/sync.dart';
 import 'lang_badge.dart';
 
 class ReviewSessionScreen extends ConsumerStatefulWidget {
-  const ReviewSessionScreen({super.key});
+  const ReviewSessionScreen({super.key, this.delayed = false});
+
+  /// T1.18：延遲測驗模式（FR-19.AC-5：只用看母語說目標語）
+  final bool delayed;
 
   @override
   ConsumerState<ReviewSessionScreen> createState() => _ReviewSessionScreenState();
@@ -31,7 +34,8 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(reviewSessionProvider.notifier).load().then((_) {
+    final controller = ref.read(reviewSessionProvider.notifier);
+    (widget.delayed ? controller.loadDelayed() : controller.load()).then((_) {
       if (mounted) setState(() => _loaded = true);
     });
   }

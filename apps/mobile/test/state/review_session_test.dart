@@ -145,4 +145,20 @@ void main() {
       QuestionType.cloze,
     ]);
   });
+
+  test('T1.18：loadDelayed 全部看母語說目標語且 log 記 is_delayed_test', () async {
+    await seed('c1', lang: 'ja', phrase: 'p1', text: 'ja-t');
+    await seed('c2', lang: 'es', phrase: 'p2', text: 'es-t');
+    final controller = container.read(reviewSessionProvider.notifier);
+    await controller.loadDelayed();
+
+    final questions = container.read(reviewSessionProvider);
+    expect(questions, hasLength(2)); // 學習過的全部卡片（不限到期）
+    expect(questions.every((q) => q.type == QuestionType.speakFromNative), isTrue);
+
+    await controller.answerSpeak(questions.first, self: SelfAssessment.remembered);
+    final logs = await db.select(db.reviewLogs).get();
+    expect(logs.single.isDelayedTest, isTrue);
+    expect(logs.single.questionType, 'speak_from_native');
+  });
 }

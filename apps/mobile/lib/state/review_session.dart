@@ -57,8 +57,12 @@ class ReviewSessionController extends Notifier<List<QuizQuestion>> {
   int _index = 0;
   int get index => _index;
 
+  /// T1.18：延遲測驗模式（FR-19.AC-5：一律「看母語說目標語」、is_delayed_test）
+  bool _delayed = false;
+
   /// FR-19.AC-2/AC-3：從到期卡片建立題目（依序輪替題型）
   Future<void> load() async {
+    _delayed = false;
     final queue = await _engine.todayQueue();
     final questions = <QuizQuestion>[];
     for (final (i, card) in queue.indexed) {
@@ -165,6 +169,7 @@ class ReviewSessionController extends Notifier<List<QuizQuestion>> {
       correct: correct,
       confusedWithLang: confusedWithLang,
       pronunciationGrade: pronunciationGrade,
+      isDelayedTest: _delayed,
     );
   }
 
@@ -173,6 +178,14 @@ class ReviewSessionController extends Notifier<List<QuizQuestion>> {
     if (!hasNext) return;
     _index++;
     state = [...state];
+  }
+
+  /// T1.18：延遲測驗——學習過的句子、全部看母語說目標語（FR-19.AC-5）
+  Future<void> loadDelayed() async {
+    _delayed = true;
+    final cards = await _engine.learnedCards();
+    _index = 0;
+    state = [for (final card in cards) QuizQuestion(type: QuestionType.speakFromNative, card: card)];
   }
 }
 

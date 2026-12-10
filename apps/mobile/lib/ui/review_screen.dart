@@ -1,4 +1,4 @@
-/// S06 複習（T1.14 到期佇列；T1.15 題型作答）。
+/// S06 複習（T1.14 到期佇列；T1.15 題型作答；T1.18 延遲測驗入口）。
 library;
 
 import 'package:flutter/material.dart';
@@ -8,8 +8,32 @@ import '../db/app_db.dart' as db;
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/review.dart';
+import '../state/settings.dart';
 import 'lang_badge.dart';
 import 'review_session_screen.dart';
+
+class _ScreenData {
+  const _ScreenData(this.queue, this.delayedDue);
+
+  final List<db.Card> queue;
+  final bool delayedDue;
+}
+
+Future<_ScreenData> _load(WidgetRef ref) async {
+  final engine = ref.read(reviewEngineProvider);
+  final queue = await engine.todayQueue();
+  final prefs = ref.read(sharedPrefsProvider);
+  final days = int.tryParse(prefs.getString('delayed_test_days') ?? '') ?? 0;
+  var delayedDue = false;
+  if (days > 0) {
+    final learned = await engine.learnedCards();
+    if (learned.isNotEmpty) {
+      // learnedCards 依 updatedAt 升冪；首次學習滿 N 天即符合資格（docs/07）
+      delayedDue = DateTime.now().isAfter(learned.first.updatedAt.add(Duration(days: days)));
+    }
+  }
+  return _ScreenData(queue, delayedDue);
+}
 
 class ReviewScreen extends ConsumerWidget {
   const ReviewScreen({super.key});
@@ -19,14 +43,14 @@ class ReviewScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabReview)),
-      body: FutureBuilder<List<db.Card>>(
-        future: ref.watch(reviewEngineProvider).todayQueue(),
+      body: FutureBuilder<_ScreenData>(
+        future: _load(ref),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return const SizedBox.shrink();
           }
-          final queue = snapshot.data!;
-          if (queue.isEmpty) {
+          final data = snapshot.data!;
+          if (data.queue.isEmpty && !data.delayedDue) {
             return Center(child: Text(l10n.reviewEmpty));
           }
           return ListView(
@@ -35,20 +59,35 @@ class ReviewScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: Spacing.md),
                 child: Text(
-                  l10n.reviewDueToday(queue.length),
+                  l10n.reviewDueToday(data.queue.length),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
-              for (final (i, card) in queue.indexed)
+              for (final (i, card) in data.queue.indexed)
                 _QueueTile(index: i, card: card),
-              FilledButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ReviewSessionScreen(),
+              if (data.queue.isNotEmpty)
+                FilledButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ReviewSessionScreen(),
+                    ),
+                  ),
+                  child: Text(l10n.startReview),
+                ),
+              // T1.18：延遲測驗（FR-19.AC-5 只用看母語說目標語）
+              if (data.delayedDue)
+                Padding(
+                  padding: const EdgeInsets.only(top: Spacing.sm),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.quiz_outlined),
+                    label: Text(l10n.startDelayedTest),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ReviewSessionScreen(delayed: true),
+                      ),
+                    ),
                   ),
                 ),
-                child: Text(l10n.startReview),
-              ),
             ],
           );
         },

@@ -29,6 +29,13 @@ class ReviewEngine {
     return interleaved;
   }
 
+  /// T1.18：延遲測驗對象——學習過的全部卡片（不限到期，docs/07 §3）
+  Future<List<Card>> learnedCards() =>
+      (_db.select(_db.cards)
+            ..where((c) => c.deleted.equals(false))
+            ..orderBy([(c) => OrderingTerm.asc(c.updatedAt)]))
+          .get();
+
   /// FR-18.AC-1：答題結果更新 stability／difficulty／due_at（＋reps/lapses/state）
   Future<void> grade(String cardId, int rating) async {
     final row = await (_db.select(_db.cards)

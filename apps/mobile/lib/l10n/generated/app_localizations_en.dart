@@ -209,6 +209,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startReview => 'Start review';
 
   @override
+  String get startDelayedTest => 'Start delayed test';
+
+  @override
   String reviewProgress(Object index, Object total) {
     return 'Question $index of $total';
   }
