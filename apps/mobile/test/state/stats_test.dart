@@ -13,7 +13,6 @@ import 'package:nonlyphony/state/session.dart';
 import 'package:nonlyphony/state/settings.dart';
 import 'package:nonlyphony/state/stats.dart';
 import 'package:nonlyphony/ui/settings_screen.dart';
-import 'package:nonlyphony/ui/stats_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> seed(AppDb db) async {
