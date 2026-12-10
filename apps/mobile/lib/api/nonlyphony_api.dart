@@ -199,6 +199,27 @@ class NonlyphonyApi {
     return ContrastNote.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
   }
 
+  /// FR-20：官方主題句庫（句子以母語呈現；variants 為使用者目標語言）
+  Future<List<PhrasebookEntry>> getPhrasebook({
+    String? topic,
+    required List<String> langs,
+    required String token,
+  }) async {
+    final query = topic == null
+        ? 'langs=${langs.join(',')}'
+        : 'topic=$topic&langs=${langs.join(',')}';
+    final resp = await _client.get(
+      Uri.parse('$baseUrl/phrasebook?$query'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'phrasebook failed');
+    }
+    return (jsonDecode(resp.body) as List)
+        .map((e) => PhrasebookEntry.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   /// FR-05：語音輸入轉文字（multipart 上傳；503 → ApiException）
   Future<AsrResult> transcribe({
     required Uint8List audioBytes,
@@ -355,6 +376,59 @@ class ApiException implements Exception {
 }
 
 /// FR-05：語音輸入轉文字結果（detected_lang 作為輸入語言預設值）
+/// FR-20：官方句庫句子（含既有譯文；reviewed＝人工校對）
+class PhrasebookEntry {
+  const PhrasebookEntry({
+    required this.phraseId,
+    required this.sourceText,
+    required this.topic,
+    required this.variants,
+  });
+
+  factory PhrasebookEntry.fromJson(Map<String, dynamic> j) => PhrasebookEntry(
+        phraseId: j['phrase_id'] as String,
+        sourceText: j['source_text'] as String,
+        topic: j['topic'] as String,
+        variants: (j['variants'] as List)
+            .map((v) => PhrasebookVariant.fromJson(v as Map<String, dynamic>))
+            .toList(),
+      );
+
+  final String phraseId;
+  final String sourceText;
+  final String topic; // travel | work | daily
+  final List<PhrasebookVariant> variants;
+}
+
+class PhrasebookVariant {
+  const PhrasebookVariant({
+    required this.variantId,
+    required this.phraseId,
+    required this.lang,
+    required this.text,
+    this.romanization,
+    required this.reviewed,
+  });
+
+  factory PhrasebookVariant.fromJson(Map<String, dynamic> j) => PhrasebookVariant(
+        variantId: j['variant_id'] as String,
+        phraseId: j['phrase_id'] as String,
+        lang: j['lang'] as String,
+        text: j['text'] as String,
+        romanization: j['romanization'] as String?,
+        reviewed: j['reviewed'] == true,
+      );
+
+  final String variantId;
+  final String phraseId;
+  final String lang;
+  final String text;
+  final String? romanization;
+
+  /// FR-20.AC-2：人工校對譯文 → 顯示「已校對」
+  final bool reviewed;
+}
+
 class AsrResult {
   const AsrResult({required this.text, required this.detectedLang, required this.confidence});
 

@@ -121,5 +121,18 @@
   "asrFailed": "Speech recognition failed, try again",
   "micPermissionNeeded": "Microphone permission is needed for voice input",
   "detectedInputLabel": "Detected input language: {lang}",
-  "@detectedInputLabel": { "placeholders": { "lang": {} } }
+  "@detectedInputLabel": { "placeholders": { "lang": {} } },
+  "cardsTabMine": "My cards",
+  "cardsTabPhrasebook": "Phrasebook",
+  "phrasebookTopicAll": "All",
+  "phrasebookTopicTravel": "Travel",
+  "phrasebookTopicWork": "Work",
+  "phrasebookTopicDaily": "Daily",
+  "phrasebookCollect": "Collect",
+  "phrasebookNoVariants": "No reviewed translations yet — they will be machine-translated when collected.",
+  "phrasebookEmpty": "No sentences in this topic yet.",
+  "phrasebookLoading": "Loading…",
+  "phrasebookLoadFailed": "Failed to load the phrasebook",
+  "collectFailed": "Failed to collect, try again",
+  "reviewedBadge": "Reviewed"
 }

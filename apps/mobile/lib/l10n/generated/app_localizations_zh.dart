@@ -384,4 +384,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String detectedInputLabel(Object lang) {
     return '偵測輸入語言：$lang';
   }
+
+  @override
+  String get cardsTabMine => '我的收藏';
+
+  @override
+  String get cardsTabPhrasebook => '官方句庫';
+
+  @override
+  String get phrasebookTopicAll => '全部';
+
+  @override
+  String get phrasebookTopicTravel => '旅遊';
+
+  @override
+  String get phrasebookTopicWork => '職場';
+
+  @override
+  String get phrasebookTopicDaily => '日常';
+
+  @override
+  String get phrasebookCollect => '一鍵收藏';
+
+  @override
+  String get phrasebookNoVariants => '尚未有校對譯文，收藏時將自動翻譯。';
+
+  @override
+  String get phrasebookEmpty => '這個主題目前沒有句子。';
+
+  @override
+  String get phrasebookLoading => '載入中…';
+
+  @override
+  String get phrasebookLoadFailed => '句庫載入失敗';
+
+  @override
+  String get collectFailed => '收藏失敗，請再試一次';
+
+  @override
+  String get reviewedBadge => '已校對';
 }

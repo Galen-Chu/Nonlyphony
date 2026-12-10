@@ -389,4 +389,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String detectedInputLabel(Object lang) {
     return 'Detected input language: $lang';
   }
+
+  @override
+  String get cardsTabMine => 'My cards';
+
+  @override
+  String get cardsTabPhrasebook => 'Phrasebook';
+
+  @override
+  String get phrasebookTopicAll => 'All';
+
+  @override
+  String get phrasebookTopicTravel => 'Travel';
+
+  @override
+  String get phrasebookTopicWork => 'Work';
+
+  @override
+  String get phrasebookTopicDaily => 'Daily';
+
+  @override
+  String get phrasebookCollect => 'Collect';
+
+  @override
+  String get phrasebookNoVariants =>
+      'No reviewed translations yet — they will be machine-translated when collected.';
+
+  @override
+  String get phrasebookEmpty => 'No sentences in this topic yet.';
+
+  @override
+  String get phrasebookLoading => 'Loading…';
+
+  @override
+  String get phrasebookLoadFailed => 'Failed to load the phrasebook';
+
+  @override
+  String get collectFailed => 'Failed to collect, try again';
+
+  @override
+  String get reviewedBadge => 'Reviewed';
 }

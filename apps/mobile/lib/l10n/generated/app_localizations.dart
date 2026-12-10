@@ -802,6 +802,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Detected input language: {lang}'**
   String detectedInputLabel(Object lang);
+
+  /// No description provided for @cardsTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My cards'**
+  String get cardsTabMine;
+
+  /// No description provided for @cardsTabPhrasebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrasebook'**
+  String get cardsTabPhrasebook;
+
+  /// No description provided for @phrasebookTopicAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get phrasebookTopicAll;
+
+  /// No description provided for @phrasebookTopicTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get phrasebookTopicTravel;
+
+  /// No description provided for @phrasebookTopicWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get phrasebookTopicWork;
+
+  /// No description provided for @phrasebookTopicDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get phrasebookTopicDaily;
+
+  /// No description provided for @phrasebookCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect'**
+  String get phrasebookCollect;
+
+  /// No description provided for @phrasebookNoVariants.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed translations yet — they will be machine-translated when collected.'**
+  String get phrasebookNoVariants;
+
+  /// No description provided for @phrasebookEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sentences in this topic yet.'**
+  String get phrasebookEmpty;
+
+  /// No description provided for @phrasebookLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get phrasebookLoading;
+
+  /// No description provided for @phrasebookLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load the phrasebook'**
+  String get phrasebookLoadFailed;
+
+  /// No description provided for @collectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to collect, try again'**
+  String get collectFailed;
+
+  /// No description provided for @reviewedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get reviewedBadge;
 }
 
 class _AppLocalizationsDelegate

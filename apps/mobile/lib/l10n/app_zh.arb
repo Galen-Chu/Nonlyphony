@@ -120,5 +120,18 @@
   "asrFailed": "語音辨識失敗，請再試一次",
   "micPermissionNeeded": "需要麥克風權限才能語音輸入",
   "detectedInputLabel": "偵測輸入語言：{lang}",
-  "@detectedInputLabel": { "placeholders": { "lang": {} } }
+  "@detectedInputLabel": { "placeholders": { "lang": {} } },
+  "cardsTabMine": "我的收藏",
+  "cardsTabPhrasebook": "官方句庫",
+  "phrasebookTopicAll": "全部",
+  "phrasebookTopicTravel": "旅遊",
+  "phrasebookTopicWork": "職場",
+  "phrasebookTopicDaily": "日常",
+  "phrasebookCollect": "一鍵收藏",
+  "phrasebookNoVariants": "尚未有校對譯文，收藏時將自動翻譯。",
+  "phrasebookEmpty": "這個主題目前沒有句子。",
+  "phrasebookLoading": "載入中…",
+  "phrasebookLoadFailed": "句庫載入失敗",
+  "collectFailed": "收藏失敗，請再試一次",
+  "reviewedBadge": "已校對"
 }

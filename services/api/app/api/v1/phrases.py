@@ -371,6 +371,76 @@ async def contrast(
     return content
 
 
+# ── 官方主題句庫（T2.09、FR-20） ──────────────────────────────────────────────
+
+
+@router.get("/phrasebook")
+async def phrasebook(
+    user: CurrentUser,
+    session: SessionDep,
+    langs: str,
+    topic: str | None = None,
+) -> list[dict[str, Any]]:
+    """FR-20：官方句庫（origin=official）——句子以使用者母語呈現（AC-1），
+    variants 帶 reviewed 供 App 標示「已校對」（AC-2）。"""
+    lang_list = [s.strip() for s in langs.split(",") if s.strip()]
+    if not lang_list:
+        raise ApiError(422, "validation_error", "langs 不可為空。")
+    if topic is not None and topic not in {"travel", "work", "daily"}:
+        raise ApiError(422, "validation_error", "topic 須為 travel/work/daily。")
+
+    stmt = select(tables.phrase).where(
+        tables.phrase.c.origin == "official",
+        tables.phrase.c.source_lang == user["native_lang"],
+    )
+    if topic is not None:
+        stmt = stmt.where(tables.phrase.c.topic == topic)
+    rows = (await session.execute(stmt.order_by(tables.phrase.c.source_text))).mappings().all()
+
+    variants_by_phrase: dict[Any, list[dict[str, Any]]] = {}
+    if rows:
+        vrows = (
+            (
+                await session.execute(
+                    select(tables.phrase_variant)
+                    .where(
+                        tables.phrase_variant.c.phrase_id.in_([r["phrase_id"] for r in rows]),
+                        tables.phrase_variant.c.lang_code.in_(lang_list),
+                        tables.phrase_variant.c.superseded_by.is_(None),
+                    )
+                    .order_by(tables.phrase_variant.c.lang_code)
+                )
+            )
+            .mappings()
+            .all()
+        )
+        for v in vrows:
+            variants_by_phrase.setdefault(v["phrase_id"], []).append(
+                {
+                    "variant_id": str(v["variant_id"]),
+                    "phrase_id": str(v["phrase_id"]),
+                    "lang": v["lang_code"],
+                    "text": v["text"],
+                    "romanization": v["romanization"],
+                    "ipa": v["ipa"],
+                    "register": v["register"],
+                    "is_source": v["is_source"],
+                    "reviewed": v["reviewed"],  # FR-20.AC-2
+                    "cached": False,
+                    "provider": v["provider"],
+                }
+            )
+    return [
+        {
+            "phrase_id": str(r["phrase_id"]),
+            "source_text": r["source_text"],
+            "topic": r["topic"],
+            "variants": variants_by_phrase.get(r["phrase_id"], []),
+        }
+        for r in rows
+    ]
+
+
 # ── 混淆點標記（T2.08、FR-11） ────────────────────────────────────────────────
 
 
