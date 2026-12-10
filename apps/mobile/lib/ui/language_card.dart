@@ -12,6 +12,7 @@ class VariantView {
   const VariantView({
     required this.lang,
     this.variantId,
+    this.phraseId,
     this.text,
     this.romanization,
     this.ipa,
@@ -22,6 +23,7 @@ class VariantView {
 
   final String lang;
   final String? variantId; // 回報錯誤（FR-08）與播放（T1.10）用
+  final String? phraseId; // 收藏句卡時記錄（交錯出題避免同 phrase 連續）
   final String? text;
   final String? romanization;
   final String? ipa;
@@ -31,6 +33,7 @@ class VariantView {
 
   VariantView copyWith({
     String? variantId,
+    String? phraseId,
     String? text,
     String? romanization,
     String? ipa,
@@ -41,6 +44,7 @@ class VariantView {
       VariantView(
         lang: lang,
         variantId: variantId ?? this.variantId,
+        phraseId: phraseId ?? this.phraseId,
         text: text ?? this.text,
         romanization: romanization ?? this.romanization,
         ipa: ipa ?? this.ipa,

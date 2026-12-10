@@ -76,6 +76,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           _views[lang] = VariantView(
             lang: lang,
             variantId: event.data['variant_id'] as String?,
+            phraseId: event.data['phrase_id'] as String?,
             text: event.data['text'] as String?,
             romanization: event.data['romanization'] as String?,
             ipa: event.data['ipa'] as String?,

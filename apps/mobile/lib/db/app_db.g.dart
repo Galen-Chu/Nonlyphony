@@ -73,6 +73,18 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _phraseIdMeta = const VerificationMeta(
+    'phraseId',
+  );
+  @override
+  late final GeneratedColumn<String> phraseId = GeneratedColumn<String>(
+    'phrase_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _stabilityMeta = const VerificationMeta(
     'stability',
   );
@@ -172,6 +184,7 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
     sourceText,
     variantText,
     romanization,
+    phraseId,
     stability,
     difficulty,
     reps,
@@ -237,6 +250,12 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
           data['romanization']!,
           _romanizationMeta,
         ),
+      );
+    }
+    if (data.containsKey('phrase_id')) {
+      context.handle(
+        _phraseIdMeta,
+        phraseId.isAcceptableOrUnknown(data['phrase_id']!, _phraseIdMeta),
       );
     }
     if (data.containsKey('stability')) {
@@ -320,6 +339,10 @@ class $CardsTable extends Cards with TableInfo<$CardsTable, Card> {
         DriftSqlType.string,
         data['${effectivePrefix}romanization'],
       ),
+      phraseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phrase_id'],
+      )!,
       stability: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}stability'],
@@ -368,6 +391,7 @@ class Card extends DataClass implements Insertable<Card> {
   final String sourceText;
   final String variantText;
   final String? romanization;
+  final String phraseId;
   final double stability;
   final double difficulty;
   final int reps;
@@ -383,6 +407,7 @@ class Card extends DataClass implements Insertable<Card> {
     required this.sourceText,
     required this.variantText,
     this.romanization,
+    required this.phraseId,
     required this.stability,
     required this.difficulty,
     required this.reps,
@@ -403,6 +428,7 @@ class Card extends DataClass implements Insertable<Card> {
     if (!nullToAbsent || romanization != null) {
       map['romanization'] = Variable<String>(romanization);
     }
+    map['phrase_id'] = Variable<String>(phraseId);
     map['stability'] = Variable<double>(stability);
     map['difficulty'] = Variable<double>(difficulty);
     map['reps'] = Variable<int>(reps);
@@ -424,6 +450,7 @@ class Card extends DataClass implements Insertable<Card> {
       romanization: romanization == null && nullToAbsent
           ? const Value.absent()
           : Value(romanization),
+      phraseId: Value(phraseId),
       stability: Value(stability),
       difficulty: Value(difficulty),
       reps: Value(reps),
@@ -447,6 +474,7 @@ class Card extends DataClass implements Insertable<Card> {
       sourceText: serializer.fromJson<String>(json['sourceText']),
       variantText: serializer.fromJson<String>(json['variantText']),
       romanization: serializer.fromJson<String?>(json['romanization']),
+      phraseId: serializer.fromJson<String>(json['phraseId']),
       stability: serializer.fromJson<double>(json['stability']),
       difficulty: serializer.fromJson<double>(json['difficulty']),
       reps: serializer.fromJson<int>(json['reps']),
@@ -467,6 +495,7 @@ class Card extends DataClass implements Insertable<Card> {
       'sourceText': serializer.toJson<String>(sourceText),
       'variantText': serializer.toJson<String>(variantText),
       'romanization': serializer.toJson<String?>(romanization),
+      'phraseId': serializer.toJson<String>(phraseId),
       'stability': serializer.toJson<double>(stability),
       'difficulty': serializer.toJson<double>(difficulty),
       'reps': serializer.toJson<int>(reps),
@@ -485,6 +514,7 @@ class Card extends DataClass implements Insertable<Card> {
     String? sourceText,
     String? variantText,
     Value<String?> romanization = const Value.absent(),
+    String? phraseId,
     double? stability,
     double? difficulty,
     int? reps,
@@ -500,6 +530,7 @@ class Card extends DataClass implements Insertable<Card> {
     sourceText: sourceText ?? this.sourceText,
     variantText: variantText ?? this.variantText,
     romanization: romanization.present ? romanization.value : this.romanization,
+    phraseId: phraseId ?? this.phraseId,
     stability: stability ?? this.stability,
     difficulty: difficulty ?? this.difficulty,
     reps: reps ?? this.reps,
@@ -523,6 +554,7 @@ class Card extends DataClass implements Insertable<Card> {
       romanization: data.romanization.present
           ? data.romanization.value
           : this.romanization,
+      phraseId: data.phraseId.present ? data.phraseId.value : this.phraseId,
       stability: data.stability.present ? data.stability.value : this.stability,
       difficulty: data.difficulty.present
           ? data.difficulty.value
@@ -545,6 +577,7 @@ class Card extends DataClass implements Insertable<Card> {
           ..write('sourceText: $sourceText, ')
           ..write('variantText: $variantText, ')
           ..write('romanization: $romanization, ')
+          ..write('phraseId: $phraseId, ')
           ..write('stability: $stability, ')
           ..write('difficulty: $difficulty, ')
           ..write('reps: $reps, ')
@@ -565,6 +598,7 @@ class Card extends DataClass implements Insertable<Card> {
     sourceText,
     variantText,
     romanization,
+    phraseId,
     stability,
     difficulty,
     reps,
@@ -584,6 +618,7 @@ class Card extends DataClass implements Insertable<Card> {
           other.sourceText == this.sourceText &&
           other.variantText == this.variantText &&
           other.romanization == this.romanization &&
+          other.phraseId == this.phraseId &&
           other.stability == this.stability &&
           other.difficulty == this.difficulty &&
           other.reps == this.reps &&
@@ -601,6 +636,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
   final Value<String> sourceText;
   final Value<String> variantText;
   final Value<String?> romanization;
+  final Value<String> phraseId;
   final Value<double> stability;
   final Value<double> difficulty;
   final Value<int> reps;
@@ -617,6 +653,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     this.sourceText = const Value.absent(),
     this.variantText = const Value.absent(),
     this.romanization = const Value.absent(),
+    this.phraseId = const Value.absent(),
     this.stability = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.reps = const Value.absent(),
@@ -634,6 +671,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     this.sourceText = const Value.absent(),
     this.variantText = const Value.absent(),
     this.romanization = const Value.absent(),
+    this.phraseId = const Value.absent(),
     this.stability = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.reps = const Value.absent(),
@@ -652,6 +690,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     Expression<String>? sourceText,
     Expression<String>? variantText,
     Expression<String>? romanization,
+    Expression<String>? phraseId,
     Expression<double>? stability,
     Expression<double>? difficulty,
     Expression<int>? reps,
@@ -669,6 +708,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
       if (sourceText != null) 'source_text': sourceText,
       if (variantText != null) 'variant_text': variantText,
       if (romanization != null) 'romanization': romanization,
+      if (phraseId != null) 'phrase_id': phraseId,
       if (stability != null) 'stability': stability,
       if (difficulty != null) 'difficulty': difficulty,
       if (reps != null) 'reps': reps,
@@ -688,6 +728,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
     Value<String>? sourceText,
     Value<String>? variantText,
     Value<String?>? romanization,
+    Value<String>? phraseId,
     Value<double>? stability,
     Value<double>? difficulty,
     Value<int>? reps,
@@ -705,6 +746,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
       sourceText: sourceText ?? this.sourceText,
       variantText: variantText ?? this.variantText,
       romanization: romanization ?? this.romanization,
+      phraseId: phraseId ?? this.phraseId,
       stability: stability ?? this.stability,
       difficulty: difficulty ?? this.difficulty,
       reps: reps ?? this.reps,
@@ -737,6 +779,9 @@ class CardsCompanion extends UpdateCompanion<Card> {
     }
     if (romanization.present) {
       map['romanization'] = Variable<String>(romanization.value);
+    }
+    if (phraseId.present) {
+      map['phrase_id'] = Variable<String>(phraseId.value);
     }
     if (stability.present) {
       map['stability'] = Variable<double>(stability.value);
@@ -777,6 +822,7 @@ class CardsCompanion extends UpdateCompanion<Card> {
           ..write('sourceText: $sourceText, ')
           ..write('variantText: $variantText, ')
           ..write('romanization: $romanization, ')
+          ..write('phraseId: $phraseId, ')
           ..write('stability: $stability, ')
           ..write('difficulty: $difficulty, ')
           ..write('reps: $reps, ')
@@ -1403,6 +1449,7 @@ typedef $$CardsTableCreateCompanionBuilder = CardsCompanion Function({
   Value<String> sourceText,
   Value<String> variantText,
   Value<String?> romanization,
+  Value<String> phraseId,
   Value<double> stability,
   Value<double> difficulty,
   Value<int> reps,
@@ -1420,6 +1467,7 @@ typedef $$CardsTableUpdateCompanionBuilder = CardsCompanion Function({
   Value<String> sourceText,
   Value<String> variantText,
   Value<String?> romanization,
+  Value<String> phraseId,
   Value<double> stability,
   Value<double> difficulty,
   Value<int> reps,
@@ -1466,6 +1514,11 @@ class $$CardsTableFilterComposer extends Composer<_$AppDb, $CardsTable> {
 
   ColumnFilters<String> get romanization => $composableBuilder(
     column: $table.romanization,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phraseId => $composableBuilder(
+    column: $table.phraseId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1548,6 +1601,11 @@ class $$CardsTableOrderingComposer extends Composer<_$AppDb, $CardsTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get phraseId => $composableBuilder(
+    column: $table.phraseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get stability => $composableBuilder(
     column: $table.stability,
     builder: (column) => ColumnOrderings(column),
@@ -1621,6 +1679,9 @@ class $$CardsTableAnnotationComposer extends Composer<_$AppDb, $CardsTable> {
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get phraseId =>
+      $composableBuilder(column: $table.phraseId, builder: (column) => column);
+
   GeneratedColumn<double> get stability =>
       $composableBuilder(column: $table.stability, builder: (column) => column);
 
@@ -1682,6 +1743,7 @@ class $$CardsTableTableManager
                 Value<String> sourceText = const Value.absent(),
                 Value<String> variantText = const Value.absent(),
                 Value<String?> romanization = const Value.absent(),
+                Value<String> phraseId = const Value.absent(),
                 Value<double> stability = const Value.absent(),
                 Value<double> difficulty = const Value.absent(),
                 Value<int> reps = const Value.absent(),
@@ -1698,6 +1760,7 @@ class $$CardsTableTableManager
                 sourceText: sourceText,
                 variantText: variantText,
                 romanization: romanization,
+                phraseId: phraseId,
                 stability: stability,
                 difficulty: difficulty,
                 reps: reps,
@@ -1716,6 +1779,7 @@ class $$CardsTableTableManager
                 Value<String> sourceText = const Value.absent(),
                 Value<String> variantText = const Value.absent(),
                 Value<String?> romanization = const Value.absent(),
+                Value<String> phraseId = const Value.absent(),
                 Value<double> stability = const Value.absent(),
                 Value<double> difficulty = const Value.absent(),
                 Value<int> reps = const Value.absent(),
@@ -1732,6 +1796,7 @@ class $$CardsTableTableManager
                 sourceText: sourceText,
                 variantText: variantText,
                 romanization: romanization,
+                phraseId: phraseId,
                 stability: stability,
                 difficulty: difficulty,
                 reps: reps,

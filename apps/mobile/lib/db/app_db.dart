@@ -17,11 +17,12 @@ part 'app_db.g.dart';
 class Cards extends Table {
   TextColumn get cardId => text()(); // UUID，裝置產生
   TextColumn get variantId => text()();
-  // ── 本機快照（v2）──
+  // ── 本機快照（v2/v3）──
   TextColumn get lang => text().withDefault(const Constant(''))();
   TextColumn get sourceText => text().withDefault(const Constant(''))();
   TextColumn get variantText => text().withDefault(const Constant(''))();
   TextColumn get romanization => text().nullable()();
+  TextColumn get phraseId => text().withDefault(const Constant(''))(); // 交錯出題避免同 phrase 連續
   // ── FSRS ──
   RealColumn get stability => real().withDefault(const Constant(0))();
   RealColumn get difficulty => real().withDefault(const Constant(0))();
@@ -64,7 +65,7 @@ class AppDb extends _$AppDb {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -74,6 +75,9 @@ class AppDb extends _$AppDb {
             await m.addColumn(cards, cards.sourceText);
             await m.addColumn(cards, cards.variantText);
             await m.addColumn(cards, cards.romanization);
+          }
+          if (from < 3) {
+            await m.addColumn(cards, cards.phraseId);
           }
         },
       );

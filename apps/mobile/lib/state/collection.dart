@@ -31,6 +31,7 @@ class CardCollection {
               sourceText: Value(sourceText),
               variantText: Value(view.text ?? ''),
               romanization: Value(view.romanization),
+              phraseId: Value(view.phraseId ?? ''),
             ),
           ));
       return;
@@ -44,6 +45,7 @@ class CardCollection {
       sourceText: Value(sourceText),
       variantText: Value(view.text ?? ''),
       romanization: Value(view.romanization),
+      phraseId: Value(view.phraseId ?? ''),
       updatedAt: Value(DateTime.now()),
     ));
   }
