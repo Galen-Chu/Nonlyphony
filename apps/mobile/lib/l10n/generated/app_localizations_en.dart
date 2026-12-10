@@ -339,4 +339,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Appearance';
+
+  @override
+  String interferenceHint(Object langs, Object branch) {
+    return '$langs belong to the same $branch branch and may interfere with each other early on.';
+  }
+
+  @override
+  String get cognitiveLoadHint =>
+      'More than 3 languages is a heavier cognitive load — add more once you feel comfortable.';
+
+  @override
+  String get settingsTargetsEdit => 'Edit';
+
+  @override
+  String get settingsTargetsEditorTitle => 'Adjust target languages';
+
+  @override
+  String get saveButton => 'Save';
 }

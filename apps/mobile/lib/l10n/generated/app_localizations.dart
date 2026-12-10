@@ -718,6 +718,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get settingsAppearance;
+
+  /// No description provided for @interferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{langs} belong to the same {branch} branch and may interfere with each other early on.'**
+  String interferenceHint(Object langs, Object branch);
+
+  /// No description provided for @cognitiveLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 3 languages is a heavier cognitive load — add more once you feel comfortable.'**
+  String get cognitiveLoadHint;
+
+  /// No description provided for @settingsTargetsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get settingsTargetsEdit;
+
+  /// No description provided for @settingsTargetsEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust target languages'**
+  String get settingsTargetsEditorTitle;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
 }
 
 class _AppLocalizationsDelegate

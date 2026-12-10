@@ -336,4 +336,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAppearance => '外觀';
+
+  @override
+  String interferenceHint(Object langs, Object branch) {
+    return '$langs 同屬$branch，學習初期容易互相干擾。';
+  }
+
+  @override
+  String get cognitiveLoadHint => '超過 3 種語言的認知負荷較高，建議熟悉後再增加。';
+
+  @override
+  String get settingsTargetsEdit => '調整';
+
+  @override
+  String get settingsTargetsEditorTitle => '調整目標語言';
+
+  @override
+  String get saveButton => '儲存';
 }

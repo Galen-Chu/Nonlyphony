@@ -182,6 +182,66 @@ void main() {
     expect(btn2.onPressed, isNull);
   });
 
+  testWidgets('FR-03.AC-2：同語支兩種（es＋fr）顯示干擾提示但不阻擋', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await _goToTargets(
+      tester,
+      ProviderScope(
+        overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+        child: wrap(const OnboardingScreen()),
+      ),
+    );
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Japanese'));
+    await tester.pump();
+    expect(find.textContaining('Romance branch'), findsNothing, reason: '未選同語支不應提示');
+
+    await tester.tap(find.text('Spanish'));
+    await tester.tap(find.text('French'));
+    await tester.pump();
+    // AC-2：提示出現（en 文案：Spanish + French … Romance branch …）
+    expect(find.textContaining('Romance branch'), findsOneWidget);
+
+    // 不阻擋：仍可按「開始學習」
+    final btn = tester.widget<FilledButton>(
+      find.ancestor(of: find.text('Start learning'), matching: find.byType(FilledButton)),
+    );
+    expect(btn.onPressed, isNotNull, reason: '干擾提示不得阻擋選取（FR-03.AC-2）');
+  });
+
+  testWidgets('FR-03.AC-3：選取超過 3 種顯示認知負荷提醒', (tester) async {
+    tester.view.physicalSize = const Size(800, 1700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await _goToTargets(
+      tester,
+      ProviderScope(
+        overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+        child: wrap(const OnboardingScreen()),
+      ),
+    );
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    // ja/ko/es/de：4 種、無同語支組合（en 不可選），隔離 AC-3
+    for (final name in ['Japanese', 'Korean', 'Spanish', 'German']) {
+      await tester.tap(find.text(name).first);
+      await tester.pump();
+    }
+    expect(find.textContaining('cognitive load'), findsOneWidget);
+
+    // 3 種以內不出現
+    await tester.tap(find.text('German').first);
+    await tester.pump();
+    expect(find.textContaining('cognitive load'), findsNothing);
+  });
+
   testWidgets('FR-24.AC-2：B 組（2–3 種）上限 3', (tester) async {
     tester.view.physicalSize = const Size(800, 1700);
     tester.view.devicePixelRatio = 1.0;

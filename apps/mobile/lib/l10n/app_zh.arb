@@ -103,5 +103,11 @@
   "darkModeSystem": "跟隨系統",
   "darkModeLight": "淺色",
   "darkModeDark": "深色",
-  "settingsAppearance": "外觀"
+  "settingsAppearance": "外觀",
+  "interferenceHint": "{langs} 同屬{branch}，學習初期容易互相干擾。",
+  "@interferenceHint": { "placeholders": { "langs": {}, "branch": {} } },
+  "cognitiveLoadHint": "超過 3 種語言的認知負荷較高，建議熟悉後再增加。",
+  "settingsTargetsEdit": "調整",
+  "settingsTargetsEditorTitle": "調整目標語言",
+  "saveButton": "儲存"
 }
