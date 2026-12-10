@@ -1,12 +1,16 @@
 /// 主殼四分頁與 l10n（zh-Hant 與 en）、深色主題建構。
 library;
 
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nonlyphony/db/app_db.dart';
 import 'package:nonlyphony/l10n/generated/app_localizations.dart';
 import 'package:nonlyphony/router.dart';
+import 'package:nonlyphony/state/collection.dart';
 import 'package:nonlyphony/state/settings.dart';
+import 'package:nonlyphony/ui/cards_screen.dart';
 import 'package:nonlyphony/ui/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,7 +42,12 @@ class _TestApp extends ConsumerWidget {
 }
 
 Widget app(SharedPreferences prefs, Locale locale) => ProviderScope(
-      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPrefsProvider.overrideWithValue(prefs),
+        appDbProvider.overrideWithValue(AppDb(NativeDatabase.memory())),
+        // drift watch 串流在 FakeAsync 下死鎖：以空清單串流取代
+        cardsListProvider.overrideWith((ref) => Stream.value(const [])),
+      ],
       child: _TestApp(prefs, locale),
     );
 

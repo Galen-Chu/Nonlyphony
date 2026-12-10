@@ -365,6 +365,12 @@ abstract class AppLocalizations {
   /// **'Speed'**
   String get speedLabel;
 
+  /// No description provided for @saveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all'**
+  String get saveAll;
+
   /// No description provided for @contrastUnavailable.
   ///
   /// In en, this message translates to:

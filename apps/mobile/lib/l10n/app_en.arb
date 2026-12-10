@@ -45,6 +45,7 @@
   "modeInterleaved": "Interleaved",
   "stopButton": "Stop",
   "speedLabel": "Speed",
+  "saveAll": "Save all",
   "contrastUnavailable": "Explanation temporarily unavailable",
   "retry": "Retry",
   "cancel": "Cancel",

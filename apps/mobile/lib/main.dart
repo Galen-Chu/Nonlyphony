@@ -2,17 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'db/app_db.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'router.dart';
+import 'state/collection.dart';
 import 'state/settings.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  final db = await AppDb.open();
   runApp(
     ProviderScope(
-      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPrefsProvider.overrideWithValue(prefs),
+        appDbProvider.overrideWithValue(db),
+      ],
       child: const NonlyphonyApp(),
     ),
   );

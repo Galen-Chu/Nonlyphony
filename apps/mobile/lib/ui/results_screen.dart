@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/nonlyphony_api.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../state/collection.dart';
 import '../state/playback.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
@@ -133,6 +134,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final l10n = AppLocalizations.of(context);
     final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final playback = ref.watch(playbackProvider);
+    final collected = ref.watch(collectedVariantIdsProvider).value ?? <String>{};
     final views = _views.values.toList()
       ..sort((a, b) => ref
           .read(settingsProvider)
@@ -249,12 +251,31 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                   onPlay: view.status == VariantStatus.done && view.variantId != null
                       ? () => ref.read(playbackProvider.notifier).playOne(view)
                       : null,
+                  saved: view.variantId != null && collected.contains(view.variantId),
+                  onToggleSave: view.status == VariantStatus.done && view.variantId != null
+                      ? () => ref
+                          .read(cardCollectionProvider)
+                          .toggle(view, widget.text)
+                      : null,
                   onRetry: view.status == VariantStatus.error ? () => _retry(view.lang) : null,
                 ),
               ),
             ),
           Text(l10n.machineGeneratedNotice,
               style: Theme.of(context).textTheme.labelSmall),
+          const SizedBox(height: Spacing.md),
+          // S03 底部：全部收藏（FR-17.AC-1：每個目標語言各一張卡）
+          Align(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.stars_outlined),
+              label: Text(l10n.saveAll),
+              onPressed: _views.values.any((v) => v.status == VariantStatus.done)
+                  ? () => ref
+                      .read(cardCollectionProvider)
+                      .collectAll(views.where((v) => v.status == VariantStatus.done).toList(), widget.text)
+                  : null,
+            ),
+          ),
         ],
       ),
     );

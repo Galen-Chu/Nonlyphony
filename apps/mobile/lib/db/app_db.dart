@@ -1,6 +1,7 @@
 /// 本機資料庫（drift／SQLite）：訪客的句卡與複習紀錄（ADR-007）。
-/// 欄位與伺服器端 db/schema.sql 一致；card_id（UUID，裝置產生）為同步鍵。
-/// FSRS 排程在 App 端計算（docs/05 §1），階段 1 T1.14 接上。
+/// FSRS 欄位與伺服器端 db/schema.sql 的 card 表一致；card_id（UUID，裝置產生）為同步鍵。
+/// lang／source_text／variant_text／romanization 為本機快照（離線顯示與出題用，
+/// 伺服器可由 variant_id 關聯取得，不參與同步）。FSRS 排程在 App 端計算（docs/05 §1，T1.14）。
 library;
 
 import 'dart:io';
@@ -12,10 +13,16 @@ import 'package:path/path.dart' as p;
 
 part 'app_db.g.dart';
 
-/// 句卡（schema.sql card 表）
+/// 句卡（schema.sql card 表 ＋ 本機內容快照）
 class Cards extends Table {
   TextColumn get cardId => text()(); // UUID，裝置產生
   TextColumn get variantId => text()();
+  // ── 本機快照（v2）──
+  TextColumn get lang => text().withDefault(const Constant(''))();
+  TextColumn get sourceText => text().withDefault(const Constant(''))();
+  TextColumn get variantText => text().withDefault(const Constant(''))();
+  TextColumn get romanization => text().nullable()();
+  // ── FSRS ──
   RealColumn get stability => real().withDefault(const Constant(0))();
   RealColumn get difficulty => real().withDefault(const Constant(0))();
   IntColumn get reps => integer().withDefault(const Constant(0))();
@@ -57,7 +64,19 @@ class AppDb extends _$AppDb {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(cards, cards.lang);
+            await m.addColumn(cards, cards.sourceText);
+            await m.addColumn(cards, cards.variantText);
+            await m.addColumn(cards, cards.romanization);
+          }
+        },
+      );
 
   /// 到期且未刪除的卡片（FR-18），依到期時間排序
   Future<List<Card>> dueCards({int limit = 100}) =>
@@ -66,4 +85,11 @@ class AppDb extends _$AppDb {
             ..orderBy([(c) => OrderingTerm.asc(c.dueAt)])
             ..limit(limit))
           .get();
+
+  /// 未刪除卡片（S07 句卡庫），依更新時間排序
+  Stream<List<Card>> watchActiveCards() =>
+      (select(cards)
+            ..where((c) => c.deleted.equals(false))
+            ..orderBy([(c) => OrderingTerm.desc(c.updatedAt)]))
+          .watch();
 }

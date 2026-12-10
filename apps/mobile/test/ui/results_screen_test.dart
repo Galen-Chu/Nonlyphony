@@ -4,12 +4,15 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nonlyphony/api/nonlyphony_api.dart';
 import 'package:nonlyphony/audio/audio_sink.dart';
+import 'package:nonlyphony/db/app_db.dart';
 import 'package:nonlyphony/l10n/generated/app_localizations.dart';
+import 'package:nonlyphony/state/collection.dart';
 import 'package:nonlyphony/state/playback.dart';
 import 'package:nonlyphony/state/session.dart';
 import 'package:nonlyphony/state/settings.dart';
@@ -67,6 +70,8 @@ Widget _resultsApp(
   SharedPreferences prefs,
   _FakeApi api, {
   AudioSink? sink,
+  AppDb? db,
+  Stream<Set<String>>? collectedStream,
 }) =>
     ProviderScope(
       overrides: [
@@ -74,6 +79,10 @@ Widget _resultsApp(
         apiProvider.overrideWithValue(api),
         tokenProvider.overrideWith((ref) async => 'fake-token'),
         if (sink != null) audioSinkProvider.overrideWithValue(sink),
+        if (db != null) appDbProvider.overrideWithValue(db),
+        // drift watch 串流在 FakeAsync 下死鎖：測試以假串流取代
+        collectedVariantIdsProvider
+            .overrideWith((ref) => collectedStream ?? Stream.value(const <String>{})),
         playbackProvider.overrideWith(() => PlaybackController(gap: Duration.zero)),
       ],
       child: MaterialApp(
@@ -196,6 +205,75 @@ void main() {
 
     // 播放結束後按鈕回到「和聲播放」
     expect(find.text('和聲播放'), findsOneWidget);
+  });
+
+  testWidgets('FR-17：星星收藏→資料庫一張卡；再點取消', (tester) async {
+    final api = _FakeApi([
+      const SseEvent(event: 'detected', data: {'lang': 'zh-Hant', 'confidence': 0.97, 'needs_confirmation': false}),
+      const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'ja',
+          'variant_id': 'v-ja-7',
+          'text': '今日はいい天気です',
+          'is_source': false,
+          'cached': false,
+        },
+      ),
+      const SseEvent(event: 'done', data: {'phrase_id': 'p-7'}),
+    ]);
+    final prefs = await seededPrefs();
+    final db = AppDb(NativeDatabase.memory());
+    addTearDown(db.close);
+    final collected = StreamController<Set<String>>.broadcast();
+    addTearDown(collected.close);
+    collected.add(const <String>{});
+    await tester.pumpWidget(_resultsApp(prefs, api, db: db, collectedStream: collected.stream));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.star_border));
+    await tester.pumpAndSettle();
+    var rows = await db.select(db.cards).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.variantId, 'v-ja-7');
+    expect(rows.single.sourceText, '今天天氣很好');
+    expect(rows.single.deleted, isFalse);
+
+    // 已收藏狀態顯示（AC-2）：串流推送後星星變實心
+    collected.add(const {'v-ja-7'});
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.star), findsOneWidget);
+
+    // 再點同一顆星 → 取消
+    await tester.tap(find.byIcon(Icons.star));
+    await tester.pumpAndSettle();
+    rows = await db.select(db.cards).get();
+    expect(rows.single.deleted, isTrue);
+  });
+
+  testWidgets('FR-17.AC-1：全部收藏 → 每語言一張卡', (tester) async {
+    final api = _FakeApi([
+      const SseEvent(event: 'detected', data: {'lang': 'zh-Hant', 'confidence': 0.97, 'needs_confirmation': false}),
+      const SseEvent(
+        event: 'variant',
+        data: {'lang': 'ja', 'variant_id': 'v-ja-8', 'text': 'ja-text', 'is_source': false},
+      ),
+      const SseEvent(
+        event: 'variant',
+        data: {'lang': 'en', 'variant_id': 'v-en-8', 'text': 'en-text', 'is_source': false},
+      ),
+      const SseEvent(event: 'done', data: {'phrase_id': 'p-8'}),
+    ]);
+    final prefs = await seededPrefs();
+    final db = AppDb(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(_resultsApp(prefs, api, db: db));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('全部收藏'));
+    await tester.pumpAndSettle();
+    final rows = await db.select(db.cards).get();
+    expect(rows.map((c) => c.variantId).toSet(), {'v-ja-8', 'v-en-8'});
   });
 
   test('VariantView copyWith 保留欄位', () {

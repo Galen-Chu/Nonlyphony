@@ -58,6 +58,8 @@ class LanguageCard extends StatelessWidget {
     this.onRetry,
     this.onPlay,
     this.playing = false,
+    this.saved = false,
+    this.onToggleSave,
   });
 
   final VariantView view;
@@ -69,6 +71,10 @@ class LanguageCard extends StatelessWidget {
 
   /// 和聲播放中：色條加粗並高亮（ui-spec S03、FR-13.AC-1）
   final bool playing;
+
+  /// 已收藏（FR-17.AC-2）；再點切換
+  final bool saved;
+  final VoidCallback? onToggleSave;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +119,12 @@ class LanguageCard extends StatelessWidget {
               // is_source 時名稱已是「原文」，角落只標示快取
               if (!view.isSource && view.cached)
                 Text(isZh ? '快取' : 'cached', style: theme.textTheme.labelSmall),
+              if (onToggleSave != null)
+                IconButton(
+                  onPressed: onToggleSave,
+                  icon: Icon(saved ? Icons.star : Icons.star_border, color: accent),
+                  tooltip: isZh ? '收藏' : 'Save',
+                ),
               if (onPlay != null)
                 IconButton(
                   onPressed: onPlay,

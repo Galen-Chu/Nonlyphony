@@ -155,6 +155,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speedLabel => 'Speed';
 
   @override
+  String get saveAll => 'Save all';
+
+  @override
   String get contrastUnavailable => 'Explanation temporarily unavailable';
 
   @override

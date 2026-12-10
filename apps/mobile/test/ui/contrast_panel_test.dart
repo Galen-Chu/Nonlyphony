@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nonlyphony/api/nonlyphony_api.dart';
 import 'package:nonlyphony/l10n/generated/app_localizations.dart';
+import 'package:nonlyphony/state/collection.dart';
 import 'package:nonlyphony/state/session.dart';
 import 'package:nonlyphony/state/settings.dart';
 import 'package:nonlyphony/ui/results_screen.dart';
@@ -91,6 +92,8 @@ Widget _app(SharedPreferences prefs, _FakeApi api) => ProviderScope(
         sharedPrefsProvider.overrideWithValue(prefs),
         apiProvider.overrideWithValue(api),
         tokenProvider.overrideWith((ref) async => 'fake-token'),
+        // drift watch 串流在 FakeAsync 下死鎖：以空串流取代（此測試不測收藏）
+        collectedVariantIdsProvider.overrideWith((ref) => Stream.value(const <String>{})),
       ],
       child: MaterialApp(
         locale: const Locale('zh'),

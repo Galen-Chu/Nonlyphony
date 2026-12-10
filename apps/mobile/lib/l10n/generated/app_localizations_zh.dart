@@ -153,6 +153,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speedLabel => '語速';
 
   @override
+  String get saveAll => '全部收藏';
+
+  @override
   String get contrastUnavailable => '解說暫時無法產生';
 
   @override
