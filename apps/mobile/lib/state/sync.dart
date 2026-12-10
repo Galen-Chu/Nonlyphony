@@ -7,7 +7,7 @@ import 'collection.dart';
 import 'session.dart';
 import 'settings.dart';
 
-const kLastSyncKey = 'last_sync_at';
+const kLastSyncKey = 'last_sync_at'; // FR-26.AC-3：實際鍵含伺服器（每部各自起算）
 
 class SyncService {
   SyncService(this._ref);
@@ -20,7 +20,9 @@ class SyncService {
       if (!_ref.read(settingsProvider).researchConsent) return;
       final db = _ref.read(appDbProvider);
       final prefs = _ref.read(sharedPrefsProvider);
-      final since = DateTime.tryParse(prefs.getString(kLastSyncKey) ?? '');
+      // AC-3：同步進度以伺服器為單位分開（切換伺服器後從頭上傳）
+      final lastSyncKey = '$kLastSyncKey:${_ref.read(apiBaseUrlProvider)}';
+      final since = DateTime.tryParse(prefs.getString(lastSyncKey) ?? '');
 
       final cards = await db.select(db.cards).get();
       final logs = await db.select(db.reviewLogs).get();
@@ -63,7 +65,7 @@ class SyncService {
         logs: logPayload,
         token: token,
       );
-      await prefs.setString(kLastSyncKey, result.serverTime.toIso8601String());
+      await prefs.setString(lastSyncKey, result.serverTime.toIso8601String());
     } on Exception {
       // 最佳努力：不阻斷使用者流程
     }

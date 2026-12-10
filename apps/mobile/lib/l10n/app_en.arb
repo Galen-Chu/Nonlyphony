@@ -134,5 +134,14 @@
   "phrasebookLoading": "Loading…",
   "phrasebookLoadFailed": "Failed to load the phrasebook",
   "collectFailed": "Failed to collect, try again",
-  "reviewedBadge": "Reviewed"
+  "reviewedBadge": "Reviewed",
+  "settingsServer": "Server",
+  "serverSwitch": "Switch server",
+  "serverCurrent": "Current",
+  "serverUrlHint": "Self-hosted server URL (e.g. https://example.com/v1)",
+  "serverValidate": "Validate & switch",
+  "serverValidateFailed": "Cannot connect or validate — keeping the current server.",
+  "serverSwitched": "Switched to {name}",
+  "@serverSwitched": { "placeholders": { "name": {} } },
+  "serverUnsupported": "Not supported by this server"
 }

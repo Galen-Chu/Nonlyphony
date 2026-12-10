@@ -880,6 +880,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reviewed'**
   String get reviewedBadge;
+
+  /// No description provided for @settingsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get settingsServer;
+
+  /// No description provided for @serverSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch server'**
+  String get serverSwitch;
+
+  /// No description provided for @serverCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get serverCurrent;
+
+  /// No description provided for @serverUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-hosted server URL (e.g. https://example.com/v1)'**
+  String get serverUrlHint;
+
+  /// No description provided for @serverValidate.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate & switch'**
+  String get serverValidate;
+
+  /// No description provided for @serverValidateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot connect or validate — keeping the current server.'**
+  String get serverValidateFailed;
+
+  /// No description provided for @serverSwitched.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to {name}'**
+  String serverSwitched(Object name);
+
+  /// No description provided for @serverUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported by this server'**
+  String get serverUnsupported;
 }
 
 class _AppLocalizationsDelegate

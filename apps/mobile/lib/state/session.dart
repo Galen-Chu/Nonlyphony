@@ -1,4 +1,5 @@
-/// 連線階段狀態：裝置 ID、訪客 Token、API 客戶端（T1.06）。
+/// 連線階段狀態：裝置 ID、訪客 Token、API 客戶端（T1.06）；
+/// 切換伺服器（T2.13、FR-26）——base URL 與伺服器能力存裝置。
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,12 +7,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/nonlyphony_api.dart';
 import 'settings.dart';
 
-/// API 基底 URL（階段 1 開發預設本機 dev compose；T2.13 切換伺服器）
-final apiBaseUrlProvider = Provider<String>((ref) => 'http://localhost:55800/v1');
+const kDefaultServerBaseUrl = 'http://localhost:55800/v1';
+const kServerBaseUrlKey = 'server_base_url';
+const kServerTargetsKey = 'server_target_languages';
+
+/// API 基底 URL（FR-26：切換伺服器＝寫入 prefs 後 invalidate）
+final apiBaseUrlProvider = Provider<String>((ref) {
+  final prefs = ref.watch(sharedPrefsProvider);
+  return prefs.getString(kServerBaseUrlKey) ?? kDefaultServerBaseUrl;
+});
 
 final apiProvider = Provider<NonlyphonyApi>((ref) {
   return NonlyphonyApi(baseUrl: ref.watch(apiBaseUrlProvider));
 });
+
+/// FR-26.AC-2：目前伺服器支援的目標語言（null＝未記錄，視為全部支援）
+final serverTargetLanguagesProvider = Provider<Set<String>?>((ref) {
+  final prefs = ref.watch(sharedPrefsProvider);
+  return prefs.getStringList(kServerTargetsKey)?.toSet();
+});
+
+/// FR-26.AC-1：驗證成功後套用新伺服器（寫 prefs＋重建客戶端鏈）
+class ServerSwitchController {
+  ServerSwitchController(this._ref);
+
+  final Ref _ref;
+
+  Future<void> apply(String baseUrl, ServerInfo info) async {
+    final prefs = _ref.read(sharedPrefsProvider);
+    await prefs.setString(kServerBaseUrlKey, baseUrl);
+    await prefs.setStringList(kServerTargetsKey, info.targetLanguages);
+    // sharedPrefsProvider 不會因寫入而通知： invalidate 兩個根，
+    // apiProvider→tokenProvider 依 watch 關係自動級聯失效
+    _ref.invalidate(apiBaseUrlProvider);
+    _ref.invalidate(serverTargetLanguagesProvider);
+  }
+}
+
+final serverSwitchProvider = Provider<ServerSwitchController>(ServerSwitchController.new);
+
+/// 候選伺服器探測（測試可覆寫；預設建立拋棄式客戶端呼叫 /server/info）
+typedef ServerProbe = Future<ServerInfo> Function(String baseUrl);
+
+final serverProbeProvider = Provider<ServerProbe>(
+  (ref) => (baseUrl) => NonlyphonyApi(baseUrl: baseUrl).serverInfo(),
+);
 
 /// 裝置匿名 ID（存裝置；伺服器只存雜湊——ADR-007）
 final deviceIdProvider = Provider<String>((ref) {
@@ -26,7 +66,7 @@ final deviceIdProvider = Provider<String>((ref) {
   return id;
 });
 
-/// 訪客 Token（FR-01 匿名）
+/// 訪客 Token（FR-01 匿名；每部伺服器各自建立——AC-3 帳號以伺服器為單位）
 final tokenProvider = FutureProvider<String>((ref) async {
   final api = ref.watch(apiProvider);
   final deviceId = ref.watch(deviceIdProvider);

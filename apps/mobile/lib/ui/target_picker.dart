@@ -10,6 +10,12 @@ import '../l10n/generated/app_localizations.dart';
 import '../state/settings.dart' show kMaxTargets, kMinTargets, targetLangOrderable;
 import 'lang_badge.dart';
 
+/// FR-26.AC-2：目前伺服器不支援的目標語言（未記錄能力＝全部支援）
+Set<String> unsupportedOf(Set<String>? serverSupported) {
+  if (serverSupported == null) return const {};
+  return targetLangOrderable.where((t) => !serverSupported.contains(t)).toSet();
+}
+
 /// 語支顯示名（tokens 的 family 實為 languages.json 的 branch 值）
 String branchLabelOf(String family, {required bool isZh}) => switch (family) {
       'germanic' => isZh ? '日耳曼語' : 'Germanic',
@@ -44,6 +50,7 @@ class TargetPicker extends StatelessWidget {
     required this.onToggle,
     required this.onFinish,
     required this.finishLabel,
+    this.unsupported = const <String>{},
   });
 
   final String nativeLang;
@@ -55,6 +62,9 @@ class TargetPicker extends StatelessWidget {
   final void Function(String code) onToggle;
   final VoidCallback onFinish;
   final String finishLabel;
+
+  /// FR-26.AC-2：目前伺服器不支援的語言（選項停用並標示）
+  final Set<String> unsupported;
 
   @override
   Widget build(BuildContext context) {
@@ -93,11 +103,17 @@ class TargetPicker extends StatelessWidget {
             name: isZh ? langStyleOf(code).nameZhHant : langStyleOf(code).nameEn,
             family: langStyleOf(code).family,
             selected: selected.contains(code),
-            onToggle: () => onToggle(code),
+            unsupported: unsupported.contains(code),
+            // 已選但伺服器不支援 → 仍可取消（否則無法移除、儲存鈕被鎖死）
+            onToggle: unsupported.contains(code) && !selected.contains(code)
+                ? null
+                : () => onToggle(code),
           ),
         const SizedBox(height: Spacing.md),
         FilledButton(
-          onPressed: tooFew || tooMany ? null : onFinish,
+          onPressed: tooFew || tooMany || selected.any(unsupported.contains)
+              ? null
+              : onFinish,
           child: Text(finishLabel),
         ),
       ],
@@ -132,43 +148,54 @@ class _LanguageOptionRow extends StatelessWidget {
     required this.family,
     required this.selected,
     required this.onToggle,
+    this.unsupported = false,
   });
 
   final String code;
   final String name;
   final String family;
   final bool selected;
-  final VoidCallback onToggle;
+
+  /// FR-26.AC-2：此伺服器不支援 → 停用（onToggle 為 null）＋標示
+  final bool unsupported;
+  final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context) {
     final style = langStyleOf(code);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = isDark ? style.dark : style.light;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-      child: InkWell(
-        onTap: onToggle,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: LanguageCardMetrics.minTouchTarget),
-          decoration: BoxDecoration(
-            border: Border(left: BorderSide(width: LanguageCardMetrics.accentBarWidth, color: accent)),
-            borderRadius: BorderRadius.circular(Radii.sm),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: LanguageCardMetrics.padding,
-            vertical: Spacing.sm,
-          ),
-          child: Row(
-            children: [
-              LangBadge(style: style),
-              const SizedBox(width: Spacing.md),
-              Expanded(child: Text(name)),
-              if (family.isNotEmpty)
-                Text(family, style: Theme.of(context).textTheme.labelSmall),
-              const SizedBox(width: Spacing.md),
-              Icon(selected ? Icons.check_box : Icons.check_box_outline_blank),
-            ],
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Opacity(
+      opacity: unsupported ? 0.45 : 1.0,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+        child: InkWell(
+          onTap: onToggle,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: LanguageCardMetrics.minTouchTarget),
+            decoration: BoxDecoration(
+              border: Border(left: BorderSide(width: LanguageCardMetrics.accentBarWidth, color: accent)),
+              borderRadius: BorderRadius.circular(Radii.sm),
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: LanguageCardMetrics.padding,
+              vertical: Spacing.sm,
+            ),
+            child: Row(
+              children: [
+                LangBadge(style: style),
+                const SizedBox(width: Spacing.md),
+                Expanded(child: Text(name)),
+                if (unsupported)
+                  Text(l10n.serverUnsupported, style: theme.textTheme.labelSmall)
+                else if (family.isNotEmpty)
+                  Text(family, style: theme.textTheme.labelSmall),
+                const SizedBox(width: Spacing.md),
+                Icon(selected ? Icons.check_box : Icons.check_box_outline_blank),
+              ],
+            ),
           ),
         ),
       ),

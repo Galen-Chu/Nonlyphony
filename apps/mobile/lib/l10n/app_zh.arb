@@ -133,5 +133,14 @@
   "phrasebookLoading": "載入中…",
   "phrasebookLoadFailed": "句庫載入失敗",
   "collectFailed": "收藏失敗，請再試一次",
-  "reviewedBadge": "已校對"
+  "reviewedBadge": "已校對",
+  "settingsServer": "伺服器",
+  "serverSwitch": "切換伺服器",
+  "serverCurrent": "目前",
+  "serverUrlHint": "自架伺服器網址（例：https://example.com/v1）",
+  "serverValidate": "驗證並切換",
+  "serverValidateFailed": "無法連線或驗證失敗，已保留原本伺服器。",
+  "serverSwitched": "已切換到 {name}",
+  "@serverSwitched": { "placeholders": { "name": {} } },
+  "serverUnsupported": "此伺服器不支援"
 }

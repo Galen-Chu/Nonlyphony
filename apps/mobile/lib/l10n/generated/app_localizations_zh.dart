@@ -423,4 +423,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reviewedBadge => '已校對';
+
+  @override
+  String get settingsServer => '伺服器';
+
+  @override
+  String get serverSwitch => '切換伺服器';
+
+  @override
+  String get serverCurrent => '目前';
+
+  @override
+  String get serverUrlHint => '自架伺服器網址（例：https://example.com/v1）';
+
+  @override
+  String get serverValidate => '驗證並切換';
+
+  @override
+  String get serverValidateFailed => '無法連線或驗證失敗，已保留原本伺服器。';
+
+  @override
+  String serverSwitched(Object name) {
+    return '已切換到 $name';
+  }
+
+  @override
+  String get serverUnsupported => '此伺服器不支援';
 }

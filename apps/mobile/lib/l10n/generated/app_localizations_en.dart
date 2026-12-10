@@ -429,4 +429,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewedBadge => 'Reviewed';
+
+  @override
+  String get settingsServer => 'Server';
+
+  @override
+  String get serverSwitch => 'Switch server';
+
+  @override
+  String get serverCurrent => 'Current';
+
+  @override
+  String get serverUrlHint =>
+      'Self-hosted server URL (e.g. https://example.com/v1)';
+
+  @override
+  String get serverValidate => 'Validate & switch';
+
+  @override
+  String get serverValidateFailed =>
+      'Cannot connect or validate — keeping the current server.';
+
+  @override
+  String serverSwitched(Object name) {
+    return 'Switched to $name';
+  }
+
+  @override
+  String get serverUnsupported => 'Not supported by this server';
 }

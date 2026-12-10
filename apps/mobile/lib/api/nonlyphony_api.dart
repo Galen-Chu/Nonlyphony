@@ -199,6 +199,15 @@ class NonlyphonyApi {
     return ContrastNote.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
   }
 
+  /// FR-26：驗證候選伺服器（免 Token——切換前的探測）
+  Future<ServerInfo> serverInfo() async {
+    final resp = await _client.get(Uri.parse('$baseUrl/server/info'));
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'server info failed');
+    }
+    return ServerInfo.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+  }
+
   /// FR-20：官方主題句庫（句子以母語呈現；variants 為使用者目標語言）
   Future<List<PhrasebookEntry>> getPhrasebook({
     String? topic,
@@ -377,6 +386,51 @@ class ApiException implements Exception {
 
 /// FR-05：語音輸入轉文字結果（detected_lang 作為輸入語言預設值）
 /// FR-20：官方句庫句子（含既有譯文；reviewed＝人工校對）
+/// FR-26：伺服器資訊（切換伺服器時驗證；GET /server/info 免認證）
+class ServerInfo {
+  const ServerInfo({
+    this.name,
+    required this.apiVersion,
+    required this.targetLanguages,
+    required this.features,
+  });
+
+  factory ServerInfo.fromJson(Map<String, dynamic> j) => ServerInfo(
+        name: j['name'] as String?,
+        apiVersion: j['api_version'] as String,
+        targetLanguages: (j['target_languages'] as List).cast<String>(),
+        features: ServerFeatures.fromJson(j['features'] as Map<String, dynamic>),
+      );
+
+  final String? name;
+  final String apiVersion;
+
+  /// AC-2：不在此清單的目標語言 → 選項停用
+  final List<String> targetLanguages;
+  final ServerFeatures features;
+}
+
+class ServerFeatures {
+  const ServerFeatures({
+    this.contrast = true,
+    this.tutor = true,
+    this.asr = true,
+    this.pronunciation = const [],
+  });
+
+  factory ServerFeatures.fromJson(Map<String, dynamic> j) => ServerFeatures(
+        contrast: j['contrast'] as bool? ?? true,
+        tutor: j['tutor'] as bool? ?? true,
+        asr: j['asr'] as bool? ?? true,
+        pronunciation: (j['pronunciation'] as List?)?.cast<String>() ?? const [],
+      );
+
+  final bool contrast;
+  final bool tutor;
+  final bool asr;
+  final List<String> pronunciation;
+}
+
 class PhrasebookEntry {
   const PhrasebookEntry({
     required this.phraseId,

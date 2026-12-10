@@ -74,7 +74,7 @@ void main() {
         ));
   }
 
-  test('AC-3：同意者上傳 FSRS 欄位（無原文）、記錄 last_sync_at', () async {
+  test('AC-3：同意者上傳 FSRS 欄位（無原文）、記錄 last_sync_at（每伺服器）', () async {
     await seed();
     await container.read(syncServiceProvider).run();
 
@@ -86,12 +86,16 @@ void main() {
     expect(call.cards.single.containsKey('variant_text'), isFalse);
     expect(call.cards.single.containsKey('source_text'), isFalse);
     expect(call.logs.single['question_type'], 'listen_choose');
-    expect(prefs.getString(kLastSyncKey), '2026-12-10T12:00:00.000Z');
+    // T2.13（FR-26.AC-3）：進度鍵含伺服器（預設伺服器）
+    expect(
+      prefs.getString('$kLastSyncKey:$kDefaultServerBaseUrl'),
+      '2026-12-10T12:00:00.000Z',
+    );
   });
 
   test('last_sync_at 之後無新資料 → payload 空', () async {
     await seed();
-    await prefs.setString(kLastSyncKey, '2026-12-10T12:00:00Z');
+    await prefs.setString('$kLastSyncKey:$kDefaultServerBaseUrl', '2026-12-10T12:00:00Z');
     await container.read(syncServiceProvider).run();
     expect(api.syncCalls.single.cards, isEmpty);
     expect(api.syncCalls.single.logs, isEmpty);

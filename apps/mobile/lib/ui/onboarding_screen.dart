@@ -139,6 +139,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 minLangs: _assignment?.minLangs ?? kMinTargets,
                 maxLangs: _assignment?.maxLangs ?? kMaxTargets,
                 selected: _targets,
+                unsupported: unsupportedOf(ref.watch(serverTargetLanguagesProvider)),
                 onToggle: (code) => setState(() {
                   if (_targets.contains(code)) {
                     _targets.remove(code);
