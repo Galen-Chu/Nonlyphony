@@ -1,0 +1,71 @@
+# Nonlyphony 不只譯 — 自架部署指南（T2.14，無 GPU 也可運轉）
+
+開源（MIT）多語對比學習服務的自架說明。一台 2C4G 以上的 Linux 主機＋Docker 即可起步。
+
+## 1. 選擇推論模式
+
+| 模式 | `INFERENCE_PROFILE` | 需求 | 適合 |
+| --- | --- | --- | --- |
+| 評估試用 | `mock` | 無（不需 GPU、不下載模型） | 快速體驗全流程；輸出為假推論 |
+| CPU 正式 | `cpu` | 4C8G 以上；首次啟動下載模型（數 GB，存於 `models` volume） | 小型自架、無 GPU |
+| GPU 正式 | `gpu` | NVIDIA GPU＋`nvidia-container-toolkit` | 完整效能 |
+
+> 現況（階段 2）：translate／tts／llm 連接真實模型容器；asr／pronounce／語言偵測仍為內建 mock（模型選型見 `docs/06`）。`.env` 的 `*_IMPLS` 清單留空時，該能力自動退回 mock。
+
+## 2. 快速開始
+
+```bash
+git clone https://github.com/Galen-Chu/Nonlyphony.git
+cd Nonlyphony/deploy
+cp .env.example .env
+# 編輯 .env：至少更換 JWT_SECRET、POSTGRES_PASSWORD、S3_ACCESS_KEY/SECRET_KEY
+docker compose up -d --build        # 無 GPU
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build   # 有 GPU
+```
+
+首次啟動：api 容器會自動執行資料庫遷移（Alembic）與種子匯入（語言、混淆點規則、入門句庫——冪等，重啟安全），然後啟動服務。
+
+驗證：
+
+```bash
+curl -fsS http://localhost:8000/healthz
+curl -fsS http://localhost:8000/v1/server/info   # 名稱、支援語言、功能
+```
+
+## 3. App 連接（FR-26 切換伺服器）
+
+App「設定 → 伺服器 → 切換伺服器」輸入 `https://你的網域/v1`（或 `http://主機IP:8000/v1`），App 會呼叫 `/v1/server/info` 驗證後切換。本機句卡保留；同步帳號以伺服器為單位分開。
+
+## 4. 必填秘密（`.env`）
+
+- `JWT_SECRET`：請以 `openssl rand -hex 32` 產生
+- `POSTGRES_PASSWORD`：資料庫密碼（同步更新 `DATABASE_URL` 內的同一段）
+- `S3_ACCESS_KEY`／`S3_SECRET_KEY`：物件儲存憑證（自訂任意字串，兩處一致即可）
+- 對外提供服務時務必以反向代理加上 TLS（例如 Caddy／nginx），不要裸露 `http://`
+
+## 5. 用量上限（可選）
+
+`DAILY_LIMIT_TRANSLATIONS`／`DAILY_LIMIT_PRONUNCIATION`／`DAILY_LIMIT_TUTOR` 留空＝不設限（自架預設）。超限時 API 回 429＋`Retry-After`。
+
+## 6. 資料與備份
+
+| Volume | 內容 |
+| --- | --- |
+| `pgdata` | 帳號、句庫、混淆點規則、回報 |
+| `objects` | TTS 音檔物件 |
+| `models` | 推論模型權重（可刪除重下） |
+
+備份：`docker compose exec postgres pg_dump -U nonlyphony nonlyphony > backup.sql`；還原後重啟即可。
+
+## 7. 更新
+
+```bash
+git pull
+docker compose up -d --build      # 遷移於啟動時自動套用
+```
+
+## 8. 常見問題
+
+- **推論服務一直重啟**：先以 `mock` 模式驗證其餘元件正常，再切 `cpu`／`gpu`；CPU 模式首次載入模型需數分鐘。
+- **GPU 模式啟動失敗**：確認 `nvidia-smi` 可用、已安裝 `nvidia-container-toolkit`，且使用 `-f docker-compose.gpu.yml`。
+- **忘記密碼**：`POSTGRES_PASSWORD` 僅在 `pgdata` volume 初建時生效；變更既有部署需另行 `ALTER USER`。

@@ -1,6 +1,8 @@
-# Nonlyphony 不只譯 — 自架部署骨架（T0.01 / T2.14 依此實作）
-# 使用：cp .env.example .env && docker compose up -d
-# 無 GPU：設定 INFERENCE_PROFILE=cpu，並移除各推論服務的 deploy.resources 區塊。
+# Nonlyphony 不只譯 — 自架部署（T2.14）
+# 使用：cp .env.example .env（填妥秘密）→ docker compose up -d --build
+# 有 GPU：再加 -f docker-compose.gpu.yml（掛 nvidia 裝置保留）。
+# 無 GPU：直接使用本檔（模型以 CPU 推論，較慢但可用）。
+# 評估試用：.env 設 INFERENCE_PROFILE=mock（不需下載模型）。
 
 name: nonlyphony
 
@@ -10,13 +12,6 @@ x-inference: &inference
   env_file: .env
   volumes:
     - models:/models
-  deploy:
-    resources:
-      reservations:
-        devices:
-          - driver: nvidia
-            count: all
-            capabilities: [gpu]
 
 services:
   api:
@@ -25,7 +20,20 @@ services:
     env_file: .env
     ports:
       - "${API_PORT:-8000}:8000"
-    depends_on: [postgres, redis, s3]
+    # 首次啟動自動遷移＋種子（冪等，可重啟）
+    command: >
+      sh -c "python -m alembic upgrade head
+      && python -m app.seed --db postgresql+psycopg://nonlyphony:${POSTGRES_PASSWORD}@postgres:5432/nonlyphony --data-dir /srv/data/seed
+      && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - ../data/seed:/srv/data/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      s3:
+        condition: service_started
     networks: [public, internal]
 
   postgres:
@@ -37,6 +45,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nonlyphony"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     networks: [internal]
 
   redis:
@@ -78,7 +91,7 @@ services:
 networks:
   public: {}
   internal:
-    internal: true   # 推論服務與資料庫不對外（NFR-08）
+    internal: true   # 推論服務與資料庫不對外（NFR-08）；僅 api 發佈 ${API_PORT}
 
 volumes:
   pgdata: {}

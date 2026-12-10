@@ -14,6 +14,7 @@
 | 深色模式、系統字型放大 200% | CLAUDE.md §6 | 設定 → 外觀；無障礙 → 字型放大 |
 | 麥克風權限流程（拒絕→引導→設定） | FR-14.AC-5 | 拒絕權限後重進跟讀頁 |
 | 混淆點標記觸控與說明面板（虛線點擊、深色對比） | FR-11.AC-1 | es＋en 目標翻譯含 embarazada 的句子；點詞下虛線展開「易混淆」說明 |
+| 自架全棧實機啟動（T2.14） | FR-26／NFR-08 | 記憶體足夠時於主機跑 `deploy/` compose（mock→cpu）驗證 healthz／server/info／App 切換；本輪因主機記憶體不足中止，compose 設定檔驗證已過（base＋gpu override） |
 
 ## 2. 🧑 需人類執行的任務（docs/08）
 
