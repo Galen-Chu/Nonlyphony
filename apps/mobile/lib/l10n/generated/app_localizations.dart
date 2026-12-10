@@ -371,6 +371,96 @@ abstract class AppLocalizations {
   /// **'Save all'**
   String get saveAll;
 
+  /// No description provided for @shadowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow'**
+  String get shadowTitle;
+
+  /// No description provided for @listenStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to standard'**
+  String get listenStandard;
+
+  /// No description provided for @recordStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get recordStart;
+
+  /// No description provided for @recordStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get recordStop;
+
+  /// No description provided for @recordCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String recordCountdown(Object seconds);
+
+  /// No description provided for @gradeGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get gradeGreat;
+
+  /// No description provided for @gradeGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get gradeGood;
+
+  /// No description provided for @gradeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get gradeTryAgain;
+
+  /// No description provided for @unsupportedScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring isn\'t available for this language yet. Record and compare with the standard audio.'**
+  String get unsupportedScoring;
+
+  /// No description provided for @playMyRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Play my recording'**
+  String get playMyRecording;
+
+  /// No description provided for @micDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is needed to shadow'**
+  String get micDenied;
+
+  /// No description provided for @micOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get micOpenSettings;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed, please try again'**
+  String get uploadFailed;
+
+  /// No description provided for @tryAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get tryAgainButton;
+
   /// No description provided for @contrastUnavailable.
   ///
   /// In en, this message translates to:

@@ -16,6 +16,7 @@ import '../state/settings.dart';
 import 'contrast_panel.dart';
 import 'lang_badge.dart';
 import 'language_card.dart';
+import 'shadow_screen.dart';
 
 class ResultsScreen extends ConsumerStatefulWidget {
   const ResultsScreen({super.key, required this.text, this.sourceLang});
@@ -257,6 +258,13 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                       ? () => ref
                           .read(cardCollectionProvider)
                           .toggle(view, widget.text)
+                      : null,
+                  onShadow: view.status == VariantStatus.done && view.variantId != null
+                      ? () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ShadowScreen(view: view),
+                            ),
+                          )
                       : null,
                   onRetry: view.status == VariantStatus.error ? () => _retry(view.lang) : null,
                 ),

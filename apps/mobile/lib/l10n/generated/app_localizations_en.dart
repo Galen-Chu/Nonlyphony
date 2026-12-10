@@ -158,6 +158,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAll => 'Save all';
 
   @override
+  String get shadowTitle => 'Shadow';
+
+  @override
+  String get listenStandard => 'Listen to standard';
+
+  @override
+  String get recordStart => 'Start recording';
+
+  @override
+  String get recordStop => 'Stop recording';
+
+  @override
+  String recordCountdown(Object seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get gradeGreat => 'Great';
+
+  @override
+  String get gradeGood => 'Good';
+
+  @override
+  String get gradeTryAgain => 'Try again';
+
+  @override
+  String get unsupportedScoring =>
+      'Scoring isn\'t available for this language yet. Record and compare with the standard audio.';
+
+  @override
+  String get playMyRecording => 'Play my recording';
+
+  @override
+  String get micDenied => 'Microphone permission is needed to shadow';
+
+  @override
+  String get micOpenSettings => 'Open settings';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get uploadFailed => 'Upload failed, please try again';
+
+  @override
+  String get tryAgainButton => 'Record again';
+
+  @override
   String get contrastUnavailable => 'Explanation temporarily unavailable';
 
   @override

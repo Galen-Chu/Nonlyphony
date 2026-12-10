@@ -47,6 +47,7 @@ mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相�
 | http | BSD-3-Clause | API 客戶端／SSE 串流（T1.06） |
 | just_audio | MIT | TTS 音檔播放，變速不變調（T1.10） |
 | fsrs | MIT | 間隔複習排程（open-spaced-repetition Dart 實作，T1.14） |
+| record | BSD-2-Clause | 跟讀錄音（T1.12） |
 | uuid | MIT | 裝置匿名 ID（FR-01） |
 | path | BSD-3-Clause | 路徑處理 |
 | path_provider | BSD-3-Clause | 本機檔案路徑 |

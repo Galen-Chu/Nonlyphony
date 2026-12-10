@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
@@ -205,6 +206,28 @@ class NonlyphonyApi {
     }
     return Uri.parse(location);
   }
+
+  /// FR-14.AC-1：跟讀評分（multipart 上傳；409＝不支援 → ApiException）
+  Future<PronunciationResult> pronounce(
+    String variantId, {
+    required Uint8List audioBytes,
+    bool keepAudio = false, // 規格缺口未定案前一律不保存（audio_kept=false）
+    required String token,
+  }) async {
+    final form = http.MultipartRequest('POST', Uri.parse('$baseUrl/variants/$variantId/pronunciation'))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..fields['keep_audio'] = keepAudio ? 'true' : 'false'
+      ..files.add(http.MultipartFile.fromBytes('audio', audioBytes, filename: 'shadow.m4a'));
+    final resp = await _client.send(form);
+    final body = await resp.stream.bytesToString();
+    if (resp.statusCode == 409) {
+      throw ApiException(409, 'pronunciation_unsupported');
+    }
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'pronunciation failed');
+    }
+    return PronunciationResult.fromJson(jsonDecode(body) as Map<String, dynamic>);
+  }
 }
 
 class ApiException implements Exception {
@@ -215,6 +238,35 @@ class ApiException implements Exception {
 
   @override
   String toString() => 'ApiException($statusCode): $message';
+}
+
+/// FR-14.AC-2：只顯示等級，不顯示精確分數（API 回傳分數供後續使用）
+class PronunciationResult {
+  const PronunciationResult({required this.attemptId, required this.grade, required this.words});
+
+  factory PronunciationResult.fromJson(Map<String, dynamic> j) => PronunciationResult(
+        attemptId: j['attempt_id'] as String,
+        grade: j['grade'] as String, // great | good | try_again
+        words: (j['words'] as List)
+            .map((w) => WordScore.fromJson(w as Map<String, dynamic>))
+            .toList(),
+      );
+
+  final String attemptId;
+  final String grade;
+  final List<WordScore> words;
+}
+
+class WordScore {
+  const WordScore({required this.word, required this.grade});
+
+  factory WordScore.fromJson(Map<String, dynamic> j) => WordScore(
+        word: j['word'] as String,
+        grade: j['grade'] as String,
+      );
+
+  final String word;
+  final String grade; // great | good | try_again
 }
 
 /// 裝置 ID：首次產生 UUID 存 shared_preferences（openapi：App 首次啟動產生）

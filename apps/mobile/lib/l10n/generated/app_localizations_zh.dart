@@ -156,6 +156,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveAll => '全部收藏';
 
   @override
+  String get shadowTitle => '跟讀';
+
+  @override
+  String get listenStandard => '聽標準音';
+
+  @override
+  String get recordStart => '開始錄音';
+
+  @override
+  String get recordStop => '結束錄音';
+
+  @override
+  String recordCountdown(Object seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get gradeGreat => '很棒';
+
+  @override
+  String get gradeGood => '不錯';
+
+  @override
+  String get gradeTryAgain => '再試一次';
+
+  @override
+  String get unsupportedScoring => '這個語言暫不支援評分，可以錄音後對照標準音練習';
+
+  @override
+  String get playMyRecording => '回放我的錄音';
+
+  @override
+  String get micDenied => '需要麥克風權限才能跟讀';
+
+  @override
+  String get micOpenSettings => '前往設定';
+
+  @override
+  String get skip => '略過';
+
+  @override
+  String get uploadFailed => '上傳失敗，請再試一次';
+
+  @override
+  String get tryAgainButton => '再錄一次';
+
+  @override
   String get contrastUnavailable => '解說暫時無法產生';
 
   @override

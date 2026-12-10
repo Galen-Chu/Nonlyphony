@@ -64,6 +64,7 @@ class LanguageCard extends StatelessWidget {
     this.playing = false,
     this.saved = false,
     this.onToggleSave,
+    this.onShadow,
   });
 
   final VariantView view;
@@ -79,6 +80,9 @@ class LanguageCard extends StatelessWidget {
   /// 已收藏（FR-17.AC-2）；再點切換
   final bool saved;
   final VoidCallback? onToggleSave;
+
+  /// 跟讀（FR-14，開 S05）；status != done 或無 variantId 時為 null
+  final VoidCallback? onShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +132,12 @@ class LanguageCard extends StatelessWidget {
                   onPressed: onToggleSave,
                   icon: Icon(saved ? Icons.star : Icons.star_border, color: accent),
                   tooltip: isZh ? '收藏' : 'Save',
+                ),
+              if (onShadow != null)
+                IconButton(
+                  onPressed: onShadow,
+                  icon: Icon(Icons.record_voice_over, color: accent),
+                  tooltip: isZh ? '跟讀' : 'Shadow',
                 ),
               if (onPlay != null)
                 IconButton(
