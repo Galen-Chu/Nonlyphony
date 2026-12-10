@@ -41,6 +41,14 @@ class _FakeApi implements NonlyphonyApi {
   }
 
   @override
+  Future<List<ConfusionHit>> getConfusions(
+    String phraseId,
+    List<String> langs, {
+    required String token,
+  }) async =>
+      const [];
+
+  @override
   Future<ContrastNote> getContrast(
     String phraseId,
     List<String> langs, {

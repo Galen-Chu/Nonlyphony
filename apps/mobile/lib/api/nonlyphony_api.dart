@@ -59,6 +59,34 @@ class ContrastSection {
   final String body;
 }
 
+/// FR-11：命中的混淆點（start/end 為譯文的 Unicode code point 索引）
+class ConfusionHit {
+  const ConfusionHit({
+    required this.ruleId,
+    required this.type,
+    required this.lang,
+    required this.start,
+    required this.end,
+    required this.explanation,
+  });
+
+  factory ConfusionHit.fromJson(Map<String, dynamic> j) => ConfusionHit(
+        ruleId: j['rule_id'] as String,
+        type: j['type'] as String,
+        lang: j['lang'] as String,
+        start: j['start'] as int,
+        end: j['end'] as int,
+        explanation: j['explanation'] as String,
+      );
+
+  final String ruleId;
+  final String type; // false_friend | spelling | pronunciation
+  final String lang;
+  final int start;
+  final int end;
+  final String explanation; // 已是母語（docs/05 §3）
+}
+
 class TranslateRequest {
   const TranslateRequest({
     required this.text,
@@ -169,6 +197,24 @@ class NonlyphonyApi {
       throw ApiException(resp.statusCode, 'contrast failed');
     }
     return ContrastNote.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+  }
+
+  /// FR-11：取得命中的混淆點標記（失敗時呼叫端靜默降級——標記不得影響主流程）
+  Future<List<ConfusionHit>> getConfusions(
+    String phraseId,
+    List<String> langs, {
+    required String token,
+  }) async {
+    final resp = await _client.get(
+      Uri.parse('$baseUrl/phrases/$phraseId/confusions?langs=${langs.join(',')}'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'confusions failed');
+    }
+    return (jsonDecode(resp.body) as List)
+        .map((h) => ConfusionHit.fromJson(h as Map<String, dynamic>))
+        .toList();
   }
 
   /// FR-24：研究參與同意（keep_recordings 為規格缺口，暫一律 false）

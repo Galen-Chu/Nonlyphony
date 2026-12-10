@@ -192,6 +192,20 @@ review_log = Table(
     Column("reviewed_at", DateTime(timezone=True), nullable=False),
 )
 
+confusion_rule = Table(
+    "confusion_rule",
+    metadata,
+    Column("rule_id", Text, primary_key=True),
+    Column("type", Text, nullable=False),
+    Column("lang_a", Text, nullable=False),
+    Column("lang_b", Text),
+    Column("pattern", JSONB, nullable=False),
+    Column("explanation", JSONB, nullable=False),
+    Column("enabled", Boolean, nullable=False, server_default=text("true")),
+    Column("reviewed_by", Text),
+    Column("updated_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
+)
+
 usage_daily = Table(
     "usage_daily",
     metadata,

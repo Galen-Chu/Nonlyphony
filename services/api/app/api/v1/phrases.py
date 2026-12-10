@@ -24,6 +24,7 @@ from app.api.deps import (
 )
 from app.core.errors import ApiError
 from app.db import tables
+from app.services import confusion as confusion_svc
 from app.services import romanize as romanize_svc
 
 router = APIRouter(tags=["phrases"])
@@ -368,6 +369,100 @@ async def contrast(
     )
     await session.commit()
     return content
+
+
+# ── 混淆點標記（T2.08、FR-11） ────────────────────────────────────────────────
+
+
+@router.get("/phrases/{phrase_id}/confusions")
+async def confusions(
+    phrase_id: str,
+    langs: str,
+    user: CurrentUser,
+    session: SessionDep,
+) -> list[dict[str, Any]]:
+    """FR-11.AC-1：翻譯結果命中啟用中的 ConfusionRule；AC-2 停用即不標記。"""
+    try:
+        phrase_uuid = UUID(phrase_id)
+    except ValueError as exc:
+        raise ApiError(422, "validation_error", "phrase_id 格式錯誤。") from exc
+
+    phrase_row = (
+        await session.execute(
+            select(tables.phrase.c.phrase_id).where(tables.phrase.c.phrase_id == phrase_uuid)
+        )
+    ).first()
+    if phrase_row is None:
+        raise ApiError(404, "not_found", "phrase 不存在。")
+
+    lang_list = [s.strip() for s in langs.split(",") if s.strip()]
+    if not lang_list:
+        raise ApiError(422, "validation_error", "langs 不可為空。")
+
+    # 使用者母語＋目標語言＝觸發前提的 lang_b 集合（docs/05 §3）
+    target_rows = (
+        await session.execute(
+            select(tables.user_language.c.lang_code).where(
+                tables.user_language.c.user_id == user["user_id"],
+                tables.user_language.c.active.is_(True),
+            )
+        )
+    ).scalars()
+    user_langs = {user["native_lang"], *target_rows}
+
+    rule_rows = (
+        (
+            await session.execute(
+                select(tables.confusion_rule).where(tables.confusion_rule.c.enabled.is_(True))
+            )
+        )
+        .mappings()
+        .all()
+    )
+    rules = [
+        {
+            "rule_id": r["rule_id"],
+            "type": r["type"],
+            "lang_a": r["lang_a"],
+            "lang_b": r["lang_b"],
+            "pattern": r["pattern"],
+            "explanation": r["explanation"],
+            "enabled": r["enabled"],
+        }
+        for r in rule_rows
+    ]
+
+    variants = (
+        (
+            await session.execute(
+                select(tables.phrase_variant).where(
+                    tables.phrase_variant.c.phrase_id == phrase_uuid,
+                    tables.phrase_variant.c.lang_code.in_(lang_list),
+                    tables.phrase_variant.c.superseded_by.is_(None),
+                )
+            )
+        )
+        .mappings()
+        .all()
+    )
+
+    explain_lang = user["native_lang"]
+    hits: list[dict[str, Any]] = []
+    for v in variants:
+        for hit in confusion_svc.match(
+            rules, v["lang_code"], v["text"] or "", user_langs, explain_lang=explain_lang
+        ):
+            hits.append(
+                {
+                    "rule_id": hit.rule_id,
+                    "type": hit.rule_type,
+                    "lang": v["lang_code"],
+                    "start": hit.start,
+                    "end": hit.end,
+                    "explanation": hit.explanation,
+                }
+            )
+    return hits
 
 
 # ── 回報翻譯錯誤（FR-08） ─────────────────────────────────────────────────────

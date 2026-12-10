@@ -83,6 +83,14 @@ class _FakeApi implements NonlyphonyApi {
   }
 
   @override
+  Future<List<ConfusionHit>> getConfusions(
+    String phraseId,
+    List<String> langs, {
+    required String token,
+  }) async =>
+      const [];
+
+  @override
   Future<Uri> audioUrl(String variantId, {required double speed, required String token}) async {
     return Uri.parse('https://s3.test/audio-$variantId.mp3');
   }

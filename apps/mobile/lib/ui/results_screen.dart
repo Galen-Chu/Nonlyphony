@@ -34,6 +34,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   double? _confidence;
   bool _needsConfirmation = false;
   String? _phraseId; // done 事件回傳；對比面板（T1.08）使用
+  List<ConfusionHit> _confusionHits = const []; // FR-11：混淆點標記（T2.08）
   late final PlaybackController _playback; // dispose 時 ref 不可用，先持有
 
   @override
@@ -91,8 +92,24 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               .copyWith(status: VariantStatus.error);
         case 'done':
           _phraseId = event.data['phrase_id'] as String?;
+          _fetchConfusions();
       }
     });
+  }
+
+  /// FR-11：翻譯完成後抓混淆點標記；失敗靜默降級（標記不得影響主流程）。
+  Future<void> _fetchConfusions() async {
+    final phraseId = _phraseId;
+    if (phraseId == null) return;
+    try {
+      final api = ref.read(apiProvider);
+      final token = await ref.read(tokenProvider.future);
+      final langs = ref.read(settingsProvider).targets;
+      final hits = await api.getConfusions(phraseId, langs, token: token);
+      if (mounted) setState(() => _confusionHits = hits);
+    } on ApiException {
+      // 靜默降級：不標記
+    }
   }
 
   void _markAllPendingError() {
@@ -249,6 +266,8 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                 child: LanguageCard(
                   view: view,
                   isZh: isZh,
+                  hits: _confusionHits.where((h) => h.lang == view.lang).toList()
+                    ..sort((a, b) => a.start.compareTo(b.start)),
                   playing: playback.playingLang == view.lang,
                   onPlay: view.status == VariantStatus.done && view.variantId != null
                       ? () => ref.read(playbackProvider.notifier).playOne(view)

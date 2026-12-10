@@ -21,10 +21,12 @@ import 'package:nonlyphony/ui/results_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeApi implements NonlyphonyApi {
-  _FakeApi(this.events);
+  _FakeApi(this.events, {this.confusions = const []});
 
   final List<SseEvent> events;
+  final List<ConfusionHit> confusions;
   int translateCalls = 0;
+  int confusionCalls = 0;
 
   @override
   Stream<SseEvent> translate(TranslateRequest req, {required String token}) async* {
@@ -32,6 +34,16 @@ class _FakeApi implements NonlyphonyApi {
     for (final e in events) {
       yield e;
     }
+  }
+
+  @override
+  Future<List<ConfusionHit>> getConfusions(
+    String phraseId,
+    List<String> langs, {
+    required String token,
+  }) async {
+    confusionCalls += 1;
+    return confusions;
   }
 
   @override
@@ -283,4 +295,84 @@ void main() {
     expect(updated.text, '안녕');
     expect(updated.status, VariantStatus.error);
   });
+
+  testWidgets('FR-11.AC-1：done 後抓混淆點並在對應卡片標記', (tester) async {
+    final api = _FakeApi(
+      [
+        const SseEvent(
+          event: 'detected',
+          data: {'lang': 'zh-Hant', 'confidence': 0.97, 'needs_confirmation': false},
+        ),
+        const SseEvent(
+          event: 'variant',
+          data: {
+            'lang': 'es',
+            'variant_id': 'v-es-11',
+            'text': 'Estoy embarazada y cansada.',
+            'is_source': false,
+            'cached': false,
+          },
+        ),
+        const SseEvent(event: 'done', data: {'phrase_id': 'p-11'}),
+      ],
+      confusions: [
+        ConfusionHit(
+          ruleId: 'es-en-false-friend-embarazada',
+          type: 'false_friend',
+          lang: 'es',
+          start: 6,
+          end: 16,
+          explanation: 'embarazada 是「懷孕」，不是 embarrassed（尷尬）。',
+        ),
+      ],
+    );
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(_resultsApp(prefs, api));
+    await tester.pumpAndSettle();
+
+    expect(api.confusionCalls, 1); // done 事件觸發抓取
+    // 命中語言的卡片以標記文字呈現；其他語言（無命中）維持純文字
+    expect(find.byKey(const ValueKey('confusion-marked-text')), findsOneWidget);
+  });
+
+  testWidgets('FR-11：getConfusions 失敗 → 靜默降級不影響結果畫面', (tester) async {
+    final failing = _FailingConfusionsApi(
+      [
+        const SseEvent(
+          event: 'detected',
+          data: {'lang': 'zh-Hant', 'confidence': 0.97, 'needs_confirmation': false},
+        ),
+        const SseEvent(
+          event: 'variant',
+          data: {
+            'lang': 'es',
+            'variant_id': 'v-es-12',
+            'text': 'Estoy cansada.',
+            'is_source': false,
+            'cached': false,
+          },
+        ),
+        const SseEvent(event: 'done', data: {'phrase_id': 'p-12'}),
+      ],
+    );
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(_resultsApp(prefs, failing));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Estoy cansada.'), findsOneWidget); // 主流程不受影響
+    expect(find.byKey(const ValueKey('confusion-marked-text')), findsNothing);
+  });
+}
+
+/// getConfusions 一律拋 ApiException（FR-11 靜默降級測試）。
+class _FailingConfusionsApi extends _FakeApi {
+  _FailingConfusionsApi(super.events);
+
+  @override
+  Future<List<ConfusionHit>> getConfusions(
+    String phraseId,
+    List<String> langs, {
+    required String token,
+  }) async =>
+      throw ApiException(503, 'confusions failed');
 }

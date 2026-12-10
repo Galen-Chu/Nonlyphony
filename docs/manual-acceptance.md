@@ -1,6 +1,6 @@
 # 人工與實機驗收清單（結案歸檔）
 
-階段 1（T1.01–T1.18）開發完成：所有可自動化驗收的項目由 GitHub Actions CI 七個 job 把關（API pytest/ruff/mypy、混淆點規則、推論服務、openapi-check、App analyze/test、容器建置、全棧冒煙），全數綠燈。以下項目**無法以 CI 自動驗收**，集結於此供收尾時逐一處理。
+階段 1（T1.01–T1.18）開發完成：所有可自動化驗收的項目由 GitHub Actions CI 七個 job 把關（API pytest/ruff/mypy、混淆點規則、推論服務、openapi-check、App analyze/test、容器建置、全棧冒煙），全數綠燈。以下項目**無法以 CI 自動驗收**，集結於此供收尾時逐一處理。（階段 2 起新完成任務的人工項持續累積於各節。）
 
 ## 1. 實機驗收（需 Android/iOS 實機或模擬器）
 
@@ -13,15 +13,18 @@
 | 錄音回放與標準音對照 | FR-14.AC-3 | 不支援評分的語言（如 ko 無備援時） |
 | 深色模式、系統字型放大 200% | CLAUDE.md §6 | 設定 → 外觀；無障礙 → 字型放大 |
 | 麥克風權限流程（拒絕→引導→設定） | FR-14.AC-5 | 拒絕權限後重進跟讀頁 |
+| 混淆點標記觸控與說明面板（虛線點擊、深色對比） | FR-11.AC-1 | es＋en 目標翻譯含 embarazada 的句子；點詞下虛線展開「易混淆」說明 |
 
 ## 2. 🧑 需人類執行的任務（docs/08）
 
 - **T0.11**：母語者校對參考譯文、招募錄音志工（`data/eval/` 的腳本與同意書已備妥）。
 - **T0.14**：GPU 選型與實測（`docs/model-eval-report.md` 全為「待測」）。
+- **T2.08 🧑 母語者複審**：`data/seed/confusion-rules.json` 的 78 條規則與說明文案（zh-Hant/en）。比對邏輯已移植並以 `confusion-rules.tests.json` 案例全數自動驗證；規則內容本身的語言學正確性需人工複審（新增/修訂規則日後經管理後台維護，T2.12）。
 
 ## 3. 需要金鑰／帳號的外部服務（CLAUDE.md §7：不得自行申請）
 
 - **推播通知**（T1.18 範疇）：FCM／APNs 金鑰與專案設定。延遲測驗的本地排程與入口已實作；僅「推播提醒」待金鑰。備選：`flutter_local_notifications` 本地通知不需金鑰，可於導入時評估。
+- **T2.01 登入**：Email magic link 需 SMTP 寄信服務；Google／Apple 需開發者帳號與 OAuth 憑證。取得前訪客模式為唯一身分機制。
 
 ## 4. 規格缺口（待產品決策）
 
@@ -29,6 +32,7 @@
 | --- | --- | --- |
 | `PUT /v1/me/consent` 的 `keep_recordings` 無 DB 欄位 | 一律評分後刪除（`audio_kept=false`，NFR-09 預設） | 是否於 `app_user` 加欄位 |
 | FR-13.AC-2 交錯播放的「母語」段 | 輸入語言＝目標之一才有原文卡可交錯，否則退回依序 | 是否新增 phrase 層級 TTS 端點（zh-Hant/en 輸入非目標語言時無音可播）——屬 openapi 契約變更 |
+| 混淆點規則後台維護（openapi 已定義） | `/v1/admin/confusion-rules` CRUD 在契約中；實作與 UI 屬 T2.12 | 無需決策，僅記錄範圍切分 |
 
 ## 5. 已知延後項
 
