@@ -206,6 +206,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgainButton => 'Record again';
 
   @override
+  String get startReview => 'Start review';
+
+  @override
+  String reviewProgress(Object index, Object total) {
+    return 'Question $index of $total';
+  }
+
+  @override
+  String get reviewDone => 'Today\'s review complete!';
+
+  @override
+  String get qTypeSpeak => 'Say it';
+
+  @override
+  String get qTypeListen => 'Listen & pick';
+
+  @override
+  String get qTypeCloze => 'Fill in';
+
+  @override
+  String sayItPrompt(Object lang) {
+    return 'Say this in $lang';
+  }
+
+  @override
+  String get selfForgot => 'Forgot';
+
+  @override
+  String get selfFuzzy => 'Fuzzy';
+
+  @override
+  String get selfRemembered => 'Remembered';
+
+  @override
+  String get chooseSentence => 'Pick the sentence you heard';
+
+  @override
+  String get correct => 'Correct';
+
+  @override
+  String get wrong => 'Wrong';
+
+  @override
+  String get clozePrompt => 'Fill in the blank';
+
+  @override
+  String get submitAnswer => 'Submit';
+
+  @override
+  String get nextQuestion => 'Next';
+
+  @override
+  String get backToCards => 'Done';
+
+  @override
   String get contrastUnavailable => 'Explanation temporarily unavailable';
 
   @override

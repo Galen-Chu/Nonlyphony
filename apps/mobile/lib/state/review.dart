@@ -3,6 +3,7 @@ library;
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../db/app_db.dart';
 import '../learning/fsrs.dart';
@@ -56,6 +57,78 @@ class ReviewEngine {
       dueAt: Value(next.dueAt),
       updatedAt: Value(next.lastReview ?? DateTime.now()),
     ));
+  }
+
+  /// FR-19：寫入複習紀錄（只增不改）；AC-4 confused_with_lang
+  Future<void> logReview({
+    required String cardId,
+    required String questionType, // speak_from_native | listen_choose | cloze
+    required int rating,
+    required bool correct,
+    String? confusedWithLang,
+    String? pronunciationGrade,
+    bool isDelayedTest = false,
+  }) async {
+    await _db.into(_db.reviewLogs).insert(
+          ReviewLogsCompanion.insert(
+            logId: const Uuid().v4(),
+            cardId: cardId,
+            questionType: questionType,
+            rating: rating,
+            correct: correct,
+            confusedWithLang: Value(confusedWithLang),
+            pronunciationGrade: Value(pronunciationGrade),
+            isDelayedTest: Value(isDelayedTest),
+            reviewedAt: DateTime.now(),
+          ),
+        );
+  }
+
+  /// FR-19.AC-2：干擾選項——優先同 Phrase 其他語言 → 同語言其他句 → 其他
+  Future<List<Card>> distractors({
+    required Card correct,
+    int count = 3,
+  }) async {
+    final pool = await (_db.select(_db.cards)
+          ..where((c) =>
+              c.deleted.equals(false) & c.cardId.equals(correct.cardId).not())
+          ..limit(200))
+        .get();
+    String langOf(Card c) => c.lang;
+    Iterable<Card> notSameText(Iterable<Card> cs) =>
+        cs.where((c) => c.variantText != correct.variantText);
+
+    final samePhrase = notSameText(
+        pool.where((c) => c.phraseId.isNotEmpty && c.phraseId == correct.phraseId));
+    final sameLang =
+        notSameText(pool.where((c) => langOf(c) == correct.lang));
+    final rest = notSameText(pool);
+
+    final picked = <Card>[];
+    void take(Iterable<Card> candidates) {
+      for (final c in candidates) {
+        if (picked.length >= count) return;
+        if (picked.any((p) => p.variantText == c.variantText)) continue;
+        picked.add(c);
+      }
+    }
+
+    take(samePhrase);
+    take(sameLang);
+    take(rest);
+    return picked.take(count).toList();
+  }
+
+  /// FR-19.AC-4：某句文字屬於哪個（非 exclude 的）語言
+  Future<String?> langOfText(String text, {required String exclude}) async {
+    final row = await (_db.select(_db.cards)
+          ..where((c) =>
+              c.deleted.equals(false) &
+              c.variantText.equals(text) &
+              c.lang.equals(exclude).not())
+          ..limit(1))
+        .getSingleOrNull();
+    return row?.lang;
   }
 }
 

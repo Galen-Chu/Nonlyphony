@@ -461,6 +461,108 @@ abstract class AppLocalizations {
   /// **'Record again'**
   String get tryAgainButton;
 
+  /// No description provided for @startReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Start review'**
+  String get startReview;
+
+  /// No description provided for @reviewProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {index} of {total}'**
+  String reviewProgress(Object index, Object total);
+
+  /// No description provided for @reviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s review complete!'**
+  String get reviewDone;
+
+  /// No description provided for @qTypeSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it'**
+  String get qTypeSpeak;
+
+  /// No description provided for @qTypeListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen & pick'**
+  String get qTypeListen;
+
+  /// No description provided for @qTypeCloze.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in'**
+  String get qTypeCloze;
+
+  /// No description provided for @sayItPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Say this in {lang}'**
+  String sayItPrompt(Object lang);
+
+  /// No description provided for @selfForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot'**
+  String get selfForgot;
+
+  /// No description provided for @selfFuzzy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuzzy'**
+  String get selfFuzzy;
+
+  /// No description provided for @selfRemembered.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembered'**
+  String get selfRemembered;
+
+  /// No description provided for @chooseSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the sentence you heard'**
+  String get chooseSentence;
+
+  /// No description provided for @correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get correct;
+
+  /// No description provided for @wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get wrong;
+
+  /// No description provided for @clozePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the blank'**
+  String get clozePrompt;
+
+  /// No description provided for @submitAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submitAnswer;
+
+  /// No description provided for @nextQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextQuestion;
+
+  /// No description provided for @backToCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get backToCards;
+
   /// No description provided for @contrastUnavailable.
   ///
   /// In en, this message translates to:

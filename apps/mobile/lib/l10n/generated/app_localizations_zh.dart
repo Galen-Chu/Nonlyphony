@@ -203,6 +203,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tryAgainButton => '再錄一次';
 
   @override
+  String get startReview => '開始複習';
+
+  @override
+  String reviewProgress(Object index, Object total) {
+    return '第 $index／$total 題';
+  }
+
+  @override
+  String get reviewDone => '今日複習完成！';
+
+  @override
+  String get qTypeSpeak => '看母語說目標語';
+
+  @override
+  String get qTypeListen => '聽音選句';
+
+  @override
+  String get qTypeCloze => '填空';
+
+  @override
+  String sayItPrompt(Object lang) {
+    return '用 $lang 說出這句';
+  }
+
+  @override
+  String get selfForgot => '忘記';
+
+  @override
+  String get selfFuzzy => '模糊';
+
+  @override
+  String get selfRemembered => '記得';
+
+  @override
+  String get chooseSentence => '選出你聽到的句子';
+
+  @override
+  String get correct => '答對了';
+
+  @override
+  String get wrong => '答錯了';
+
+  @override
+  String get clozePrompt => '填入空格中的詞';
+
+  @override
+  String get submitAnswer => '確定';
+
+  @override
+  String get nextQuestion => '下一題';
+
+  @override
+  String get backToCards => '完成';
+
+  @override
   String get contrastUnavailable => '解說暫時無法產生';
 
   @override

@@ -1,4 +1,4 @@
-/// S06 複習（T1.14：今日到期卡片＋交錯順序；題型作答於 T1.15）。
+/// S06 複習（T1.14 到期佇列；T1.15 題型作答）。
 library;
 
 import 'package:flutter/material.dart';
@@ -9,6 +9,7 @@ import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/review.dart';
 import 'lang_badge.dart';
+import 'review_session_screen.dart';
 
 class ReviewScreen extends ConsumerWidget {
   const ReviewScreen({super.key});
@@ -40,6 +41,14 @@ class ReviewScreen extends ConsumerWidget {
               ),
               for (final (i, card) in queue.indexed)
                 _QueueTile(index: i, card: card),
+              FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ReviewSessionScreen(),
+                  ),
+                ),
+                child: Text(l10n.startReview),
+              ),
             ],
           );
         },
