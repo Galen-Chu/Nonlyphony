@@ -460,4 +460,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alignmentTitle => 'Word alignment (tap to compare)';
+
+  @override
+  String get tutorButton => 'Ask tutor';
+
+  @override
+  String get tutorTitle => 'AI tutor';
+
+  @override
+  String get tutorHint => 'Ask a language question about this sentence';
+
+  @override
+  String get tutorSend => 'Send';
+
+  @override
+  String get tutorFailed => 'The answer is unavailable right now, try again';
 }

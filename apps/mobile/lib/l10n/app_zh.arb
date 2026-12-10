@@ -143,5 +143,10 @@
   "serverSwitched": "已切換到 {name}",
   "@serverSwitched": { "placeholders": { "name": {} } },
   "serverUnsupported": "此伺服器不支援",
-  "alignmentTitle": "詞對齊（點詞比對）"
+  "alignmentTitle": "詞對齊（點詞比對）",
+  "tutorButton": "問家教",
+  "tutorTitle": "AI 家教",
+  "tutorHint": "問關於這句的語言問題",
+  "tutorSend": "送出",
+  "tutorFailed": "回答暫時無法產生，請再試一次"
 }

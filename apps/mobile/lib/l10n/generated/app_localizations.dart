@@ -934,6 +934,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Word alignment (tap to compare)'**
   String get alignmentTitle;
+
+  /// No description provided for @tutorButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask tutor'**
+  String get tutorButton;
+
+  /// No description provided for @tutorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI tutor'**
+  String get tutorTitle;
+
+  /// No description provided for @tutorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a language question about this sentence'**
+  String get tutorHint;
+
+  /// No description provided for @tutorSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get tutorSend;
+
+  /// No description provided for @tutorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is unavailable right now, try again'**
+  String get tutorFailed;
 }
 
 class _AppLocalizationsDelegate

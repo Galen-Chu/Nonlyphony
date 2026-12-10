@@ -452,4 +452,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get alignmentTitle => '詞對齊（點詞比對）';
+
+  @override
+  String get tutorButton => '問家教';
+
+  @override
+  String get tutorTitle => 'AI 家教';
+
+  @override
+  String get tutorHint => '問關於這句的語言問題';
+
+  @override
+  String get tutorSend => '送出';
+
+  @override
+  String get tutorFailed => '回答暫時無法產生，請再試一次';
 }

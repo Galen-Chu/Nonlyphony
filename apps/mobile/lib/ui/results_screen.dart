@@ -17,6 +17,7 @@ import 'contrast_panel.dart';
 import 'lang_badge.dart';
 import 'language_card.dart';
 import 'shadow_screen.dart';
+import 'tutor_sheet.dart';
 
 class ResultsScreen extends ConsumerStatefulWidget {
   const ResultsScreen({super.key, required this.text, this.sourceLang});
@@ -287,6 +288,19 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                           phraseId: _phraseId!,
                           variants: views,
                         ),
+              ),
+              // FR-21（T2.10）：AI 家教（S10 底部面板）
+              OutlinedButton.icon(
+                icon: const Icon(Icons.school_outlined),
+                label: Text(l10n.tutorButton),
+                onPressed: _views.values.any((v) => v.variantId != null)
+                    ? () => showTutorSheet(
+                          context,
+                          variants: views
+                              .where((v) => v.variantId != null && v.status == VariantStatus.done)
+                              .toList(),
+                        )
+                    : null,
               ),
             ],
           ),

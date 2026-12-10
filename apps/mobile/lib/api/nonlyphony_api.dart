@@ -173,17 +173,43 @@ class NonlyphonyApi {
 
   /// FR-04.AC-1：SSE 串流——任一語言完成即可收到 variant 事件
   Stream<SseEvent> translate(TranslateRequest req, {required String token}) {
+    final request = http.Request('POST', Uri.parse('$baseUrl/phrases/translate'))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['Content-Type'] = 'application/json'
+      ..headers['Accept'] = 'text/event-stream'
+      ..body = jsonEncode(req.toJson());
+    return _sseStream(request, failMessage: 'translate failed');
+  }
+
+  /// FR-21.AC-1：AI 家教（SSE：delta {text}→done；error 事件可重試）
+  Stream<SseEvent> askTutor({
+    required String variantId,
+    required String question,
+    required List<({String role, String content})> history,
+    required String token,
+  }) {
+    final request = http.Request('POST', Uri.parse('$baseUrl/tutor/ask'))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['Content-Type'] = 'application/json'
+      ..headers['Accept'] = 'text/event-stream'
+      ..body = jsonEncode({
+        'variant_id': variantId,
+        'question': question,
+        'history': [
+          for (final h in history) {'role': h.role, 'content': h.content},
+        ],
+      });
+    return _sseStream(request, failMessage: 'tutor failed');
+  }
+
+  /// 共用 SSE 讀取（translate／tutor）
+  Stream<SseEvent> _sseStream(http.Request request, {required String failMessage}) {
     final controller = StreamController<SseEvent>();
     () async {
       try {
-        final request = http.Request('POST', Uri.parse('$baseUrl/phrases/translate'))
-          ..headers['Authorization'] = 'Bearer $token'
-          ..headers['Content-Type'] = 'application/json'
-          ..headers['Accept'] = 'text/event-stream'
-          ..body = jsonEncode(req.toJson());
         final response = await _client.send(request);
         if (response.statusCode != 200) {
-          throw ApiException(response.statusCode, 'translate failed');
+          throw ApiException(response.statusCode, failMessage);
         }
         final lines = <String>[];
         await for (final chunk in response.stream
