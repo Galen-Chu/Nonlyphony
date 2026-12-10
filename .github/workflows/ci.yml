@@ -119,3 +119,42 @@ jobs:
           for svc in translate tts asr pronounce llm; do
             docker build --target mock -t nonlyphony-$svc services/inference/$svc
           done
+
+  compose-smoke:
+    name: 全棧冒煙（dev compose）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 建置並啟動全棧（postgres、redis、s3、api、五推論 mock）
+        run: docker compose -f docker-compose.dev.yml up -d --build
+      - name: 等候並驗證 healthz／readyz
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:55800/healthz >/dev/null 2>&1 && break
+            sleep 5
+          done
+          curl -fsS http://localhost:55800/healthz
+          curl -fsS http://localhost:55800/readyz
+      - name: 匿名 Token → 翻譯 SSE → 對比解說
+        run: |
+          TOKEN=$(curl -fsS -X POST http://localhost:55800/v1/auth/anonymous \
+            -H 'Content-Type: application/json' \
+            -d '{"device_id":"ci-smoke","native_lang":"zh-Hant"}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+          SSE=$(curl -fsS -N -X POST http://localhost:55800/v1/phrases/translate \
+            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            -d '{"text":"今天天氣很好","targets":["ja","en"]}')
+          echo "$SSE" | grep -q 'event: detected'
+          echo "$SSE" | grep -q 'event: done'
+          PHRASE=$(echo "$SSE" | grep '^data:.*phrase_id' | tail -1 \
+            | python3 -c 'import json,sys; print(json.loads(sys.stdin.read()[5:])["phrase_id"])')
+          curl -fsS "http://localhost:55800/v1/phrases/$PHRASE/contrast?langs=ja,en" \
+            -H "Authorization: Bearer $TOKEN" | grep -q 'machine_generated'
+      - name: 五個推論服務（mock）健康
+        run: |
+          for port in 55810 55811 55812 55813 55814; do
+            curl -fsS http://localhost:$port/health
+          done
+      - name: 收掉
+        if: always()
+        run: docker compose -f docker-compose.dev.yml down -v --remove-orphans
