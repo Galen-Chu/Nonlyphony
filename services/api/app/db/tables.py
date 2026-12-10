@@ -142,6 +142,26 @@ translation_report = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
 )
 
+experiment = Table(
+    "experiment",
+    metadata,
+    Column("exp_id", Text, primary_key=True),
+    Column("name", Text, nullable=False),
+    Column("groups", JSONB, nullable=False),
+    Column("active", Boolean, nullable=False, server_default=text("true")),
+    Column("started_at", DateTime(timezone=True)),
+    Column("ended_at", DateTime(timezone=True)),
+)
+
+experiment_assignment = Table(
+    "experiment_assignment",
+    metadata,
+    Column("exp_id", Text, primary_key=True),
+    Column("user_id", Uuid, primary_key=True),
+    Column("group_key", Text, nullable=False),
+    Column("assigned_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
+)
+
 usage_daily = Table(
     "usage_daily",
     metadata,

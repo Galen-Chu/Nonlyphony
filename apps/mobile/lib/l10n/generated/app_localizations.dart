@@ -563,6 +563,12 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get backToCards;
 
+  /// No description provided for @onboardingTargetsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'As a study participant: choose {min}–{max} target languages.'**
+  String onboardingTargetsRange(Object min, Object max);
+
   /// No description provided for @contrastUnavailable.
   ///
   /// In en, this message translates to:

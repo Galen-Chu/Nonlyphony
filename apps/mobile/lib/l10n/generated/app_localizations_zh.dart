@@ -258,6 +258,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backToCards => '完成';
 
   @override
+  String onboardingTargetsRange(Object min, Object max) {
+    return '參與研究中：目標語言須為 $min–$max 種。';
+  }
+
+  @override
   String get contrastUnavailable => '解說暫時無法產生';
 
   @override

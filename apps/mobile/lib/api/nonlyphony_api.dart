@@ -171,6 +171,35 @@ class NonlyphonyApi {
     return ContrastNote.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
   }
 
+  /// FR-24：研究參與同意（keep_recordings 為規格缺口，暫一律 false）
+  Future<void> putConsent({
+    required bool research,
+    bool keepRecordings = false,
+    required String token,
+  }) async {
+    final resp = await _client.put(
+      Uri.parse('$baseUrl/me/consent'),
+      headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+      body: jsonEncode({'research': research, 'keep_recordings': keepRecordings}),
+    );
+    if (resp.statusCode != 204) {
+      throw ApiException(resp.statusCode, 'consent failed');
+    }
+  }
+
+  /// FR-24.AC-1：A/B 分組；未同意（204）→ null
+  Future<Assignment?> getAssignment({required String token}) async {
+    final resp = await _client.get(
+      Uri.parse('$baseUrl/experiments/assignment'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode == 204) return null;
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'assignment failed');
+    }
+    return Assignment.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+  }
+
   /// FR-08：回報翻譯錯誤（201 建立／200 已回報過，皆視為成功）
   Future<void> reportVariant(
     String variantId, {
@@ -267,6 +296,31 @@ class WordScore {
 
   final String word;
   final String grade; // great | good | try_again
+}
+
+/// FR-24：A/B 分組（GET /v1/experiments/assignment；204 → null）
+class Assignment {
+  const Assignment({
+    required this.expId,
+    required this.group,
+    required this.minLangs,
+    required this.maxLangs,
+    required this.delayedTestAfterDays,
+  });
+
+  factory Assignment.fromJson(Map<String, dynamic> j) => Assignment(
+        expId: j['exp_id'] as String,
+        group: j['group'] as String,
+        minLangs: j['min_langs'] as int,
+        maxLangs: j['max_langs'] as int,
+        delayedTestAfterDays: j['delayed_test_after_days'] as int,
+      );
+
+  final String expId;
+  final String group; // A | B
+  final int minLangs;
+  final int maxLangs;
+  final int delayedTestAfterDays;
 }
 
 /// 裝置 ID：首次產生 UUID 存 shared_preferences（openapi：App 首次啟動產生）

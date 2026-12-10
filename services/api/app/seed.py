@@ -44,16 +44,19 @@ def to_sync_url(url: str) -> str:
 
 def load_seed(
     seed_dir: Path,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     languages = json.loads((seed_dir / "languages.json").read_text(encoding="utf-8"))
     rules = json.loads((seed_dir / "confusion-rules.json").read_text(encoding="utf-8"))["rules"]
     phrases = json.loads((seed_dir / "phrases-starter.json").read_text(encoding="utf-8"))["phrases"]
-    return languages, rules, phrases
+    experiments = json.loads((seed_dir / "experiments.json").read_text(encoding="utf-8"))[
+        "experiments"
+    ]
+    return languages, rules, phrases, experiments
 
 
 def run(db_url: str, seed_dir: Path | None = None) -> dict[str, int]:
     seed_dir = seed_dir or default_seed_dir()
-    languages, rules, phrases = load_seed(seed_dir)
+    languages, rules, phrases, experiments = load_seed(seed_dir)
     engine = create_engine(to_sync_url(db_url))
     counts: dict[str, int] = {}
     with engine.begin() as conn:
@@ -132,6 +135,25 @@ def run(db_url: str, seed_dir: Path | None = None) -> dict[str, int]:
             phrase_rows,
         )
         counts["phrases"] = len(phrase_rows)
+
+        for exp in experiments:
+            conn.execute(
+                text(
+                    """
+                    INSERT INTO experiment (exp_id, name, groups, active)
+                    VALUES (:exp_id, :name, CAST(:groups AS jsonb), :active)
+                    ON CONFLICT (exp_id) DO UPDATE SET
+                        name = EXCLUDED.name, groups = EXCLUDED.groups, active = EXCLUDED.active
+                    """
+                ),
+                {
+                    "exp_id": exp["exp_id"],
+                    "name": exp["name"],
+                    "groups": json.dumps(exp["groups"], ensure_ascii=False),
+                    "active": exp.get("active", True),
+                },
+            )
+        counts["experiments"] = len(experiments)
     engine.dispose()
     return counts
 

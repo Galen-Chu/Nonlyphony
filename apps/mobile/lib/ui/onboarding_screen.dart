@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../api/nonlyphony_api.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../state/session.dart';
 import '../state/settings.dart';
 import 'lang_badge.dart';
 
@@ -22,6 +24,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _nativeLang = 'zh-Hant'; // FR-02.AC-1 由裝置語言預選（main 的 locale 解析）
   bool _research = false;
   final Set<String> _targets = {};
+  Assignment? _assignment; // FR-24.AC-2：A/B 分組的語言數界限
 
   @override
   void didChangeDependencies() {
@@ -33,6 +36,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _next() => setState(() => _step += 1);
+
+  /// 同意研究 → 同步伺服器並取得 A/B 分組（最佳努力：離線/未架伺服器時維持預設 2–6）
+  Future<void> _consent(bool agreed) async {
+    _research = agreed;
+    if (agreed) {
+      try {
+        final api = ref.read(apiProvider);
+        final token = await ref.read(tokenProvider.future).timeout(
+              const Duration(seconds: 3),
+            );
+        await api.putConsent(research: true, token: token);
+        final a = await api.getAssignment(token: token);
+        if (mounted) setState(() => _assignment = a);
+      } on Exception {
+        // 未連上伺服器：不影響設定流程（分組於上傳時重試）
+      }
+    }
+    _next();
+  }
 
   Future<void> _finish() async {
     await ref.read(settingsProvider.notifier).completeOnboarding(
@@ -89,18 +111,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
-                        onPressed: () {
-                          _research = false;
-                          _next();
-                        },
+                        onPressed: () => _consent(false),
                         child: Text(l10n.onboardingConsentSkip),
                       ),
                       const SizedBox(width: Spacing.sm),
                       FilledButton(
-                        onPressed: () {
-                          _research = true;
-                          _next();
-                        },
+                        onPressed: () => _consent(true),
                         child: Text(l10n.onboardingConsentAgree),
                       ),
                     ],
@@ -113,6 +129,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               isActive: _step >= 2,
               content: _TargetPicker(
                 nativeLang: _nativeLang,
+                minLangs: _assignment?.minLangs ?? kMinTargets,
+                maxLangs: _assignment?.maxLangs ?? kMaxTargets,
                 selected: _targets,
                 onToggle: (code) => setState(() {
                   if (_targets.contains(code)) {
@@ -134,12 +152,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 class _TargetPicker extends StatelessWidget {
   const _TargetPicker({
     required this.nativeLang,
+    required this.minLangs,
+    required this.maxLangs,
     required this.selected,
     required this.onToggle,
     required this.onFinish,
   });
 
   final String nativeLang;
+
+  /// FR-24.AC-2：A 組 1 種、B 組 2–3 種；未分組預設 2–6
+  final int minLangs;
+  final int maxLangs;
   final Set<String> selected;
   final void Function(String code) onToggle;
   final Future<void> Function() onFinish;
@@ -149,15 +173,19 @@ class _TargetPicker extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isZh = Localizations.localeOf(context).languageCode == 'zh';
     final options = AppSettings().copyWith(nativeLang: nativeLang).selectableTargets();
-    final tooFew = selected.length < kMinTargets;
-    final tooMany = selected.length > kMaxTargets;
+    final tooFew = selected.length < minLangs;
+    final tooMany = selected.length > maxLangs;
+    final defaultBounds = (minLangs, maxLangs) == (kMinTargets, kMaxTargets);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.onboardingTargetsCount(selected.length, kMaxTargets)),
-        if (tooFew) Text(l10n.onboardingTargetsTooFew, style: errorStyle(context)),
-        if (tooMany) Text(l10n.onboardingTargetsTooMany, style: errorStyle(context)),
+        Text(l10n.onboardingTargetsCount(selected.length, maxLangs)),
+        if (defaultBounds) ...[
+          if (tooFew) Text(l10n.onboardingTargetsTooFew, style: errorStyle(context)),
+          if (tooMany) Text(l10n.onboardingTargetsTooMany, style: errorStyle(context)),
+        ] else if (tooFew || tooMany)
+          Text(l10n.onboardingTargetsRange(minLangs, maxLangs), style: errorStyle(context)),
         const SizedBox(height: Spacing.sm),
         for (final code in options)
           _LanguageOptionRow(

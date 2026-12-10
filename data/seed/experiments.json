@@ -1,0 +1,13 @@
+{
+  "experiments": [
+    {
+      "exp_id": "ab-2027-mono-vs-multi",
+      "name": "單語 vs 多語對比學習（docs/07）",
+      "groups": {
+        "A": { "max_langs": 1 },
+        "B": { "min_langs": 2, "max_langs": 3 }
+      },
+      "active": true
+    }
+  ]
+}

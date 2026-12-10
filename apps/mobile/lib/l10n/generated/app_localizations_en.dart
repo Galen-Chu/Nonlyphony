@@ -261,6 +261,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToCards => 'Done';
 
   @override
+  String onboardingTargetsRange(Object min, Object max) {
+    return 'As a study participant: choose $min–$max target languages.';
+  }
+
+  @override
   String get contrastUnavailable => 'Explanation temporarily unavailable';
 
   @override

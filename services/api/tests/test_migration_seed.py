@@ -61,6 +61,7 @@ def test_migrations_upgrade_and_seed(migrated_db: None) -> None:
     counts = seed_run(DB_URL)
     assert counts["languages"] == 7
     assert counts["confusion_rules"] == 10
+    assert counts["experiments"] == 1
     starter_path = REPO_ROOT / "data" / "seed" / "phrases-starter.json"
     starter = json.loads(starter_path.read_text(encoding="utf-8"))
     assert counts["phrases"] == len(starter["phrases"]) * 2  # zh-Hant 與 en 各一列

@@ -77,6 +77,8 @@
   "submitAnswer": "確定",
   "nextQuestion": "下一題",
   "backToCards": "完成",
+  "onboardingTargetsRange": "參與研究中：目標語言須為 {min}–{max} 種。",
+  "@onboardingTargetsRange": { "placeholders": { "min": {}, "max": {} } },
   "contrastUnavailable": "解說暫時無法產生",
   "retry": "重試",
   "cancel": "取消",

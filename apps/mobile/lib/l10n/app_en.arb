@@ -78,6 +78,8 @@
   "submitAnswer": "Submit",
   "nextQuestion": "Next",
   "backToCards": "Done",
+  "onboardingTargetsRange": "As a study participant: choose {min}–{max} target languages.",
+  "@onboardingTargetsRange": { "placeholders": { "min": {}, "max": {} } },
   "contrastUnavailable": "Explanation temporarily unavailable",
   "retry": "Retry",
   "cancel": "Cancel",

@@ -1,11 +1,13 @@
-/// S01 首次設定：流程、徽章（NFR-12）、最少語言數（FR-02.AC-3）。
+/// S01 首次設定：流程、徽章（NFR-12）、最少語言數（FR-02.AC-3）、A/B 界限（FR-24）。
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nonlyphony/api/nonlyphony_api.dart';
 import 'package:nonlyphony/l10n/generated/app_localizations.dart';
+import 'package:nonlyphony/state/session.dart';
 import 'package:nonlyphony/state/settings.dart';
 import 'package:nonlyphony/ui/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +24,35 @@ Widget wrap(Widget child) => MaterialApp.router(
         ],
       ),
     );
+
+class _FakeApi implements NonlyphonyApi {
+  _FakeApi(this.assignment);
+
+  final Assignment? assignment;
+  final consents = <bool>[];
+
+  @override
+  Future<void> putConsent({
+    required bool research,
+    bool keepRecordings = false,
+    required String token,
+  }) async {
+    consents.add(research);
+  }
+
+  @override
+  Future<Assignment?> getAssignment({required String token}) async => assignment;
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<void> _goToTargets(WidgetTester tester, Widget app) async {
+  await tester.pumpWidget(app);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('→'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('母語步驟顯示兩個選項並可前進', (tester) async {
@@ -105,5 +136,101 @@ void main() {
     expect(prefs.getBool('onboardingComplete'), isTrue);
     expect(prefs.getString('nativeLang'), 'en'); // 裝置 locale en → 預選 en（FR-02.AC-1）
     expect(prefs.getStringList('targets'), containsAll(['ja', 'ko']));
+  });
+
+  testWidgets('FR-24.AC-2：A 組（max_langs 1）只允許 1 種目標語言', (tester) async {
+    final api = _FakeApi(const Assignment(
+      expId: 'ab-2027-mono-vs-multi',
+      group: 'A',
+      minLangs: 1,
+      maxLangs: 1,
+      delayedTestAfterDays: 7,
+    ));
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await _goToTargets(
+      tester,
+      ProviderScope(
+        overrides: [
+          sharedPrefsProvider.overrideWithValue(prefs),
+          apiProvider.overrideWithValue(api),
+          tokenProvider.overrideWith((ref) async => 'tok'),
+        ],
+        child: wrap(const OnboardingScreen()),
+      ),
+    );
+    await tester.tap(find.text('Agree'));
+    await tester.pumpAndSettle();
+
+    expect(api.consents, [true]); // 同意已同步伺服器
+
+    // 1 種 → 可完成
+    await tester.tap(find.text('Japanese'));
+    await tester.pump();
+    final btn1 = tester.widget<FilledButton>(
+      find.ancestor(of: find.text('Start learning'), matching: find.byType(FilledButton)),
+    );
+    expect(btn1.onPressed, isNotNull, reason: 'A 組應允許 1 種');
+
+    // 2 種 → 超過上限
+    await tester.tap(find.text('Korean'));
+    await tester.pump();
+    expect(find.textContaining('1–1'), findsOneWidget);
+    final btn2 = tester.widget<FilledButton>(
+      find.ancestor(of: find.text('Start learning'), matching: find.byType(FilledButton)),
+    );
+    expect(btn2.onPressed, isNull);
+  });
+
+  testWidgets('FR-24.AC-2：B 組（2–3 種）上限 3', (tester) async {
+    tester.view.physicalSize = const Size(800, 1700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = _FakeApi(const Assignment(
+      expId: 'ab-2027-mono-vs-multi',
+      group: 'B',
+      minLangs: 2,
+      maxLangs: 3,
+      delayedTestAfterDays: 7,
+    ));
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await _goToTargets(
+      tester,
+      ProviderScope(
+        overrides: [
+          sharedPrefsProvider.overrideWithValue(prefs),
+          apiProvider.overrideWithValue(api),
+          tokenProvider.overrideWith((ref) async => 'tok'),
+        ],
+        child: wrap(const OnboardingScreen()),
+      ),
+    );
+    await tester.tap(find.text('Agree'));
+    await tester.pumpAndSettle();
+    expect(api.consents, [true]);
+
+    await tester.tap(find.text('Japanese'));
+    await tester.pump();
+    // B 組下界 2：只選 1 種應顯示範圍訊息
+    expect(find.textContaining('2–3'), findsOneWidget, reason: 'assignment 未生效？');
+
+    for (final name in ['Korean', 'Spanish']) {
+      await tester.tap(find.text(name).first);
+      await tester.pump();
+    }
+    final btn3 = tester.widget<FilledButton>(
+      find.ancestor(of: find.text('Start learning'), matching: find.byType(FilledButton)),
+    );
+    expect(btn3.onPressed, isNotNull, reason: 'B 組應允許 3 種');
+
+    await tester.tap(find.text('French').first);
+    await tester.pump();
+    expect(find.textContaining('2–3'), findsOneWidget);
+    final btn4 = tester.widget<FilledButton>(
+      find.ancestor(of: find.text('Start learning'), matching: find.byType(FilledButton)),
+    );
+    expect(btn4.onPressed, isNull);
   });
 }
