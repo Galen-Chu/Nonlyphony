@@ -748,6 +748,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get saveButton;
+
+  /// No description provided for @registerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get registerLabel;
+
+  /// No description provided for @registerFormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Formal'**
+  String get registerFormal;
+
+  /// No description provided for @registerCasual.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual'**
+  String get registerCasual;
 }
 
 class _AppLocalizationsDelegate

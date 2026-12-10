@@ -353,4 +353,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveButton => '儲存';
+
+  @override
+  String get registerLabel => '語氣';
+
+  @override
+  String get registerFormal => '正式';
+
+  @override
+  String get registerCasual => '口語';
 }

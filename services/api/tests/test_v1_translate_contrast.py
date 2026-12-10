@@ -120,6 +120,27 @@ def test_provider_failure_emits_variant_error(
     assert events[-1][0] == "done"
 
 
+def test_register_switch_retranslates(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-07.AC-1/AC-2：切換 register → 重新產生、欄位反映選擇、不報錯。"""
+    tc, _ = client
+    body = {"text": "謝謝你", "targets": ["ja"]}
+    _, ev_neutral = do_translate(tc, auth_headers, body)
+    _, ev_formal = do_translate(tc, auth_headers, {**body, "register": "formal"})
+    _, ev_casual = do_translate(tc, auth_headers, {**body, "register": "casual"})
+    v_n, v_f, v_c = ev_neutral[1][1], ev_formal[1][1], ev_casual[1][1]
+    assert v_n["register"] == "neutral"
+    assert v_f["register"] == "formal"
+    assert v_c["register"] == "casual"
+    # 各 register 為獨立 variant（重新產生所有語言）
+    assert len({v_n["variant_id"], v_f["variant_id"], v_c["variant_id"]}) == 3
+    # mock 轉接層把 register 反映在譯文（可驗證切換確實重譯）
+    assert v_f["text"] != v_n["text"]
+    # AC-2：切換本身不產生錯誤事件（語氣無差異的語言結果可以相同）
+    assert [e for e, _ in ev_formal if e == "variant_error"] == []
+
+
 def test_validation_422(client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]) -> None:
     tc, _ = client
     resp = tc.post(

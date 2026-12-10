@@ -25,12 +25,14 @@ class _FakeApi implements NonlyphonyApi {
 
   final List<SseEvent> events;
   final List<ConfusionHit> confusions;
+  final requests = <TranslateRequest>[];
   int translateCalls = 0;
   int confusionCalls = 0;
 
   @override
   Stream<SseEvent> translate(TranslateRequest req, {required String token}) async* {
     translateCalls += 1;
+    requests.add(req);
     for (final e in events) {
       yield e;
     }
@@ -289,11 +291,65 @@ void main() {
   });
 
   test('VariantView copyWith 保留欄位', () {
-    const v = VariantView(lang: 'ko', text: '안녕');
+    const v = VariantView(lang: 'ko', text: '안녕', register: 'formal');
     final updated = v.copyWith(status: VariantStatus.error);
     expect(updated.lang, 'ko');
     expect(updated.text, '안녕');
+    expect(updated.register, 'formal');
     expect(updated.status, VariantStatus.error);
+  });
+
+  testWidgets('FR-07.AC-1：切換「正式」→ 以 register=formal 重新翻譯全部語言', (tester) async {
+    final api = _FakeApi([
+      const SseEvent(
+        event: 'detected',
+        data: {'lang': 'zh-Hant', 'confidence': 0.97, 'needs_confirmation': false},
+      ),
+      const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'ja',
+          'variant_id': 'v-ja-r',
+          'text': '今日はいい天気です',
+          'register': 'neutral',
+          'is_source': false,
+          'cached': false,
+        },
+      ),
+      const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'en',
+          'variant_id': 'v-en-r',
+          'text': 'Nice weather today',
+          'register': 'neutral',
+          'is_source': false,
+          'cached': false,
+        },
+      ),
+      const SseEvent(event: 'done', data: {'phrase_id': 'p-r'}),
+    ]);
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(_resultsApp(prefs, api));
+    await tester.pumpAndSettle();
+
+    expect(api.requests.single.register, 'neutral'); // 預設中性
+    await tester.tap(find.text('正式'));
+    await tester.pumpAndSettle();
+
+    expect(api.requests, hasLength(2)); // 重新翻譯
+    expect(api.requests.last.register, 'formal'); // register 反映選擇
+    expect(api.requests.last.targets, ['ja', 'en']); // 所有語言
+    expect(find.text('今日はいい天気です'), findsOneWidget); // 結果照常顯示
+
+    // 再點「口語」→ casual；點已選中的「口語」→ 取消回中性（AC-2：不報錯）
+    await tester.tap(find.text('口語'));
+    await tester.pumpAndSettle();
+    expect(api.requests.last.register, 'casual');
+    await tester.tap(find.text('口語'));
+    await tester.pumpAndSettle();
+    expect(api.requests.last.register, 'neutral');
+    expect(api.requests, hasLength(4));
   });
 
   testWidgets('FR-11.AC-1：done 後抓混淆點並在對應卡片標記', (tester) async {

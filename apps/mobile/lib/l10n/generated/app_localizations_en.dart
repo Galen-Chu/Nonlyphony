@@ -357,4 +357,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveButton => 'Save';
+
+  @override
+  String get registerLabel => 'Register';
+
+  @override
+  String get registerFormal => 'Formal';
+
+  @override
+  String get registerCasual => 'Casual';
 }

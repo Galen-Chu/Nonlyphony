@@ -110,5 +110,8 @@
   "cognitiveLoadHint": "More than 3 languages is a heavier cognitive load — add more once you feel comfortable.",
   "settingsTargetsEdit": "Edit",
   "settingsTargetsEditorTitle": "Adjust target languages",
-  "saveButton": "Save"
+  "saveButton": "Save",
+  "registerLabel": "Register",
+  "registerFormal": "Formal",
+  "registerCasual": "Casual"
 }

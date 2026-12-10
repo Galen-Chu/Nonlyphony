@@ -137,6 +137,7 @@ class VariantView {
     this.ipa,
     this.isSource = false,
     this.cached = false,
+    this.register = 'neutral', // FR-07：語氣（SSE variant.register）
     this.status = VariantStatus.loading,
   });
 
@@ -148,6 +149,7 @@ class VariantView {
   final String? ipa;
   final bool isSource;
   final bool cached;
+  final String register;
   final VariantStatus status;
 
   VariantView copyWith({
@@ -158,6 +160,7 @@ class VariantView {
     String? ipa,
     bool? isSource,
     bool? cached,
+    String? register,
     VariantStatus? status,
   }) =>
       VariantView(
@@ -169,6 +172,7 @@ class VariantView {
         ipa: ipa ?? this.ipa,
         isSource: isSource ?? this.isSource,
         cached: cached ?? this.cached,
+        register: register ?? this.register,
         status: status ?? this.status,
       );
 }

@@ -35,6 +35,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   bool _needsConfirmation = false;
   String? _phraseId; // done 事件回傳；對比面板（T1.08）使用
   List<ConfusionHit> _confusionHits = const []; // FR-11：混淆點標記（T2.08）
+  String _register = 'neutral'; // FR-07：語氣（T2.05）
   late final PlaybackController _playback; // dispose 時 ref 不可用，先持有
 
   @override
@@ -58,6 +59,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             text: widget.text,
             targets: targets,
             sourceLang: widget.sourceLang,
+            register: _register,
           ),
           token: token,
         )
@@ -84,6 +86,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             ipa: event.data['ipa'] as String?,
             isSource: event.data['is_source'] == true,
             cached: event.data['cached'] == true,
+            register: event.data['register'] as String? ?? 'neutral',
             status: VariantStatus.done,
           );
         case 'variant_error':
@@ -120,6 +123,20 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         }
       }
     });
+  }
+
+  /// FR-07.AC-1：切換語氣 → 重新產生所有語言翻譯（再點同段取消＝回中性）
+  void _switchRegister(String register) {
+    if (register == _register) return;
+    setState(() {
+      _register = register;
+      _phraseId = null;
+      _confusionHits = const [];
+      for (final lang in _views.keys.toList()) {
+        _views[lang] = VariantView(lang: lang);
+      }
+    });
+    _startStream();
   }
 
   Future<void> _retry(String lang) async {
@@ -238,6 +255,25 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     onChanged: (v) {
                       if (v != null) ref.read(playbackProvider.notifier).setSpeed(v);
                     },
+                  ),
+                ],
+              ),
+              // FR-07：語氣切換（正式/口語；未選＝中性，再點取消回中性）
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.registerLabel, style: Theme.of(context).textTheme.labelSmall),
+                  const SizedBox(width: Spacing.xs),
+                  SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    emptySelectionAllowed: true,
+                    segments: [
+                      ButtonSegment(value: 'formal', label: Text(l10n.registerFormal)),
+                      ButtonSegment(value: 'casual', label: Text(l10n.registerCasual)),
+                    ],
+                    selected: _register == 'neutral' ? const <String>{} : {_register},
+                    onSelectionChanged: (s) =>
+                        _switchRegister(s.isEmpty ? 'neutral' : s.first),
                   ),
                 ],
               ),
