@@ -1,4 +1,5 @@
-/// S04 對比解說底部面板（T1.08、FR-09）：可拉至全螢幕；機器產生標示＋回報（FR-08 入口）。
+/// S04 對比解說底部面板（T1.08、FR-09）：可拉至全螢幕；機器產生標示＋回報（FR-08 入口）；
+/// 詞對齊（T2.07、FR-10）：點一個詞 → 其他語言對應詞同步高亮。
 library;
 
 import 'package:flutter/material.dart';
@@ -55,6 +56,7 @@ class _ContrastSheetState extends ConsumerState<ContrastSheet> {
   ContrastNote? _note;
   bool _loading = true;
   bool _failed = false;
+  int? _selectedGroup; // FR-10：點選的對齊群組
 
   @override
   void initState() {
@@ -110,7 +112,9 @@ class _ContrastSheetState extends ConsumerState<ContrastSheet> {
             Expanded(
               child: ListView.builder(
                 controller: widget.scrollController,
-                itemCount: _note!.sections.length + 2, // summary＋sections＋頁腳
+                // summary＋（詞對齊）＋sections＋頁腳
+                itemCount: _note!.sections.length +
+                    (_note!.alignment.isEmpty ? 2 : 3),
                 itemBuilder: (context, i) {
                   if (i == 0) {
                     final summary = _note!.summary;
@@ -122,10 +126,62 @@ class _ContrastSheetState extends ConsumerState<ContrastSheet> {
                       ),
                     );
                   }
-                  if (i == _note!.sections.length + 1) return _footer(context, l10n);
-                  final s = _note!.sections[i - 1];
+                  final hasAlignment = _note!.alignment.isNotEmpty;
+                  if (hasAlignment && i == 1) return _alignmentBlock(context, l10n);
+                  if (i == _note!.sections.length + (hasAlignment ? 2 : 1)) {
+                    return _footer(context, l10n);
+                  }
+                  final s = _note!.sections[i - (hasAlignment ? 2 : 1)];
                   return _section(context, l10n, s);
                 },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// FR-10.AC-1：每種語言一行；點對齊詞 → 同群組（同義詞）跨語言同步高亮
+  Widget _alignmentBlock(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final note = _note!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.lg),
+      key: const ValueKey('alignment-block'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.alignmentTitle, style: theme.textTheme.titleSmall),
+          const SizedBox(height: Spacing.xs),
+          for (final v in widget.variants)
+            if (v.text != null && v.status == VariantStatus.done)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.xs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(v.lang.toUpperCase(), style: theme.textTheme.labelSmall),
+                    const SizedBox(width: Spacing.sm),
+                    Expanded(
+                      child: _AlignmentSentence(
+                        text: v.text!,
+                        lang: v.lang,
+                        groups: note.alignment,
+                        selectedGroup: _selectedGroup,
+                        onSelect: (g) =>
+                            setState(() => _selectedGroup = _selectedGroup == g ? null : g),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          if (_selectedGroup != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Spacing.xs),
+              child: Text(
+                note.alignment[_selectedGroup!].gloss,
+                style: theme.textTheme.labelMedium,
+                key: const ValueKey('alignment-gloss'),
               ),
             ),
         ],
@@ -212,6 +268,78 @@ class _ContrastSheetState extends ConsumerState<ContrastSheet> {
           ),
         ),
       );
+}
+
+/// 單一語言的對齊句：對齊詞為可點 chip、其餘純文字（無對應詞不回應——FR-10.AC-1）
+class _AlignmentSentence extends StatelessWidget {
+  const _AlignmentSentence({
+    required this.text,
+    required this.lang,
+    required this.groups,
+    required this.selectedGroup,
+    required this.onSelect,
+  });
+
+  final String text;
+  final String lang;
+  final List<AlignmentGroup> groups;
+  final int? selectedGroup;
+  final void Function(int group) onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // 此語言的 (群組, start, end)，依 start 排序；code point → UTF-16
+    final spans = <(int, int, int)>[];
+    for (var g = 0; g < groups.length; g++) {
+      for (final s in groups[g].spans.where((s) => s.lang == lang)) {
+        final (u16Start, u16End) = utf16SpanOf(text, s.start, s.end);
+        if (u16Start >= 0 && u16End > u16Start && u16End <= text.length) {
+          spans.add((g, u16Start, u16End));
+        }
+      }
+    }
+    spans.sort((a, b) => a.$2.compareTo(b.$2));
+
+    final children = <Widget>[];
+    var cursor = 0;
+    final highlight = theme.colorScheme.tertiaryContainer;
+    for (final (g, start, end) in spans) {
+      if (start < cursor) continue; // 重疊防禦：跳過
+      if (start > cursor) {
+        children.add(Text(text.substring(cursor, start)));
+      }
+      final selected = selectedGroup == g;
+      children.add(
+        GestureDetector(
+          onTap: () => onSelect(g),
+          child: Container(
+            key: ValueKey('align-$g-$lang'),
+            padding: const EdgeInsets.symmetric(horizontal: 1),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(3),
+              color: selected ? highlight : null,
+            ),
+            child: Text(
+              text.substring(start, end),
+              style: selected
+                  ? theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)
+                  : theme.textTheme.bodyMedium
+                      ?.copyWith(decoration: TextDecoration.underline, decorationStyle: TextDecorationStyle.dotted),
+            ),
+          ),
+        ),
+      );
+      cursor = end;
+    }
+    if (cursor < text.length) children.add(Text(text.substring(cursor)));
+    return Wrap(
+      spacing: 2,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: children,
+    );
+  }
 }
 
 class ReportDialog extends ConsumerStatefulWidget {

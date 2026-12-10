@@ -142,5 +142,6 @@
   "serverValidateFailed": "無法連線或驗證失敗，已保留原本伺服器。",
   "serverSwitched": "已切換到 {name}",
   "@serverSwitched": { "placeholders": { "name": {} } },
-  "serverUnsupported": "此伺服器不支援"
+  "serverUnsupported": "此伺服器不支援",
+  "alignmentTitle": "詞對齊（點詞比對）"
 }

@@ -143,5 +143,6 @@
   "serverValidateFailed": "Cannot connect or validate — keeping the current server.",
   "serverSwitched": "Switched to {name}",
   "@serverSwitched": { "placeholders": { "name": {} } },
-  "serverUnsupported": "Not supported by this server"
+  "serverUnsupported": "Not supported by this server",
+  "alignmentTitle": "Word alignment (tap to compare)"
 }

@@ -18,13 +18,14 @@ class SseEvent {
   final Map<String, dynamic> data;
 }
 
-/// FR-09：對比解說（ContrastNote，docs/05）
+/// FR-09：對比解說（ContrastNote，docs/05）；FR-10：詞對齊（T2.07）
 class ContrastNote {
   const ContrastNote({
     required this.explainLang,
     required this.langs,
     this.summary,
     required this.sections,
+    this.alignment = const [],
     required this.machineGenerated,
   });
 
@@ -35,6 +36,10 @@ class ContrastNote {
         sections: (j['sections'] as List)
             .map((s) => ContrastSection.fromJson(s as Map<String, dynamic>))
             .toList(),
+        alignment: (j['alignment'] as List?)
+                ?.map((g) => AlignmentGroup.fromJson(g as Map<String, dynamic>))
+                .toList() ??
+            const [],
         machineGenerated: j['machine_generated'] == true,
       );
 
@@ -42,7 +47,41 @@ class ContrastNote {
   final List<String> langs;
   final String? summary;
   final List<ContrastSection> sections;
+
+  /// FR-10：詞對齊群組（無則空——舊快取或 LLM 未產出）
+  final List<AlignmentGroup> alignment;
   final bool machineGenerated;
+}
+
+/// 一組同義詞：母語詞義＋各語言的 code point 索引
+class AlignmentGroup {
+  const AlignmentGroup({required this.gloss, required this.spans});
+
+  factory AlignmentGroup.fromJson(Map<String, dynamic> j) => AlignmentGroup(
+        gloss: j['gloss'] as String,
+        spans: (j['spans'] as List)
+            .map((s) => AlignmentSpan.fromJson(s as Map<String, dynamic>))
+            .toList(),
+      );
+
+  final String gloss;
+  final List<AlignmentSpan> spans;
+}
+
+class AlignmentSpan {
+  const AlignmentSpan({required this.lang, required this.start, required this.end});
+
+  factory AlignmentSpan.fromJson(Map<String, dynamic> j) => AlignmentSpan(
+        lang: j['lang'] as String,
+        start: j['start'] as int,
+        end: j['end'] as int,
+      );
+
+  final String lang;
+
+  /// 譯文的 Unicode code point 索引（含start、不含end）
+  final int start;
+  final int end;
 }
 
 class ContrastSection {

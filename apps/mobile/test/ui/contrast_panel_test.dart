@@ -13,9 +13,10 @@ import 'package:nonlyphony/ui/results_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeApi implements NonlyphonyApi {
-  _FakeApi({this.failFirst = false});
+  _FakeApi({this.failFirst = false, this.withAlignment = false});
 
   final bool failFirst;
+  final bool withAlignment;
   final List<String> contrastCalls = []; // 記錄 langs 參數
   final List<Map<String, String?>> reportCalls = [];
   int contrastAttempts = 0;
@@ -37,6 +38,18 @@ class _FakeApi implements NonlyphonyApi {
         'cached': false,
       },
     );
+    if (withAlignment) {
+      yield const SseEvent(
+        event: 'variant',
+        data: {
+          'lang': 'en',
+          'variant_id': 'v-en-1',
+          'text': 'The weather is nice today',
+          'is_source': false,
+          'cached': false,
+        },
+      );
+    }
     yield const SseEvent(event: 'done', data: {'phrase_id': 'p-1'});
   }
 
@@ -67,6 +80,18 @@ class _FakeApi implements NonlyphonyApi {
         ContrastSection(type: 'word_order', title: '語序差異', body: 'ja 為 SOV，en 為 SVO。'),
         ContrastSection(type: 'key_words', title: '詞彙對應', body: '「天気」對應 weather。'),
       ],
+      alignment: withAlignment
+          ? const [
+              AlignmentGroup(gloss: '天氣', spans: [
+                AlignmentSpan(lang: 'ja', start: 5, end: 7), // 天気
+                AlignmentSpan(lang: 'en', start: 4, end: 11), // weather
+              ]),
+              AlignmentGroup(gloss: '今天', spans: [
+                AlignmentSpan(lang: 'ja', start: 0, end: 2), // 今日
+                AlignmentSpan(lang: 'en', start: 20, end: 25), // today
+              ]),
+            ]
+          : const [],
       machineGenerated: true,
     );
   }
@@ -85,11 +110,11 @@ class _FakeApi implements NonlyphonyApi {
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<SharedPreferences> seededPrefs() async {
+Future<SharedPreferences> seededPrefs({List<String> targets = const ['ja']}) async {
   SharedPreferences.setMockInitialValues({
     'onboardingComplete': true,
     'nativeLang': 'zh-Hant',
-    'targets': ['ja'],
+    'targets': targets,
     'api_device_id': 'device-test-1234',
   });
   return SharedPreferences.getInstance();
@@ -171,5 +196,43 @@ void main() {
       {'variantId': 'v-ja-1', 'category': 'unnatural', 'note': '聽起來太正式'}
     ]);
     expect(find.text('已回報，感謝你'), findsOneWidget);
+  });
+
+  testWidgets('FR-10.AC-1：點一個詞 → 其他語言對應詞同步高亮；再點取消', (tester) async {
+    final api = _FakeApi(withAlignment: true);
+    final prefs = await seededPrefs(targets: ['ja', 'en']);
+    await tester.pumpWidget(_app(prefs, api));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('對比'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('詞對齊（點詞比對）'), findsOneWidget);
+    expect(find.byKey(const ValueKey('align-0-ja')), findsOneWidget);
+    expect(find.byKey(const ValueKey('align-0-en')), findsOneWidget);
+
+    TextStyle? styleOf(String key) => tester
+        .widget<Text>(
+          find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(Text)),
+        )
+        .style;
+
+    expect(styleOf('align-0-en')?.fontWeight, isNot(FontWeight.bold));
+    await tester.tap(find.byKey(const ValueKey('align-0-ja')));
+    await tester.pumpAndSettle();
+    // 同步高亮：en 對應詞變粗體（同群組）；母語詞義顯示
+    expect(styleOf('align-0-en')?.fontWeight, FontWeight.bold);
+    expect(find.byKey(const ValueKey('alignment-gloss')), findsOneWidget);
+    expect(find.text('天氣'), findsOneWidget);
+
+    // 再點同一詞 → 取消高亮
+    await tester.tap(find.byKey(const ValueKey('align-0-ja')));
+    await tester.pumpAndSettle();
+    expect(styleOf('align-0-en')?.fontWeight, isNot(FontWeight.bold));
+  });
+
+  testWidgets('FR-10：無 alignment（舊快取／未產出）→ 不顯示區塊', (tester) async {
+    final api = _FakeApi();
+    await _openPanel(tester, api);
+    expect(find.byKey(const ValueKey('alignment-block')), findsNothing);
   });
 }

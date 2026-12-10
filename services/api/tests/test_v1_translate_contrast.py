@@ -191,6 +191,75 @@ def test_contrast_note_flow(
     assert resp404.status_code in (404, 422)
 
 
+def test_contrast_alignment_roundtrip(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """FR-10（T2.07）：LLM 產出的詞對齊隨對比解說回傳並進快取。"""
+    import uuid
+
+    tc, _ = client
+    # 唯一文字：避免本機 persistent DB 命中前次執行的 contrast_note 快取
+    unique_text = f"我喜歡貓{uuid.uuid4().hex[:6]}。"
+    _, events = do_translate(tc, auth_headers, {"text": unique_text, "targets": ["ja", "en"]})
+    phrase_id = events[-1][1]["phrase_id"]
+
+    from app.adapters.router import AdapterRouter
+
+    class AlignedLLM:
+        name = "aligned-llm"
+        calls = 0
+
+        async def complete_json(self, system: str, user: str, schema: dict) -> dict:
+            AlignedLLM.calls += 1
+            return {
+                "explain_lang": "zh-Hant",
+                "langs": ["en", "ja"],
+                "summary": "動詞位置不同。",
+                "sections": [
+                    {"type": "word_order", "title": "語序", "body": "ja 為 SOV。"},
+                    {"type": "key_words", "title": "關鍵詞", "body": "「貓」對應 cat。"},
+                ],
+                "alignment": [
+                    {
+                        "gloss": "喜歡",
+                        "spans": [
+                            {"lang": "ja", "start": 2, "end": 4},
+                            {"lang": "en", "start": 0, "end": 4},
+                        ],
+                    }
+                ],
+            }
+
+        def stream(self, system: str, user: str):  # pragma: no cover
+            raise NotImplementedError
+
+        async def healthcheck(self) -> bool:
+            return True
+
+    tc.app.state.adapters["llm"] = AdapterRouter("llm", [AlignedLLM()], timeout_s=5)
+    resp = tc.get(
+        f"/v1/phrases/{phrase_id}/contrast", params={"langs": "ja,en"}, headers=auth_headers
+    )
+    assert resp.status_code == 200
+    note = resp.json()
+    assert note["alignment"] == [
+        {
+            "gloss": "喜歡",
+            "spans": [
+                {"lang": "ja", "start": 2, "end": 4},
+                {"lang": "en", "start": 0, "end": 4},
+            ],
+        }
+    ]
+
+    # 快取命中：同一份（含 alignment）且不再呼叫 LLM
+    resp2 = tc.get(
+        f"/v1/phrases/{phrase_id}/contrast", params={"langs": "ja,en"}, headers=auth_headers
+    )
+    assert resp2.json() == note
+    assert AlignedLLM.calls == 1
+
+
 def test_contrast_llm_failure_503(
     client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
 ) -> None:

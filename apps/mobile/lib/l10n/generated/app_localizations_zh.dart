@@ -449,4 +449,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get serverUnsupported => '此伺服器不支援';
+
+  @override
+  String get alignmentTitle => '詞對齊（點詞比對）';
 }

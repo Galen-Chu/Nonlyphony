@@ -457,4 +457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverUnsupported => 'Not supported by this server';
+
+  @override
+  String get alignmentTitle => 'Word alignment (tap to compare)';
 }

@@ -268,6 +268,29 @@ CONTRAST_SCHEMA: dict[str, Any] = {
                 },
             },
         },
+        # FR-10（T2.07）：詞對齊群組——每組為各語言中同義詞的 code point 索引
+        "alignment": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["gloss", "spans"],
+                "properties": {
+                    "gloss": {"type": "string"},
+                    "spans": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["lang", "start", "end"],
+                            "properties": {
+                                "lang": {"type": "string"},
+                                "start": {"type": "integer", "minimum": 0},
+                                "end": {"type": "integer", "minimum": 0},
+                            },
+                        },
+                    },
+                },
+            },
+        },
         "machine_generated": {"const": True},
     },
 }
@@ -333,7 +356,10 @@ async def contrast(
         "Task:\n1. summary: one sentence on the most useful difference to notice.\n"
         "2. sections: word_order and key_words are required; add politeness if formality "
         "differs; grammar/culture only if clearly useful.\n"
-        "3. alignment: group words with the same meaning across languages.\n"
+        "3. alignment: group words with the same meaning across languages; each group has "
+        "a short gloss in the learner's native language and, per language, the character "
+        "indexes (start inclusive, end exclusive, counting Unicode code points) of the "
+        "matching word in that language's translation above. Cover only content words.\n"
         f"JSON Schema:\n{json.dumps(CONTRAST_SCHEMA, ensure_ascii=False)}"
     )
 

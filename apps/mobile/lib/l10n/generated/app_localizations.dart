@@ -928,6 +928,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not supported by this server'**
   String get serverUnsupported;
+
+  /// No description provided for @alignmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Word alignment (tap to compare)'**
+  String get alignmentTitle;
 }
 
 class _AppLocalizationsDelegate
