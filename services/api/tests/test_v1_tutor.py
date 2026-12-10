@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import uuid
+from typing import ClassVar
 
 from fakeredis.aioredis import FakeRedis
 from fastapi.testclient import TestClient
@@ -39,7 +40,7 @@ class _SpyLLM:
     """記錄提示詞並回放固定串流（驗證 AC-1/AC-2 的提示詞內容）。"""
 
     name = "spy-llm"
-    calls: list[tuple[str, str]] = []
+    calls: ClassVar[list[tuple[str, str]]] = []
 
     async def complete_json(self, system: str, user: str, schema: dict) -> dict:  # pragma: no cover
         raise NotImplementedError
