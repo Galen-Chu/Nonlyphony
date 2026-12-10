@@ -162,6 +162,36 @@ experiment_assignment = Table(
     Column("assigned_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
 )
 
+card = Table(
+    "card",
+    metadata,
+    Column("card_id", Uuid, primary_key=True),
+    Column("user_id", Uuid, nullable=False),
+    Column("variant_id", Uuid, nullable=False),
+    Column("stability", Float, nullable=False, server_default=text("0")),
+    Column("difficulty", Float, nullable=False, server_default=text("0")),
+    Column("reps", Integer, nullable=False, server_default=text("0")),
+    Column("lapses", Integer, nullable=False, server_default=text("0")),
+    Column("state", Text, nullable=False, server_default=text("'new'")),
+    Column("due_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
+    Column("deleted", Boolean, nullable=False, server_default=text("false")),
+    Column("updated_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
+)
+
+review_log = Table(
+    "review_log",
+    metadata,
+    Column("log_id", Uuid, primary_key=True),
+    Column("card_id", Uuid, nullable=False),
+    Column("question_type", Text, nullable=False),
+    Column("rating", Integer, nullable=False),
+    Column("correct", Boolean, nullable=False),
+    Column("confused_with_lang", Text),
+    Column("pronunciation_grade", Text),
+    Column("is_delayed_test", Boolean, nullable=False, server_default=text("false")),
+    Column("reviewed_at", DateTime(timezone=True), nullable=False),
+)
+
 usage_daily = Table(
     "usage_daily",
     metadata,

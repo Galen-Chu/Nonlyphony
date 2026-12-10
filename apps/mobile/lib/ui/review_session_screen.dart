@@ -10,6 +10,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../state/playback.dart';
 import '../state/review_session.dart';
 import '../state/session.dart';
+import '../state/sync.dart';
 import 'lang_badge.dart';
 
 class ReviewSessionScreen extends ConsumerStatefulWidget {
@@ -141,6 +142,8 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
       return Scaffold(appBar: AppBar(title: Text(l10n.tabReview)), body: const SizedBox.shrink());
     }
     if (q == null) {
+      // FR-24.AC-3：完成複習後最佳 effort 上傳（未同意者 no-op）
+      ref.read(syncServiceProvider).run();
       return Scaffold(
         appBar: AppBar(title: Text(l10n.tabReview)),
         body: Center(

@@ -200,6 +200,29 @@ class NonlyphonyApi {
     return Assignment.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
   }
 
+  /// FR-24.AC-3：假名化上傳句卡與複習紀錄（payload 只含 FSRS 欄位，無原文）
+  Future<SyncResult> sync({
+    DateTime? since,
+    required List<Map<String, dynamic>> cards,
+    required List<Map<String, dynamic>> logs,
+    required String token,
+  }) async {
+    final resp = await _client.post(
+      Uri.parse('$baseUrl/sync'),
+      headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+      body: jsonEncode({
+        if (since != null) 'since': since.toIso8601String(),
+        'cards': cards,
+        'review_logs': logs,
+      }),
+    );
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'sync failed');
+    }
+    final j = jsonDecode(resp.body) as Map<String, dynamic>;
+    return SyncResult(serverTime: DateTime.parse(j['server_time'] as String));
+  }
+
   /// FR-08：回報翻譯錯誤（201 建立／200 已回報過，皆視為成功）
   Future<void> reportVariant(
     String variantId, {
@@ -321,6 +344,13 @@ class Assignment {
   final int minLangs;
   final int maxLangs;
   final int delayedTestAfterDays;
+}
+
+/// FR-24.AC-3：/sync 回應（階段 1 僅需要 server_time 記錄上游進度）
+class SyncResult {
+  const SyncResult({required this.serverTime});
+
+  final DateTime serverTime;
 }
 
 /// 裝置 ID：首次產生 UUID 存 shared_preferences（openapi：App 首次啟動產生）
