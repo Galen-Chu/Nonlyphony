@@ -964,6 +964,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The answer is unavailable right now, try again'**
   String get tutorFailed;
+
+  /// No description provided for @settingsStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning stats'**
+  String get settingsStats;
+
+  /// No description provided for @statsLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentences learned'**
+  String get statsLearned;
+
+  /// No description provided for @statsRecall30d.
+  ///
+  /// In en, this message translates to:
+  /// **'30-day recall accuracy'**
+  String get statsRecall30d;
+
+  /// No description provided for @statsPronunciationDist.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation grade distribution'**
+  String get statsPronunciationDist;
+
+  /// No description provided for @statsConfusionErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Confusion errors'**
+  String get statsConfusionErrors;
+
+  /// No description provided for @statsLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats are computed from on-device data only.'**
+  String get statsLocalOnly;
+
+  /// No description provided for @statsNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No learning records yet — translate and save some sentences!'**
+  String get statsNoData;
 }
 
 class _AppLocalizationsDelegate

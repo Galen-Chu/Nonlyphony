@@ -10,6 +10,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
 import 'lang_badge.dart';
+import 'stats_screen.dart';
 import 'target_picker.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -27,6 +28,14 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         children: [
           _header(context, l10n.settingsLearning),
+          // T2.11（FR-22）：學習統計（S08，僅本機資料）
+          ListTile(
+            title: Text(l10n.settingsStats),
+            trailing: const Icon(Icons.insights_outlined),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const StatsScreen()),
+            ),
+          ),
           ListTile(
             title: Text(l10n.settingsNativeLang),
             trailing: Text(

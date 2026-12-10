@@ -467,4 +467,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tutorFailed => '回答暫時無法產生，請再試一次';
+
+  @override
+  String get settingsStats => '學習統計';
+
+  @override
+  String get statsLearned => '已學句數';
+
+  @override
+  String get statsRecall30d => '近 30 天回想正確率';
+
+  @override
+  String get statsPronunciationDist => '發音等級分布';
+
+  @override
+  String get statsConfusionErrors => '混淆錯誤次數';
+
+  @override
+  String get statsLocalOnly => '統計僅以本機資料計算。';
+
+  @override
+  String get statsNoData => '還沒有學習紀錄，翻譯並收藏句子開始吧！';
 }

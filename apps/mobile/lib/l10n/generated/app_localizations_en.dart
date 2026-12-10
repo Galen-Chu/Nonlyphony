@@ -475,4 +475,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorFailed => 'The answer is unavailable right now, try again';
+
+  @override
+  String get settingsStats => 'Learning stats';
+
+  @override
+  String get statsLearned => 'Sentences learned';
+
+  @override
+  String get statsRecall30d => '30-day recall accuracy';
+
+  @override
+  String get statsPronunciationDist => 'Pronunciation grade distribution';
+
+  @override
+  String get statsConfusionErrors => 'Confusion errors';
+
+  @override
+  String get statsLocalOnly => 'Stats are computed from on-device data only.';
+
+  @override
+  String get statsNoData =>
+      'No learning records yet — translate and save some sentences!';
 }

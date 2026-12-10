@@ -149,5 +149,12 @@
   "tutorTitle": "AI tutor",
   "tutorHint": "Ask a language question about this sentence",
   "tutorSend": "Send",
-  "tutorFailed": "The answer is unavailable right now, try again"
+  "tutorFailed": "The answer is unavailable right now, try again",
+  "settingsStats": "Learning stats",
+  "statsLearned": "Sentences learned",
+  "statsRecall30d": "30-day recall accuracy",
+  "statsPronunciationDist": "Pronunciation grade distribution",
+  "statsConfusionErrors": "Confusion errors",
+  "statsLocalOnly": "Stats are computed from on-device data only.",
+  "statsNoData": "No learning records yet — translate and save some sentences!"
 }
