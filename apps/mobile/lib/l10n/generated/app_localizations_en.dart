@@ -366,4 +366,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerCasual => 'Casual';
+
+  @override
+  String get voiceHoldToTalk => 'Hold the mic to speak';
+
+  @override
+  String voiceRecording(Object seconds) {
+    return 'Recording ${seconds}s (release to stop, max 15s)';
+  }
+
+  @override
+  String get asrProcessing => 'Transcribing…';
+
+  @override
+  String get asrFailed => 'Speech recognition failed, try again';
+
+  @override
+  String get micPermissionNeeded =>
+      'Microphone permission is needed for voice input';
+
+  @override
+  String detectedInputLabel(Object lang) {
+    return 'Detected input language: $lang';
+  }
 }

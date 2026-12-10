@@ -362,4 +362,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get registerCasual => '口語';
+
+  @override
+  String get voiceHoldToTalk => '長按麥克風說話';
+
+  @override
+  String voiceRecording(Object seconds) {
+    return '錄音中 $seconds 秒（放開結束，最長 15 秒）';
+  }
+
+  @override
+  String get asrProcessing => '辨識中…';
+
+  @override
+  String get asrFailed => '語音辨識失敗，請再試一次';
+
+  @override
+  String get micPermissionNeeded => '需要麥克風權限才能語音輸入';
+
+  @override
+  String detectedInputLabel(Object lang) {
+    return '偵測輸入語言：$lang';
+  }
 }

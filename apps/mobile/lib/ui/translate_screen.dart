@@ -1,14 +1,18 @@
-/// S02 翻譯首頁（FR-04 輸入；翻譯呼叫於階段 1 T1.06 接上）。
+/// S02 翻譯首頁（FR-04 輸入；T2.04 FR-05 語音輸入：長按麥克風）。
 library;
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../audio/recorder.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../state/session.dart';
 import '../state/settings.dart';
-import 'results_screen.dart';
 import 'lang_badge.dart';
+import 'results_screen.dart';
 
 class TranslateScreen extends ConsumerStatefulWidget {
   const TranslateScreen({super.key});
@@ -19,12 +23,81 @@ class TranslateScreen extends ConsumerStatefulWidget {
 
 class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   static const maxLength = 200; // FR-04.AC-2
+  static const maxRecordSeconds = 15; // FR-05.AC-1
   final _controller = TextEditingController();
+  bool _recording = false;
+  bool _transcribing = false;
+  int _remaining = maxRecordSeconds;
+  String? _detectedLang; // FR-05.AC-2：ASR 偵測語言＝輸入語言預設
+  Timer? _timer;
+
+  RecorderSink get _sink => ref.read(recorderSinkProvider);
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _startRecording() async {
+    if (_recording || _transcribing) return;
+    if (!await _sink.hasPermission()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).micPermissionNeeded)),
+      );
+      return;
+    }
+    await _sink.start();
+    setState(() {
+      _recording = true;
+      _remaining = maxRecordSeconds;
+    });
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      setState(() => _remaining -= 1);
+      if (_remaining <= 0) _stopAndTranscribe(); // ≤15 秒自動停
+    });
+  }
+
+  Future<void> _stopAndTranscribe() async {
+    _timer?.cancel();
+    if (!_recording) return;
+    final recording = await _sink.stop();
+    if (!mounted) return;
+    if (recording == null) {
+      setState(() => _recording = false);
+      return;
+    }
+    setState(() {
+      _recording = false;
+      _transcribing = true;
+    });
+    try {
+      final api = ref.read(apiProvider);
+      final token = await ref.read(tokenProvider.future);
+      final result = await api.transcribe(audioBytes: recording.bytes, token: token);
+      if (!mounted) return;
+      setState(() {
+        _controller.text = result.text; // AC-1：填入輸入框，可修改後送出
+        _detectedLang = result.detectedLang; // AC-2
+        _transcribing = false;
+      });
+    } on Exception {
+      if (!mounted) return;
+      setState(() => _transcribing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).asrFailed)),
+      );
+    }
+  }
+
+  void _cancelRecording() {
+    _timer?.cancel();
+    if (!_recording) return;
+    _sink.stop(); // 取消：丟棄錄音不上傳
+    setState(() => _recording = false);
   }
 
   @override
@@ -61,17 +134,74 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: Spacing.md),
-            FilledButton(
-              // T1.06：送出 → S03 多語結果（SSE 串流）
-              onPressed: length >= 1
-                  ? () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ResultsScreen(text: _controller.text),
-                        ),
-                      )
-                  : null,
-              child: Text(l10n.translateButton),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    // T1.06：送出 → S03 多語結果（SSE 串流）
+                    onPressed: length >= 1
+                        ? () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ResultsScreen(
+                                  text: _controller.text,
+                                  sourceLang: _detectedLang,
+                                ),
+                              ),
+                            )
+                        : null,
+                    child: Text(l10n.translateButton),
+                  ),
+                ),
+                const SizedBox(width: Spacing.md),
+                // FR-05.AC-1：長按錄音、放開轉文字
+                // （不用 IconButton/Tooltip：其內建長按手勢會與長按錄音搶手勢）
+                GestureDetector(
+                  onLongPressStart: (_) => _startRecording(),
+                  onLongPressEnd: (_) => _stopAndTranscribe(),
+                  onLongPressCancel: _cancelRecording,
+                  child: Semantics(
+                    label: l10n.voiceHoldToTalk,
+                    button: true,
+                    child: Container(
+                      padding: const EdgeInsets.all(Spacing.md),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      ),
+                      child: Icon(
+                        _recording ? Icons.stop_circle : Icons.mic,
+                        color: _recording
+                            ? Theme.of(context).colorScheme.error
+                            : Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
+            if (_recording)
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.sm),
+                child: Text(
+                  l10n.voiceRecording(maxRecordSeconds - _remaining + 1),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                ),
+              ),
+            if (_transcribing)
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.sm),
+                child: Text(l10n.asrProcessing, style: Theme.of(context).textTheme.labelMedium),
+              ),
+            if (!_recording && !_transcribing && _detectedLang != null)
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.sm),
+                child: Text(
+                  l10n.detectedInputLabel(_detectedLang!.toUpperCase()),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
             const SizedBox(height: Spacing.xl),
             Text(l10n.machineGeneratedNotice,
                 style: Theme.of(context).textTheme.labelSmall),

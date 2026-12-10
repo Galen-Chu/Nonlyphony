@@ -199,6 +199,22 @@ class NonlyphonyApi {
     return ContrastNote.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
   }
 
+  /// FR-05：語音輸入轉文字（multipart 上傳；503 → ApiException）
+  Future<AsrResult> transcribe({
+    required Uint8List audioBytes,
+    required String token,
+  }) async {
+    final form = http.MultipartRequest('POST', Uri.parse('$baseUrl/asr'))
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files.add(http.MultipartFile.fromBytes('audio', audioBytes, filename: 'input.m4a'));
+    final resp = await _client.send(form);
+    final body = await resp.stream.bytesToString();
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'asr failed');
+    }
+    return AsrResult.fromJson(jsonDecode(body) as Map<String, dynamic>);
+  }
+
   /// FR-11：取得命中的混淆點標記（失敗時呼叫端靜默降級——標記不得影響主流程）
   Future<List<ConfusionHit>> getConfusions(
     String phraseId,
@@ -336,6 +352,21 @@ class ApiException implements Exception {
 
   @override
   String toString() => 'ApiException($statusCode): $message';
+}
+
+/// FR-05：語音輸入轉文字結果（detected_lang 作為輸入語言預設值）
+class AsrResult {
+  const AsrResult({required this.text, required this.detectedLang, required this.confidence});
+
+  factory AsrResult.fromJson(Map<String, dynamic> j) => AsrResult(
+        text: j['text'] as String,
+        detectedLang: j['detected_lang'] as String,
+        confidence: (j['confidence'] as num).toDouble(),
+      );
+
+  final String text;
+  final String detectedLang;
+  final double confidence;
 }
 
 /// FR-14.AC-2：只顯示等級，不顯示精確分數（API 回傳分數供後續使用）

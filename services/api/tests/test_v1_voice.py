@@ -1,11 +1,74 @@
-"""T1.09：TTS 音檔（FR-12）；T1.11：跟讀評分（FR-14）。"""
+"""T1.09：TTS 音檔（FR-12）；T1.11：跟讀評分（FR-14）；T2.04：語音輸入（FR-05）。"""
 
 from __future__ import annotations
 
 import io
+import uuid
 
 from fakeredis.aioredis import FakeRedis
 from fastapi.testclient import TestClient
+
+
+def test_asr_transcribe(client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]) -> None:
+    """FR-05.AC-1/AC-2：音檔 → 文字＋偵測語言＋信心。"""
+    tc, _ = client
+    resp = tc.post(
+        "/v1/asr",
+        files={"audio": ("speech.m4a", io.BytesIO(b"fake-audio-bytes"), "audio/mp4")},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["text"]
+    assert body["detected_lang"]
+    assert 0 <= body["confidence"] <= 1
+
+
+def test_asr_empty_audio_422(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    tc, _ = client
+    resp = tc.post(
+        "/v1/asr",
+        files={"audio": ("speech.m4a", io.BytesIO(b""), "audio/mp4")},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 422
+
+
+def test_asr_requires_auth(client: tuple[TestClient, FakeRedis]) -> None:
+    tc, _ = client
+    resp = tc.post(
+        "/v1/asr",
+        files={"audio": ("speech.m4a", io.BytesIO(b"x"), "audio/mp4")},
+    )
+    assert resp.status_code in (401, 403)
+
+
+def test_asr_unavailable_503(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """推論服務全掛 → 503 asr_unavailable（App 顯示失敗可重試）。"""
+    tc, _ = client
+    from app.adapters.router import AdapterRouter
+
+    class BrokenAsr:
+        name = "broken-asr"
+
+        async def transcribe(self, audio: bytes) -> tuple[str, str, float]:
+            raise RuntimeError("boom")
+
+        async def healthcheck(self) -> bool:
+            return False
+
+    tc.app.state.adapters["asr"] = AdapterRouter("asr", [BrokenAsr()], timeout_s=1)
+    resp = tc.post(
+        "/v1/asr",
+        files={"audio": ("speech.m4a", io.BytesIO(b"fake"), "audio/mp4")},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "asr_unavailable"
 
 
 def make_variant(tc: TestClient, headers: dict[str, str], text: str, target: str) -> str:
@@ -31,7 +94,9 @@ def test_tts_302_and_cache(
 ) -> None:
     """FR-12.AC-1/AC-3：回 302 簽名網址；同 variant+speed 由快取回傳。"""
     tc, _ = client
-    variant_id = make_variant(tc, auth_headers, "おはよう", "ja")
+    # 唯一文字：本機 persistent DB 下，固定文字的重跑會命中前次的
+    # variant_audio 快取列（store 為空），使「重新合成」斷言失效
+    variant_id = make_variant(tc, auth_headers, f"おはよう {uuid.uuid4().hex[:8]}", "ja")
     store = tc.app.state.audio_store
 
     resp1 = tc.get(

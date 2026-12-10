@@ -766,6 +766,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Casual'**
   String get registerCasual;
+
+  /// No description provided for @voiceHoldToTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the mic to speak'**
+  String get voiceHoldToTalk;
+
+  /// No description provided for @voiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording {seconds}s (release to stop, max 15s)'**
+  String voiceRecording(Object seconds);
+
+  /// No description provided for @asrProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
+  String get asrProcessing;
+
+  /// No description provided for @asrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition failed, try again'**
+  String get asrFailed;
+
+  /// No description provided for @micPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is needed for voice input'**
+  String get micPermissionNeeded;
+
+  /// No description provided for @detectedInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected input language: {lang}'**
+  String detectedInputLabel(Object lang);
 }
 
 class _AppLocalizationsDelegate

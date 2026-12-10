@@ -113,5 +113,13 @@
   "saveButton": "Save",
   "registerLabel": "Register",
   "registerFormal": "Formal",
-  "registerCasual": "Casual"
+  "registerCasual": "Casual",
+  "voiceHoldToTalk": "Hold the mic to speak",
+  "voiceRecording": "Recording {seconds}s (release to stop, max 15s)",
+  "@voiceRecording": { "placeholders": { "seconds": {} } },
+  "asrProcessing": "Transcribing…",
+  "asrFailed": "Speech recognition failed, try again",
+  "micPermissionNeeded": "Microphone permission is needed for voice input",
+  "detectedInputLabel": "Detected input language: {lang}",
+  "@detectedInputLabel": { "placeholders": { "lang": {} } }
 }

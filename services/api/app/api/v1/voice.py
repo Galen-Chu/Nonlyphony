@@ -37,6 +37,31 @@ class WordScoreOut(BaseModel):
     phonemes: list[dict[str, Any]] = []
 
 
+class AsrResultOut(BaseModel):
+    text: str
+    detected_lang: str
+    confidence: float
+
+
+@router.post("/asr", response_model=AsrResultOut)
+async def asr(
+    user: CurrentUser,
+    adapters: AdaptersDep,
+    audio: UploadFile = File(...),
+) -> AsrResultOut:
+    """FR-05：語音輸入轉文字（AC-2 偵測語言；錄音不落盤、即用即棄）。"""
+    audio_bytes = await audio.read()
+    if not audio_bytes:
+        raise ApiError(422, "validation_error", "audio 不可為空。")
+    try:
+        (text, lang, confidence), _impl = await adapters["asr"].execute(
+            lambda impl: impl.transcribe(audio_bytes)
+        )
+    except AllImplementationsFailedError as exc:
+        raise ApiError(503, "asr_unavailable", "語音辨識暫時無法使用。") from exc
+    return AsrResultOut(text=text, detected_lang=lang, confidence=confidence)
+
+
 class PronunciationResultOut(BaseModel):
     attempt_id: str
     score: float
