@@ -80,7 +80,12 @@
   "nextQuestion": "Next",
   "backToCards": "Done",
   "onboardingTargetsRange": "As a study participant: choose {min}–{max} target languages.",
-  "@onboardingTargetsRange": { "placeholders": { "min": {}, "max": {} } },
+  "@onboardingTargetsRange": {
+    "placeholders": {
+      "min": {},
+      "max": {}
+    }
+  },
   "contrastUnavailable": "Explanation temporarily unavailable",
   "retry": "Retry",
   "cancel": "Cancel",
@@ -106,7 +111,12 @@
   "darkModeDark": "Dark",
   "settingsAppearance": "Appearance",
   "interferenceHint": "{langs} belong to the same {branch} branch and may interfere with each other early on.",
-  "@interferenceHint": { "placeholders": { "langs": {}, "branch": {} } },
+  "@interferenceHint": {
+    "placeholders": {
+      "langs": {},
+      "branch": {}
+    }
+  },
   "cognitiveLoadHint": "More than 3 languages is a heavier cognitive load — add more once you feel comfortable.",
   "settingsTargetsEdit": "Edit",
   "settingsTargetsEditorTitle": "Adjust target languages",
@@ -116,12 +126,20 @@
   "registerCasual": "Casual",
   "voiceHoldToTalk": "Hold the mic to speak",
   "voiceRecording": "Recording {seconds}s (release to stop, max 15s)",
-  "@voiceRecording": { "placeholders": { "seconds": {} } },
+  "@voiceRecording": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
   "asrProcessing": "Transcribing…",
   "asrFailed": "Speech recognition failed, try again",
   "micPermissionNeeded": "Microphone permission is needed for voice input",
   "detectedInputLabel": "Detected input language: {lang}",
-  "@detectedInputLabel": { "placeholders": { "lang": {} } },
+  "@detectedInputLabel": {
+    "placeholders": {
+      "lang": {}
+    }
+  },
   "cardsTabMine": "My cards",
   "cardsTabPhrasebook": "Phrasebook",
   "phrasebookTopicAll": "All",
@@ -142,7 +160,11 @@
   "serverValidate": "Validate & switch",
   "serverValidateFailed": "Cannot connect or validate — keeping the current server.",
   "serverSwitched": "Switched to {name}",
-  "@serverSwitched": { "placeholders": { "name": {} } },
+  "@serverSwitched": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "serverUnsupported": "Not supported by this server",
   "alignmentTitle": "Word alignment (tap to compare)",
   "tutorButton": "Ask tutor",
@@ -156,5 +178,12 @@
   "statsPronunciationDist": "Pronunciation grade distribution",
   "statsConfusionErrors": "Confusion errors",
   "statsLocalOnly": "Stats are computed from on-device data only.",
-  "statsNoData": "No learning records yet — translate and save some sentences!"
+  "statsNoData": "No learning records yet — translate and save some sentences!",
+  "influenceHint": "May be influenced by {lang}",
+  "@influenceHint": {
+    "placeholders": {
+      "lang": {}
+    }
+  },
+  "wrongPhonemeLabel": "Mispronounced phonemes"
 }

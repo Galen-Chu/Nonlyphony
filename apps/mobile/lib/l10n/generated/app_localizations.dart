@@ -1006,6 +1006,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No learning records yet — translate and save some sentences!'**
   String get statsNoData;
+
+  /// No description provided for @influenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'May be influenced by {lang}'**
+  String influenceHint(Object lang);
+
+  /// No description provided for @wrongPhonemeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mispronounced phonemes'**
+  String get wrongPhonemeLabel;
 }
 
 class _AppLocalizationsDelegate

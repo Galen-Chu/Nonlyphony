@@ -497,4 +497,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsNoData =>
       'No learning records yet — translate and save some sentences!';
+
+  @override
+  String influenceHint(Object lang) {
+    return 'May be influenced by $lang';
+  }
+
+  @override
+  String get wrongPhonemeLabel => 'Mispronounced phonemes';
 }

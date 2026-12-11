@@ -110,12 +110,18 @@ class MockPronunciationScorer:
         words: list[WordScore] = []
         for word in reference_text.split():
             wscore = 40 + _stable_uint(f"{lang}:{word}") % 60  # 40–99
+            # 低分詞帶一個錯誤音素（FR-15：供錯誤標記與影響提示的測試路徑）
+            phonemes = [
+                PhonemeFeedback(expected="m", heard="m", ok=True)
+                if wscore >= 60
+                else PhonemeFeedback(expected="m", heard="n", ok=False)
+            ]
             words.append(
                 WordScore(
                     word=word,
                     score=float(wscore),
                     grade=grade_from_score(float(wscore)),
-                    phonemes=[PhonemeFeedback(expected="m", heard="m", ok=True)],
+                    phonemes=phonemes,
                 )
             )
         return PronunciationResult(

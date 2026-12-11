@@ -488,4 +488,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get statsNoData => '還沒有學習紀錄，翻譯並收藏句子開始吧！';
+
+  @override
+  String influenceHint(Object lang) {
+    return '可能受 $lang 影響';
+  }
+
+  @override
+  String get wrongPhonemeLabel => '唸錯的音素';
 }

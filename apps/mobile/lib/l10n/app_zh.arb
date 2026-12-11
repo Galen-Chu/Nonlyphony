@@ -79,7 +79,12 @@
   "nextQuestion": "下一題",
   "backToCards": "完成",
   "onboardingTargetsRange": "參與研究中：目標語言須為 {min}–{max} 種。",
-  "@onboardingTargetsRange": { "placeholders": { "min": {}, "max": {} } },
+  "@onboardingTargetsRange": {
+    "placeholders": {
+      "min": {},
+      "max": {}
+    }
+  },
   "contrastUnavailable": "解說暫時無法產生",
   "retry": "重試",
   "cancel": "取消",
@@ -105,7 +110,12 @@
   "darkModeDark": "深色",
   "settingsAppearance": "外觀",
   "interferenceHint": "{langs} 同屬{branch}，學習初期容易互相干擾。",
-  "@interferenceHint": { "placeholders": { "langs": {}, "branch": {} } },
+  "@interferenceHint": {
+    "placeholders": {
+      "langs": {},
+      "branch": {}
+    }
+  },
   "cognitiveLoadHint": "超過 3 種語言的認知負荷較高，建議熟悉後再增加。",
   "settingsTargetsEdit": "調整",
   "settingsTargetsEditorTitle": "調整目標語言",
@@ -115,12 +125,20 @@
   "registerCasual": "口語",
   "voiceHoldToTalk": "長按麥克風說話",
   "voiceRecording": "錄音中 {seconds} 秒（放開結束，最長 15 秒）",
-  "@voiceRecording": { "placeholders": { "seconds": {} } },
+  "@voiceRecording": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
   "asrProcessing": "辨識中…",
   "asrFailed": "語音辨識失敗，請再試一次",
   "micPermissionNeeded": "需要麥克風權限才能語音輸入",
   "detectedInputLabel": "偵測輸入語言：{lang}",
-  "@detectedInputLabel": { "placeholders": { "lang": {} } },
+  "@detectedInputLabel": {
+    "placeholders": {
+      "lang": {}
+    }
+  },
   "cardsTabMine": "我的收藏",
   "cardsTabPhrasebook": "官方句庫",
   "phrasebookTopicAll": "全部",
@@ -141,7 +159,11 @@
   "serverValidate": "驗證並切換",
   "serverValidateFailed": "無法連線或驗證失敗，已保留原本伺服器。",
   "serverSwitched": "已切換到 {name}",
-  "@serverSwitched": { "placeholders": { "name": {} } },
+  "@serverSwitched": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "serverUnsupported": "此伺服器不支援",
   "alignmentTitle": "詞對齊（點詞比對）",
   "tutorButton": "問家教",
@@ -155,5 +177,12 @@
   "statsPronunciationDist": "發音等級分布",
   "statsConfusionErrors": "混淆錯誤次數",
   "statsLocalOnly": "統計僅以本機資料計算。",
-  "statsNoData": "還沒有學習紀錄，翻譯並收藏句子開始吧！"
+  "statsNoData": "還沒有學習紀錄，翻譯並收藏句子開始吧！",
+  "influenceHint": "可能受 {lang} 影響",
+  "@influenceHint": {
+    "placeholders": {
+      "lang": {}
+    }
+  },
+  "wrongPhonemeLabel": "唸錯的音素"
 }

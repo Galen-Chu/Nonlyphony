@@ -62,12 +62,18 @@ async def asr(
     return AsrResultOut(text=text, detected_lang=lang, confidence=confidence)
 
 
+class InfluenceHintOut(BaseModel):
+    lang: str
+    rule_id: str
+
+
 class PronunciationResultOut(BaseModel):
     attempt_id: str
     score: float
     grade: str
     words: list[WordScoreOut]
     audio_kept: bool
+    influence_hint: InfluenceHintOut | None = None
 
 
 @router.get("/variants/{variant_id}/audio")
@@ -185,4 +191,63 @@ async def pronunciation(
         grade=result.grade,
         words=[WordScoreOut(**w) for w in words_json],
         audio_kept=False,
+        influence_hint=await _influence_hint(session, user, lang, variant.text, result),
     )
+
+
+async def _influence_hint(
+    session: SessionDep,
+    user: CurrentUser,
+    variant_lang: str,
+    variant_text: str,
+    result: Any,
+) -> InfluenceHintOut | None:
+    """T3.01（FR-15.AC-1）：有錯誤音素且譯文命中 pronunciation 型 ConfusionRule
+    時，提示「可能受 {lang_b} 影響」（lang_b 須屬於使用者的母語／目標語言）。"""
+    if not any(not p.ok for w in result.words for p in w.phonemes):
+        return None
+
+    from app.services import confusion as confusion_svc
+
+    rule_rows = (
+        (
+            await session.execute(
+                select(tables.confusion_rule).where(tables.confusion_rule.c.enabled.is_(True))
+            )
+        )
+        .mappings()
+        .all()
+    )
+    rules = [
+        {
+            "rule_id": r["rule_id"],
+            "type": r["type"],
+            "lang_a": r["lang_a"],
+            "lang_b": r["lang_b"],
+            "pattern": r["pattern"],
+            "explanation": r["explanation"],
+            "enabled": r["enabled"],
+        }
+        for r in rule_rows
+    ]
+    target_rows = (
+        await session.execute(
+            select(tables.user_language.c.lang_code).where(
+                tables.user_language.c.user_id == user["user_id"],
+                tables.user_language.c.active.is_(True),
+            )
+        )
+    ).scalars()
+    user_langs = {user["native_lang"], *target_rows}
+
+    hits = [
+        h
+        for h in confusion_svc.match(rules, variant_lang, variant_text or "", user_langs)
+        if h.rule_type == "pronunciation"
+    ]
+    if not hits:
+        return None
+    lang_b = next((r["lang_b"] for r in rules if r["rule_id"] == hits[0].rule_id), None)
+    if not lang_b:
+        return None  # 通用規則（無 lang_b）無法指向特定影響語言
+    return InfluenceHintOut(lang=lang_b, rule_id=hits[0].rule_id)

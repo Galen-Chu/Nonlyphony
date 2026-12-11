@@ -226,3 +226,78 @@ def test_pronunciation_unsupported_lang_409(
         headers=auth_headers,
     )
     assert resp.status_code == 409
+
+
+def _insert_es_variant(tc: TestClient, text: str) -> str:
+    """直插 es variant（mock 詞分由文字雜湊決定，需可控文字）。"""
+    import sqlalchemy as sa
+
+    engine = sa.create_engine(tc.app.state.settings.database_url.replace("+asyncpg", "+psycopg"))
+    try:
+        with engine.begin() as conn:
+            phrase_id = conn.execute(
+                sa.text(
+                    "INSERT INTO phrase (source_text, source_lang, text_hash, origin) "
+                    "VALUES (:s, 'zh-Hant', :h, 'user') RETURNING phrase_id"
+                ),
+                {"s": f"提示測試 {text}", "h": f"pytest-fr15-{id(object())}"},
+            ).scalar_one()
+            variant_id = conn.execute(
+                sa.text(
+                    "INSERT INTO phrase_variant (phrase_id, lang_code, text, provider) "
+                    "VALUES (:p, 'es', :t, 'mock-translator') RETURNING variant_id"
+                ),
+                {"p": phrase_id, "t": text},
+            ).scalar_one()
+    finally:
+        engine.dispose()
+    return str(variant_id)
+
+
+def _score(tc: TestClient, headers: dict[str, str], variant_id: str) -> dict:
+    resp = tc.post(
+        f"/v1/variants/{variant_id}/pronunciation",
+        files={"audio": ("a.wav", io.BytesIO(b"x" * 100), "audio/wav")},
+        data={"keep_audio": "false"},
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.text
+    return resp.json()
+
+
+def test_pronunciation_influence_hint(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """T3.01（FR-15.AC-1）：錯誤音素＋命中 pronunciation 規則 →「可能受 {語言} 影響」。
+
+    mock 詞分由雜湊決定：joven=48（含錯誤音素、含 j）、trabajo=97（全對）。
+    種子規則 es-fr-pron-j（regex "j"）在 lang_b=fr 屬使用者語言時觸發。
+    """
+    tc, _ = client
+
+    def set_targets(targets: list[str]) -> None:
+        resp = tc.put(
+            "/v1/me/languages",
+            json={"native_lang": "zh-Hant", "targets": targets},
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200, resp.text
+
+    # 有錯誤音素＋fr 在使用者語言 → 提示受 fr 影響
+    set_targets(["fr", "es"])
+    variant_id = _insert_es_variant(tc, "joven")
+    body = _score(tc, auth_headers, variant_id)
+    assert any(not p["ok"] for w in body["words"] for p in w["phonemes"])  # 錯誤音素已標記
+    assert body["influence_hint"] == {"lang": "fr", "rule_id": "es-fr-pron-j"}
+
+    # 同句子但 fr 不在使用者語言 → 無提示（lang_b 前提不成立）
+    set_targets(["ja"])
+    body = _score(tc, auth_headers, variant_id)
+    assert body["influence_hint"] is None
+
+    # 無錯誤音素（trabajo=97）→ 無提示
+    set_targets(["fr", "es"])
+    variant2 = _insert_es_variant(tc, "trabajo")
+    body = _score(tc, auth_headers, variant2)
+    assert all(p["ok"] for w in body["words"] for p in w["phonemes"])
+    assert body["influence_hint"] is None

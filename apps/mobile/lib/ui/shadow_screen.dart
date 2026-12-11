@@ -172,6 +172,10 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
             _gradeBadge(context, l10n, _result!.grade),
             const SizedBox(height: Spacing.md),
             _wordDots(context, l10n, _result!.words),
+            if (_result!.influenceHint != null) ...[
+              const SizedBox(height: Spacing.md),
+              _influenceBanner(context, l10n, _result!.influenceHint!),
+            ],
             const SizedBox(height: Spacing.lg),
             OutlinedButton(
               onPressed: () => setState(() => _phase = _ShadowPhase.idle),
@@ -234,7 +238,8 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
     );
   }
 
-  /// 逐詞等級：色點＋文字等級（無障礙，不以顏色單獨承載）
+  /// 逐詞等級：色點＋文字等級（無障礙，不以顏色單獨承載）；
+  /// 有音素回饋時附音素列——錯誤音素（FR-15.AC-1）以底線＋ ✗ 標記。
   Widget _wordDots(BuildContext context, AppLocalizations l10n, List<WordScore> words) {
     return Wrap(
       spacing: Spacing.md,
@@ -242,21 +247,83 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
       children: [
         for (final w in words)
           Semantics(
-            label: '${w.word} ${_gradeLabel(l10n, w.grade)}',
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: _dotColor(w.grade),
-                  shape: BoxShape.circle,
+            label: '${w.word} ${_gradeLabel(l10n, w.grade)}'
+                '${_wrongPhonemeSummary(l10n, w)}',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: _dotColor(w.grade),
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: Spacing.xs),
-              Text(w.word),
+                const SizedBox(width: Spacing.xs),
+                Text(w.word),
+              ]),
+              if (w.phonemes.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 14, top: 2),
+                  child: Wrap(
+                    spacing: 4,
+                    children: [
+                      for (final p in w.phonemes)
+                        if (p.ok)
+                          Text(
+                            '[${p.expected}]',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          )
+                        else
+                          Text(
+                            '[${p.expected} ✗→${p.heard}]',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: const Color(0xFFC62828),
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: const Color(0xFFC62828),
+                                ),
+                          ),
+                    ],
+                  ),
+                ),
             ]),
           ),
       ],
+    );
+  }
+
+  String _wrongPhonemeSummary(AppLocalizations l10n, WordScore w) {
+    final wrong = w.phonemes.where((p) => !p.ok).toList();
+    if (wrong.isEmpty) return '';
+    return '，${l10n.wrongPhonemeLabel}：${wrong.map((p) => p.expected).join(' ')}';
+  }
+
+  /// T3.01（FR-15.AC-1）：「可能受 {lang} 影響」橫幅
+  Widget _influenceBanner(
+    BuildContext context,
+    AppLocalizations l10n,
+    InfluenceHint hint,
+  ) {
+    final color = Theme.of(context).colorScheme.tertiary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.pill),
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.psychology_alt_outlined, size: 18, color: color),
+        const SizedBox(width: Spacing.xs),
+        Flexible(
+          child: Text(
+            l10n.influenceHint(hint.lang),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
+          ),
+        ),
+      ]),
     );
   }
 

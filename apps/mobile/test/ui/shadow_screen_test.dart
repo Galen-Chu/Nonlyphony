@@ -57,9 +57,10 @@ class _SinkSpy implements AudioSink {
 }
 
 class _FakeApi implements NonlyphonyApi {
-  _FakeApi({this.pronounceError});
+  _FakeApi({this.pronounceError, this.pronounceResult});
 
   final ApiException? pronounceError;
+  final PronunciationResult? pronounceResult;
   final pronounceCalls = <({String variantId, Uint8List bytes, bool keepAudio})>[];
 
   @override
@@ -106,15 +107,16 @@ class _FakeApi implements NonlyphonyApi {
       (variantId: variantId, bytes: audioBytes, keepAudio: keepAudio),
     );
     if (pronounceError != null) throw pronounceError!;
-    return const PronunciationResult(
-      attemptId: 'a-1',
-      grade: 'good',
-      words: [
-        WordScore(word: 'kyō', grade: 'great'),
-        WordScore(word: 'wa', grade: 'good'),
-        WordScore(word: 'tenki', grade: 'try_again'),
-      ],
-    );
+    return pronounceResult ??
+        const PronunciationResult(
+          attemptId: 'a-1',
+          grade: 'good',
+          words: [
+            WordScore(word: 'kyō', grade: 'great'),
+            WordScore(word: 'wa', grade: 'good'),
+            WordScore(word: 'tenki', grade: 'try_again'),
+          ],
+        );
   }
 
   @override
@@ -235,5 +237,42 @@ void main() {
     await tester.tap(find.text('再錄一次'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.mic), findsOneWidget);
+  });
+
+  testWidgets('T3.01（FR-15.AC-1）：錯誤音素標記＋「可能受 {lang} 影響」', (tester) async {
+    final api = _FakeApi(
+      pronounceResult: const PronunciationResult(
+        attemptId: 'a-2',
+        grade: 'try_again',
+        words: [
+          WordScore(
+            word: 'joven',
+            grade: 'try_again',
+            phonemes: [
+              PhonemeFeedback(expected: 'x', heard: 'x', ok: true),
+              PhonemeFeedback(expected: 'm', heard: 'n', ok: false),
+            ],
+          ),
+        ],
+        influenceHint: InfluenceHint(lang: 'fr', ruleId: 'es-fr-pron-j'),
+      ),
+    );
+    final rec = _FakeRecorder();
+    await _openShadow(tester, api, rec);
+
+    await tester.tap(find.byIcon(Icons.mic));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.stop));
+    await tester.pumpAndSettle();
+
+    // 錯誤音素標記（底線＋ ✗→聽到的音）與正確音素並列
+    expect(find.text('[x]'), findsOneWidget);
+    expect(find.text('[m ✗→n]'), findsOneWidget);
+    // 影響提示橫幅（語言以代碼顯示，NFR-12）
+    expect(find.text('可能受 fr 影響'), findsOneWidget);
+    // 無障礙：錯誤音素彙整於 Semantics
+    final semantics = tester.ensureSemantics();
+    expect(find.bySemanticsLabel(RegExp('唸錯的音素')), findsOneWidget);
+    semantics.dispose();
   });
 }

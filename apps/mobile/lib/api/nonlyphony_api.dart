@@ -573,7 +573,12 @@ class AsrResult {
 
 /// FR-14.AC-2：只顯示等級，不顯示精確分數（API 回傳分數供後續使用）
 class PronunciationResult {
-  const PronunciationResult({required this.attemptId, required this.grade, required this.words});
+  const PronunciationResult({
+    required this.attemptId,
+    required this.grade,
+    required this.words,
+    this.influenceHint,
+  });
 
   factory PronunciationResult.fromJson(Map<String, dynamic> j) => PronunciationResult(
         attemptId: j['attempt_id'] as String,
@@ -581,23 +586,61 @@ class PronunciationResult {
         words: (j['words'] as List)
             .map((w) => WordScore.fromJson(w as Map<String, dynamic>))
             .toList(),
+        influenceHint: j['influence_hint'] == null
+            ? null
+            : InfluenceHint.fromJson(j['influence_hint'] as Map<String, dynamic>),
       );
 
   final String attemptId;
   final String grade;
   final List<WordScore> words;
+
+  /// T3.01（FR-15.AC-1）：可能受哪個語言影響（命中 pronunciation 型規則時）
+  final InfluenceHint? influenceHint;
+}
+
+class InfluenceHint {
+  const InfluenceHint({required this.lang, required this.ruleId});
+
+  factory InfluenceHint.fromJson(Map<String, dynamic> j) => InfluenceHint(
+        lang: j['lang'] as String,
+        ruleId: j['rule_id'] as String,
+      );
+
+  final String lang;
+  final String ruleId;
 }
 
 class WordScore {
-  const WordScore({required this.word, required this.grade});
+  const WordScore({required this.word, required this.grade, this.phonemes = const []});
 
   factory WordScore.fromJson(Map<String, dynamic> j) => WordScore(
         word: j['word'] as String,
         grade: j['grade'] as String,
+        phonemes: (j['phonemes'] as List? ?? [])
+            .map((p) => PhonemeFeedback.fromJson(p as Map<String, dynamic>))
+            .toList(),
       );
 
   final String word;
   final String grade; // great | good | try_again
+
+  /// T3.01（FR-15.AC-1）：錯誤音素以 ok=false 標記
+  final List<PhonemeFeedback> phonemes;
+}
+
+class PhonemeFeedback {
+  const PhonemeFeedback({required this.expected, required this.heard, required this.ok});
+
+  factory PhonemeFeedback.fromJson(Map<String, dynamic> j) => PhonemeFeedback(
+        expected: j['expected'] as String,
+        heard: j['heard'] as String,
+        ok: j['ok'] as bool,
+      );
+
+  final String expected;
+  final String heard;
+  final bool ok;
 }
 
 /// FR-24：A/B 分組（GET /v1/experiments/assignment；204 → null）
