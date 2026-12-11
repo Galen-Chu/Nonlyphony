@@ -42,6 +42,7 @@ erDiagram
 
 - 複習排程採 FSRS，`card` 以 `stability`、`difficulty`、`reps`、`lapses`、`state`、`due_at` 取代 SA 中的 `ease`、`interval`。
 - 新增 `variant_audio`（多語速快取）、`experiment_assignment`、`usage_daily`、`app_user.role`、`app_user.research_consent`。
+- T2.12（FR-23）新增 `app_setting`（鍵值表，無關聯邊）：`admin.daily_limits` 與 `admin.implementations` 兩個鍵保存後台可調整的每日上限與模型實作順序（DB 覆寫優先於環境變數）；`phrase.active`（預設 true）供後台停用官方句庫句子。
 - `phrase_variant.is_source` 對應 FR-04.AC-4（輸入語言即目標語言時標示「原文」）。
 - `review_log.is_delayed_test` 標記 A/B 7 日延遲測驗的作答。
 

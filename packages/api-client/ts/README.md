@@ -51,11 +51,14 @@ All URIs are relative to *https://api.nonlyphony.example/v1*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AdminApi* | [**adminAuthTokenPost**](docs/AdminApi.md#adminauthtokenpost) | **POST** /admin/auth/token | 管理員以管理碼取得 Token（自架部署用；FR-23）
 *AdminApi* | [**adminConfusionRulesGet**](docs/AdminApi.md#adminconfusionrulesget) | **GET** /admin/confusion-rules | 混淆點規則清單（FR-23）
 *AdminApi* | [**adminConfusionRulesPost**](docs/AdminApi.md#adminconfusionrulespost) | **POST** /admin/confusion-rules | 新增規則
 *AdminApi* | [**adminConfusionRulesRuleIdPatch**](docs/AdminApi.md#adminconfusionrulesruleidpatch) | **PATCH** /admin/confusion-rules/{rule_id} | 編輯或停用規則
 *AdminApi* | [**adminExperimentsExpIdExportGet**](docs/AdminApi.md#adminexperimentsexpidexportget) | **GET** /admin/experiments/{exp_id}/export | 匯出 A/B 指標資料（CSV，僅假名化 ID）
 *AdminApi* | [**adminHealthGet**](docs/AdminApi.md#adminhealthget) | **GET** /admin/health | 各模型服務健康狀態與延遲
+*AdminApi* | [**adminPhrasebookGet**](docs/AdminApi.md#adminphrasebookget) | **GET** /admin/phrasebook | 官方句庫清單（含停用；FR-23.AC-1）
+*AdminApi* | [**adminPhrasebookPhraseIdPatch**](docs/AdminApi.md#adminphrasebookphraseidpatch) | **PATCH** /admin/phrasebook/{phrase_id} | 編輯或停用官方句庫句子（FR-23.AC-1）
 *AdminApi* | [**adminPhrasebookPost**](docs/AdminApi.md#adminphrasebookpost) | **POST** /admin/phrasebook | 新增官方句庫句子與人工校對翻譯
 *AdminApi* | [**adminReportsGet**](docs/AdminApi.md#adminreportsget) | **GET** /admin/reports | 翻譯回報清單
 *AdminApi* | [**adminReportsReportIdPatch**](docs/AdminApi.md#adminreportsreportidpatch) | **PATCH** /admin/reports/{report_id} | 處理回報；修正時寫入新 variant（provider &#x3D; human）
@@ -84,9 +87,16 @@ Class | Method | HTTP request | Description
 
 ### Documentation For Models
 
+ - [AdminAuthTokenPostRequest](docs/AdminAuthTokenPostRequest.md)
  - [AdminHealthGet200ResponseInner](docs/AdminHealthGet200ResponseInner.md)
+ - [AdminPhrasebookEntry](docs/AdminPhrasebookEntry.md)
+ - [AdminPhrasebookEntryVariantsInner](docs/AdminPhrasebookEntryVariantsInner.md)
+ - [AdminPhrasebookPhraseIdPatchRequest](docs/AdminPhrasebookPhraseIdPatchRequest.md)
+ - [AdminPhrasebookPhraseIdPatchRequestVariantsInner](docs/AdminPhrasebookPhraseIdPatchRequestVariantsInner.md)
  - [AdminPhrasebookPostRequest](docs/AdminPhrasebookPostRequest.md)
  - [AdminPhrasebookPostRequestVariantsInner](docs/AdminPhrasebookPostRequestVariantsInner.md)
+ - [AdminReport](docs/AdminReport.md)
+ - [AdminReportVariant](docs/AdminReportVariant.md)
  - [AdminReportsReportIdPatchRequest](docs/AdminReportsReportIdPatchRequest.md)
  - [AdminSettings](docs/AdminSettings.md)
  - [AdminSettingsDailyLimits](docs/AdminSettingsDailyLimits.md)

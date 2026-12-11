@@ -38,17 +38,21 @@ def migrated_db() -> None:
 
 
 def test_schema_matches_schema_sql() -> None:
-    """遷移內嵌 SQL 必須與 db/schema.sql 同步（欄位定義單一來源）。"""
-    migration_path = API_DIR / "migrations" / "versions" / "0001_initial_schema.py"
-    spec = importlib.util.spec_from_file_location("m0001", migration_path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    migration_sql: str = module.SCHEMA_SQL.text
+    """所有遷移的內嵌 SQL 串接後必須涵蓋 db/schema.sql（欄位定義單一來源）。"""
+    migration_sql = ""
+    for path in sorted((API_DIR / "migrations" / "versions").glob("*.py")):
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for attr in ("SCHEMA_SQL", "SQL"):
+            embedded = getattr(module, attr, None)
+            if embedded is not None:
+                migration_sql += embedded.text + "\n"
 
     schema_lines = []
     for raw in (REPO_ROOT / "db" / "schema.sql").read_text(encoding="utf-8").splitlines():
-        stripped = raw.split("--", 1)[0].strip()
+        stripped = raw.split("--", 1)[0].strip().rstrip(",")
         if stripped:
             schema_lines.append(stripped)
     for line in schema_lines:

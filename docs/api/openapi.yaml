@@ -398,6 +398,27 @@ paths:
                   delayed_test_after_days: { type: integer, example: 7 }
         '204': { description: 未參與實驗 }
 
+  /admin/auth/token:
+    post:
+      tags: [admin]
+      summary: 管理員以管理碼取得 Token（自架部署用；FR-23）
+      description: 需於伺服器設定 ADMIN_CODE；未設定時回 503。連續失敗會被限流（429）。
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [admin_code]
+              properties:
+                admin_code: { type: string, minLength: 8 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+
   /admin/confusion-rules:
     get:
       tags: [admin]
@@ -432,6 +453,16 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
 
   /admin/phrasebook:
+    get:
+      tags: [admin]
+      summary: 官方句庫清單（含停用；FR-23.AC-1）
+      parameters:
+        - name: topic
+          in: query
+          schema: { type: string, enum: [travel, work, daily] }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AdminPhrasebookEntry' } } } } }
+        '403': { $ref: '#/components/responses/Error' }
     post:
       tags: [admin]
       summary: 新增官方句庫句子與人工校對翻譯
@@ -458,6 +489,40 @@ paths:
         '201': { description: 已建立 }
         '403': { $ref: '#/components/responses/Error' }
 
+  /admin/phrasebook/{phrase_id}:
+    patch:
+      tags: [admin]
+      summary: 編輯或停用官方句庫句子（FR-23.AC-1）
+      parameters:
+        - name: phrase_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source_text: { type: string }
+                topic: { type: string, enum: [travel, work, daily] }
+                active: { type: boolean, description: false = 停用（App 端句庫不再顯示） }
+                variants:
+                  type: array
+                  description: 以語言為鍵新增或覆寫人工校對譯文（provider=human）
+                  items:
+                    type: object
+                    required: [lang, text]
+                    properties:
+                      lang: { $ref: '#/components/schemas/LangCode' }
+                      text: { type: string }
+                      romanization: { type: string }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
   /admin/reports:
     get:
       tags: [admin]
@@ -467,7 +532,7 @@ paths:
           in: query
           schema: { type: string, enum: [open, fixed, rejected], default: open }
       responses:
-        '200': { description: OK }
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AdminReport' } } } } }
         '403': { $ref: '#/components/responses/Error' }
 
   /admin/reports/{report_id}:
@@ -690,6 +755,42 @@ components:
             zh-Hant: { type: string }
             en: { type: string }
         enabled: { type: boolean }
+    AdminPhrasebookEntry:
+      type: object
+      properties:
+        phrase_id: { type: string, format: uuid }
+        source_text: { type: string }
+        source_lang: { type: string }
+        topic: { type: [string, 'null'] }
+        active: { type: boolean }
+        variants:
+          type: array
+          items:
+            type: object
+            properties:
+              variant_id: { type: string, format: uuid }
+              lang: { $ref: '#/components/schemas/LangCode' }
+              text: { type: string }
+              romanization: { type: [string, 'null'] }
+              provider: { type: string }
+              reviewed: { type: boolean }
+    AdminReport:
+      type: object
+      properties:
+        report_id: { type: string, format: uuid }
+        variant_id: { type: string, format: uuid }
+        phrase_id: { type: string, format: uuid }
+        source_text: { type: string }
+        category: { type: string }
+        note: { type: [string, 'null'] }
+        status: { type: string, enum: [open, fixed, rejected] }
+        variant:
+          type: object
+          properties:
+            lang: { $ref: '#/components/schemas/LangCode' }
+            text: { type: string }
+            romanization: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
     ConfusionHit:
       type: object
       properties:

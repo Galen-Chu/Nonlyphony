@@ -14,9 +14,16 @@ import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:nonlyphony_api/src/date_serializer.dart';
 import 'package:nonlyphony_api/src/model/date.dart';
 
+import 'package:nonlyphony_api/src/model/admin_auth_token_post_request.dart';
 import 'package:nonlyphony_api/src/model/admin_health_get200_response_inner.dart';
+import 'package:nonlyphony_api/src/model/admin_phrasebook_entry.dart';
+import 'package:nonlyphony_api/src/model/admin_phrasebook_entry_variants_inner.dart';
+import 'package:nonlyphony_api/src/model/admin_phrasebook_phrase_id_patch_request.dart';
+import 'package:nonlyphony_api/src/model/admin_phrasebook_phrase_id_patch_request_variants_inner.dart';
 import 'package:nonlyphony_api/src/model/admin_phrasebook_post_request.dart';
 import 'package:nonlyphony_api/src/model/admin_phrasebook_post_request_variants_inner.dart';
+import 'package:nonlyphony_api/src/model/admin_report.dart';
+import 'package:nonlyphony_api/src/model/admin_report_variant.dart';
 import 'package:nonlyphony_api/src/model/admin_reports_report_id_patch_request.dart';
 import 'package:nonlyphony_api/src/model/admin_settings.dart';
 import 'package:nonlyphony_api/src/model/admin_settings_daily_limits.dart';
@@ -60,9 +67,16 @@ import 'package:nonlyphony_api/src/model/variants_variant_id_reports_post_reques
 part 'serializers.g.dart';
 
 @SerializersFor([
+  AdminAuthTokenPostRequest,
   AdminHealthGet200ResponseInner,
+  AdminPhrasebookEntry,
+  AdminPhrasebookEntryVariantsInner,
+  AdminPhrasebookPhraseIdPatchRequest,
+  AdminPhrasebookPhraseIdPatchRequestVariantsInner,
   AdminPhrasebookPostRequest,
   AdminPhrasebookPostRequestVariantsInner,
+  AdminReport,
+  AdminReportVariant,
   AdminReportsReportIdPatchRequest,
   AdminSettings,
   AdminSettingsDailyLimits,
@@ -109,6 +123,14 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<LangCode>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AdminPhrasebookPhraseIdPatchRequestVariantsInner)]),
+        () => ListBuilder<AdminPhrasebookPhraseIdPatchRequestVariantsInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AdminReport)]),
+        () => ListBuilder<AdminReport>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(AdminPhrasebookPostRequestVariantsInner)]),
         () => ListBuilder<AdminPhrasebookPostRequestVariantsInner>(),
       )
@@ -145,6 +167,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<ContrastNoteSectionsInner>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AdminPhrasebookEntryVariantsInner)]),
+        () => ListBuilder<AdminPhrasebookEntryVariantsInner>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Card)]),
         () => ListBuilder<Card>(),
       )
@@ -159,6 +185,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(PhrasebookGet200ResponseInner)]),
         () => ListBuilder<PhrasebookGet200ResponseInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AdminPhrasebookEntry)]),
+        () => ListBuilder<AdminPhrasebookEntry>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Language)]),

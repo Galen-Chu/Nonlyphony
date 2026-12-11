@@ -101,12 +101,15 @@ def daily_limit_dependency(
 ) -> collections.abc.Callable[..., collections.abc.Awaitable[None]]:
     """FR-26：每日用量限流（Redis 計數；自架上限為 NULL 時不設限）。
 
+    上限來源：後台覆寫（app_setting，FR-23.AC-3）優先，其次環境設定。
     超限回 429 daily_limit_exceeded 並附 Retry-After（至 UTC 午夜）。
     """
 
-    async def _check(request: Request, user: CurrentUser) -> None:
+    async def _check(request: Request, user: CurrentUser, session: SessionDep) -> None:
+        from app.services import admin_settings
+
         settings: Settings = request.app.state.settings
-        limit: int | None = getattr(settings, limit_attr)
+        limit: int | None = await admin_settings.effective_limit(session, settings, limit_attr)
         if limit is None:
             return
         redis = request.app.state.redis

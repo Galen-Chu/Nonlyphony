@@ -27,12 +27,40 @@ from app.core.settings import Settings, get_settings
 logger = logging.getLogger("nonlyphony.api")
 
 
+async def apply_persisted_admin_settings(app: FastAPI) -> None:
+    """FR-23.AC-3：啟動時套用後台保存的模型實作設定（best effort）。
+
+    失敗只記警告（例如暫時連不上 DB）——上限覆寫由限流相依每次即時查詢，
+    不需在此套用。
+    """
+    from app.services import admin_settings
+
+    try:
+        async with app.state.sessionmaker() as session:
+            impls = await admin_settings.get_implementations(session)
+        if impls:
+            admin_settings.apply_implementations(app.state.adapters, impls)
+            logger.info("已套用後台模型實作設定：%s", impls)
+    except Exception:  # pragma: no cover - 取決於環境
+        logger.warning("套用後台設定失敗（沿用環境設定）", exc_info=True)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+
+    from collections.abc import AsyncIterator
+    from contextlib import asynccontextmanager
+
+    @asynccontextmanager
+    async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        await apply_persisted_admin_settings(_app)
+        yield
+
     app = FastAPI(
         title="Nonlyphony 不只譯 API",
         version=settings.api_version,
         description="多語音翻譯學習系統後端。規格：docs/api/openapi.yaml",
+        lifespan=_lifespan,
     )
     install_error_handlers(app)
 

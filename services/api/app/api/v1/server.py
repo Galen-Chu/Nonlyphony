@@ -52,22 +52,35 @@ async def _language_rows(session: SessionDep) -> list[Any]:
 
 @router.get("/server/info", response_model=ServerInfo)
 async def server_info(session: SessionDep, settings: SettingsDep) -> ServerInfo:
+    from app.services import admin_settings
+
     rows = await _language_rows(session)
     targets = [r["lang_code"] for r in rows if r["is_target"]]
     natives = [r["lang_code"] for r in rows if r["is_native_ui"]]
+    # FR-23.AC-3：後台覆寫優先，其次環境設定（全部未設＝不設限）
+    overrides = await admin_settings.get_daily_limits(session)
+    effective = {
+        "translations": (
+            overrides["translations"]
+            if overrides is not None
+            else settings.daily_limit_translations
+        ),
+        "pronunciation_checks": (
+            overrides["pronunciation_checks"]
+            if overrides is not None
+            else settings.daily_limit_pronunciation
+        ),
+        "tutor_questions": (
+            overrides["tutor_questions"] if overrides is not None else settings.daily_limit_tutor
+        ),
+    }
     limits = (
         DailyLimits(
-            translations=settings.daily_limit_translations or 0,
-            pronunciation_checks=settings.daily_limit_pronunciation or 0,
-            tutor_questions=settings.daily_limit_tutor or 0,
+            translations=effective["translations"] or 0,
+            pronunciation_checks=effective["pronunciation_checks"] or 0,
+            tutor_questions=effective["tutor_questions"] or 0,
         )
-        if any(
-            (
-                settings.daily_limit_translations,
-                settings.daily_limit_pronunciation,
-                settings.daily_limit_tutor,
-            )
-        )
+        if any(v is not None for v in effective.values())
         else None
     )
     return ServerInfo(

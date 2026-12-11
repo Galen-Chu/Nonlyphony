@@ -49,6 +49,7 @@ class AdapterRouter[ImplT]:
         if not impls:
             raise ValueError(f"capability {capability} 至少需要一個實作")
         self.capability = capability
+        self._all_impls = list(impls)  # 完整清單（含被後台停用的實作，供重新啟用）
         self.impls = list(impls)
         self.timeout_s = timeout_s
         self._latencies: dict[str, deque[float]] = {
@@ -82,6 +83,22 @@ class AdapterRouter[ImplT]:
             self._latencies[name].append(time.monotonic() - started)
             return result, name
         raise AllImplementationsFailedError(self.capability, causes)
+
+    def all_names(self) -> list[str]:
+        """完整實作清單（含被後台停用者，供重新啟用與後台驗證）。"""
+        return [getattr(i, "name", str(i)) for i in self._all_impls]
+
+    def reorder(self, impl_names: Sequence[str]) -> None:
+        """FR-23.AC-3：以名稱清單重排並啟用實作（未列入＝停用）。
+
+        自完整清單挑選（停用者可重新啟用）；至少須命中一個（Router
+        不可沒有實作）；未知名稱直接忽略（API 層負責先驗證）。
+        """
+        by_name = {getattr(i, "name", str(i)): i for i in self._all_impls}
+        ordered = [by_name[n] for n in impl_names if n in by_name]
+        if not ordered:
+            raise ValueError(f"capability {self.capability} 至少需要一個有效實作")
+        self.impls = ordered
 
     def p95_ms(self, impl: ImplT) -> int | None:
         name = getattr(impl, "name", str(impl))

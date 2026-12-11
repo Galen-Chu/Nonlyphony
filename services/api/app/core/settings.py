@@ -38,10 +38,13 @@ class Settings(BaseSettings):
     llm_model: str = ""
     models_dir: str = "/models"
 
-    # 每日用量上限（自架預設不設限）
+    # 每日用量上限（自架預設不設限；後台 PUT /admin/settings 可覆寫）
     daily_limit_translations: int | None = None
     daily_limit_pronunciation: int | None = None
     daily_limit_tutor: int | None = None
+
+    # 管理後台登入碼（FR-23；未設定＝停用管理碼登入）
+    admin_code: str | None = None
 
     # 逾時（docs/06 §1：translate 8 秒、tts 5 秒、pronounce 6 秒、llm 首字 3 秒）
     translate_timeout_s: float = 8.0

@@ -418,6 +418,7 @@ async def phrasebook(
     stmt = select(tables.phrase).where(
         tables.phrase.c.origin == "official",
         tables.phrase.c.source_lang == user["native_lang"],
+        tables.phrase.c.active.is_(True),  # FR-23.AC-1：後台停用的句子不顯示
     )
     if topic is not None:
         stmt = stmt.where(tables.phrase.c.topic == topic)

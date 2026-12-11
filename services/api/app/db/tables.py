@@ -70,6 +70,7 @@ phrase = Table(
     Column("text_hash", Text, nullable=False),
     Column("origin", Text, nullable=False, server_default="user"),
     Column("topic", Text),
+    Column("active", Boolean, nullable=False, server_default=text("true")),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
 )
 
@@ -214,4 +215,13 @@ usage_daily = Table(
     Column("translations", Integer, nullable=False, server_default=text("0")),
     Column("pronunciation_checks", Integer, nullable=False, server_default=text("0")),
     Column("tutor_questions", Integer, nullable=False, server_default=text("0")),
+)
+
+# 後台可調整的執行設定（FR-23）：admin.daily_limits、admin.implementations
+app_setting = Table(
+    "app_setting",
+    metadata,
+    Column("key", Text, primary_key=True),
+    Column("value", JSONB, nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
 )

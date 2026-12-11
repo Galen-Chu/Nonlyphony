@@ -56,7 +56,7 @@ openapi-check:
 	$(GENERATOR) validate -i /local/docs/api/openapi.yaml
 	$(GENERATOR) generate -i /local/docs/api/openapi.yaml -g typescript-axios \
 		-o /local/packages/api-client/ts \
-		--additional-properties=npmName=@nonlyphony/api-client,supportsES6=true,withSeparateModelsAndApi=true
+		--additional-properties=npmName=@nonlyphony/api-client,supportsES6=true,withSeparateModelsAndApi=true,apiPackage=apis,modelPackage=models
 	$(GENERATOR) generate -i /local/docs/api/openapi.yaml -g dart-dio \
 		-o /local/packages/api-client/dart \
 		--additional-properties=pubName=nonlyphony_api,serializableModels=false,nullSafe=true

@@ -48,6 +48,7 @@ CREATE TABLE phrase (
     text_hash          TEXT NOT NULL,                 -- sha256(normalize(source_text) || source_lang)
     origin             TEXT NOT NULL DEFAULT 'user' CHECK (origin IN ('user','official')),
     topic              TEXT,                          -- 官方句庫主題：travel, work, daily
+    active             BOOLEAN NOT NULL DEFAULT TRUE, -- 停用後 App 端句庫不再顯示（FR-23）
     created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (text_hash, origin)
 );
@@ -182,4 +183,11 @@ CREATE TABLE usage_daily (
     pronunciation_checks INTEGER NOT NULL DEFAULT 0,
     tutor_questions    INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, day)
+);
+
+-- 後台可調整的執行設定（FR-23：每日上限、模型實作順序）；value 為 JSON
+CREATE TABLE app_setting (
+    key                TEXT PRIMARY KEY,
+    value              JSONB NOT NULL,
+    updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );

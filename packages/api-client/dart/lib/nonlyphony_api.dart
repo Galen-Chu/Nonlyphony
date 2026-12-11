@@ -20,9 +20,16 @@ export 'package:nonlyphony_api/src/api/settings_api.dart';
 export 'package:nonlyphony_api/src/api/tutor_api.dart';
 export 'package:nonlyphony_api/src/api/voice_api.dart';
 
+export 'package:nonlyphony_api/src/model/admin_auth_token_post_request.dart';
 export 'package:nonlyphony_api/src/model/admin_health_get200_response_inner.dart';
+export 'package:nonlyphony_api/src/model/admin_phrasebook_entry.dart';
+export 'package:nonlyphony_api/src/model/admin_phrasebook_entry_variants_inner.dart';
+export 'package:nonlyphony_api/src/model/admin_phrasebook_phrase_id_patch_request.dart';
+export 'package:nonlyphony_api/src/model/admin_phrasebook_phrase_id_patch_request_variants_inner.dart';
 export 'package:nonlyphony_api/src/model/admin_phrasebook_post_request.dart';
 export 'package:nonlyphony_api/src/model/admin_phrasebook_post_request_variants_inner.dart';
+export 'package:nonlyphony_api/src/model/admin_report.dart';
+export 'package:nonlyphony_api/src/model/admin_report_variant.dart';
 export 'package:nonlyphony_api/src/model/admin_reports_report_id_patch_request.dart';
 export 'package:nonlyphony_api/src/model/admin_settings.dart';
 export 'package:nonlyphony_api/src/model/admin_settings_daily_limits.dart';

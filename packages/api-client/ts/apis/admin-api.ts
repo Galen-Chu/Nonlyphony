@@ -22,20 +22,65 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { AdminAuthTokenPostRequest } from '../models';
+// @ts-ignore
 import type { AdminHealthGet200ResponseInner } from '../models';
 // @ts-ignore
+import type { AdminPhrasebookEntry } from '../models';
+// @ts-ignore
+import type { AdminPhrasebookPhraseIdPatchRequest } from '../models';
+// @ts-ignore
 import type { AdminPhrasebookPostRequest } from '../models';
+// @ts-ignore
+import type { AdminReport } from '../models';
 // @ts-ignore
 import type { AdminReportsReportIdPatchRequest } from '../models';
 // @ts-ignore
 import type { AdminSettings } from '../models';
 // @ts-ignore
 import type { ConfusionRule } from '../models';
+// @ts-ignore
+import type { TokenResponse } from '../models';
 /**
  * AdminApi - axios parameter creator
  */
 export const AdminApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 需於伺服器設定 ADMIN_CODE；未設定時回 503。連續失敗會被限流（429）。
+         * @summary 管理員以管理碼取得 Token（自架部署用；FR-23）
+         * @param {AdminAuthTokenPostRequest} adminAuthTokenPostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminAuthTokenPost: async (adminAuthTokenPostRequest: AdminAuthTokenPostRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'adminAuthTokenPostRequest' is not null or undefined
+            assertParamExists('adminAuthTokenPost', 'adminAuthTokenPostRequest', adminAuthTokenPostRequest)
+            const localVarPath = `/admin/auth/token`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(adminAuthTokenPostRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary 混淆點規則清單（FR-23）
@@ -218,6 +263,88 @@ export const AdminApiAxiosParamCreator = function (configuration?: Configuration
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 官方句庫清單（含停用；FR-23.AC-1）
+         * @param {AdminPhrasebookGetTopicEnum} [topic] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminPhrasebookGet: async (topic?: AdminPhrasebookGetTopicEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/admin/phrasebook`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (topic !== undefined) {
+                localVarQueryParameter['topic'] = topic;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 編輯或停用官方句庫句子（FR-23.AC-1）
+         * @param {string} phraseId 
+         * @param {AdminPhrasebookPhraseIdPatchRequest} adminPhrasebookPhraseIdPatchRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminPhrasebookPhraseIdPatch: async (phraseId: string, adminPhrasebookPhraseIdPatchRequest: AdminPhrasebookPhraseIdPatchRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'phraseId' is not null or undefined
+            assertParamExists('adminPhrasebookPhraseIdPatch', 'phraseId', phraseId)
+            // verify required parameter 'adminPhrasebookPhraseIdPatchRequest' is not null or undefined
+            assertParamExists('adminPhrasebookPhraseIdPatch', 'adminPhrasebookPhraseIdPatchRequest', adminPhrasebookPhraseIdPatchRequest)
+            const localVarPath = `/admin/phrasebook/{phrase_id}`
+                .replace('{phrase_id}', encodeURIComponent(String(phraseId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(adminPhrasebookPhraseIdPatchRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -428,6 +555,19 @@ export const AdminApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AdminApiAxiosParamCreator(configuration)
     return {
         /**
+         * 需於伺服器設定 ADMIN_CODE；未設定時回 503。連續失敗會被限流（429）。
+         * @summary 管理員以管理碼取得 Token（自架部署用；FR-23）
+         * @param {AdminAuthTokenPostRequest} adminAuthTokenPostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async adminAuthTokenPost(adminAuthTokenPostRequest: AdminAuthTokenPostRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TokenResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminAuthTokenPost(adminAuthTokenPostRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AdminApi.adminAuthTokenPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 
          * @summary 混淆點規則清單（FR-23）
          * @param {*} [options] Override http request option.
@@ -493,6 +633,33 @@ export const AdminApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 官方句庫清單（含停用；FR-23.AC-1）
+         * @param {AdminPhrasebookGetTopicEnum} [topic] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async adminPhrasebookGet(topic?: AdminPhrasebookGetTopicEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AdminPhrasebookEntry>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminPhrasebookGet(topic, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AdminApi.adminPhrasebookGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 編輯或停用官方句庫句子（FR-23.AC-1）
+         * @param {string} phraseId 
+         * @param {AdminPhrasebookPhraseIdPatchRequest} adminPhrasebookPhraseIdPatchRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async adminPhrasebookPhraseIdPatch(phraseId: string, adminPhrasebookPhraseIdPatchRequest: AdminPhrasebookPhraseIdPatchRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminPhrasebookPhraseIdPatch(phraseId, adminPhrasebookPhraseIdPatchRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AdminApi.adminPhrasebookPhraseIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 新增官方句庫句子與人工校對翻譯
          * @param {AdminPhrasebookPostRequest} adminPhrasebookPostRequest 
          * @param {*} [options] Override http request option.
@@ -511,7 +678,7 @@ export const AdminApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async adminReportsGet(status?: AdminReportsGetStatusEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async adminReportsGet(status?: AdminReportsGetStatusEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<AdminReport>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.adminReportsGet(status, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['AdminApi.adminReportsGet']?.[localVarOperationServerIndex]?.url;
@@ -566,6 +733,16 @@ export const AdminApiFactory = function (configuration?: Configuration, basePath
     const localVarFp = AdminApiFp(configuration)
     return {
         /**
+         * 需於伺服器設定 ADMIN_CODE；未設定時回 503。連續失敗會被限流（429）。
+         * @summary 管理員以管理碼取得 Token（自架部署用；FR-23）
+         * @param {AdminAuthTokenPostRequest} adminAuthTokenPostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminAuthTokenPost(adminAuthTokenPostRequest: AdminAuthTokenPostRequest, options?: RawAxiosRequestConfig): AxiosPromise<TokenResponse> {
+            return localVarFp.adminAuthTokenPost(adminAuthTokenPostRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary 混淆點規則清單（FR-23）
          * @param {*} [options] Override http request option.
@@ -616,6 +793,27 @@ export const AdminApiFactory = function (configuration?: Configuration, basePath
         },
         /**
          * 
+         * @summary 官方句庫清單（含停用；FR-23.AC-1）
+         * @param {AdminPhrasebookGetTopicEnum} [topic] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminPhrasebookGet(topic?: AdminPhrasebookGetTopicEnum, options?: RawAxiosRequestConfig): AxiosPromise<Array<AdminPhrasebookEntry>> {
+            return localVarFp.adminPhrasebookGet(topic, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 編輯或停用官方句庫句子（FR-23.AC-1）
+         * @param {string} phraseId 
+         * @param {AdminPhrasebookPhraseIdPatchRequest} adminPhrasebookPhraseIdPatchRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminPhrasebookPhraseIdPatch(phraseId: string, adminPhrasebookPhraseIdPatchRequest: AdminPhrasebookPhraseIdPatchRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.adminPhrasebookPhraseIdPatch(phraseId, adminPhrasebookPhraseIdPatchRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 新增官方句庫句子與人工校對翻譯
          * @param {AdminPhrasebookPostRequest} adminPhrasebookPostRequest 
          * @param {*} [options] Override http request option.
@@ -631,7 +829,7 @@ export const AdminApiFactory = function (configuration?: Configuration, basePath
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        adminReportsGet(status?: AdminReportsGetStatusEnum, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+        adminReportsGet(status?: AdminReportsGetStatusEnum, options?: RawAxiosRequestConfig): AxiosPromise<Array<AdminReport>> {
             return localVarFp.adminReportsGet(status, options).then((request) => request(axios, basePath));
         },
         /**
@@ -671,6 +869,17 @@ export const AdminApiFactory = function (configuration?: Configuration, basePath
  * AdminApi - object-oriented interface
  */
 export class AdminApi extends BaseAPI {
+    /**
+     * 需於伺服器設定 ADMIN_CODE；未設定時回 503。連續失敗會被限流（429）。
+     * @summary 管理員以管理碼取得 Token（自架部署用；FR-23）
+     * @param {AdminAuthTokenPostRequest} adminAuthTokenPostRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public adminAuthTokenPost(adminAuthTokenPostRequest: AdminAuthTokenPostRequest, options?: RawAxiosRequestConfig) {
+        return AdminApiFp(this.configuration).adminAuthTokenPost(adminAuthTokenPostRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary 混淆點規則清單（FR-23）
@@ -723,6 +932,29 @@ export class AdminApi extends BaseAPI {
      */
     public adminHealthGet(options?: RawAxiosRequestConfig) {
         return AdminApiFp(this.configuration).adminHealthGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 官方句庫清單（含停用；FR-23.AC-1）
+     * @param {AdminPhrasebookGetTopicEnum} [topic] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public adminPhrasebookGet(topic?: AdminPhrasebookGetTopicEnum, options?: RawAxiosRequestConfig) {
+        return AdminApiFp(this.configuration).adminPhrasebookGet(topic, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 編輯或停用官方句庫句子（FR-23.AC-1）
+     * @param {string} phraseId 
+     * @param {AdminPhrasebookPhraseIdPatchRequest} adminPhrasebookPhraseIdPatchRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public adminPhrasebookPhraseIdPatch(phraseId: string, adminPhrasebookPhraseIdPatchRequest: AdminPhrasebookPhraseIdPatchRequest, options?: RawAxiosRequestConfig) {
+        return AdminApiFp(this.configuration).adminPhrasebookPhraseIdPatch(phraseId, adminPhrasebookPhraseIdPatchRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -781,6 +1013,12 @@ export class AdminApi extends BaseAPI {
     }
 }
 
+export const AdminPhrasebookGetTopicEnum = {
+    Travel: 'travel',
+    Work: 'work',
+    Daily: 'daily',
+} as const;
+export type AdminPhrasebookGetTopicEnum = typeof AdminPhrasebookGetTopicEnum[keyof typeof AdminPhrasebookGetTopicEnum];
 export const AdminReportsGetStatusEnum = {
     Open: 'open',
     Fixed: 'fixed',
