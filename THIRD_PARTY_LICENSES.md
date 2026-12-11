@@ -52,6 +52,8 @@ mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相�
 | path | BSD-3-Clause | 路徑處理 |
 | path_provider | BSD-3-Clause | 本機檔案路徑 |
 | intl | BSD-3-Clause | l10n 訊息（由 Flutter SDK 帶入） |
+| flutter_tts | MIT | 裝置端 TTS 合成（FR-27 離線後備，T3.03） |
+| speech_to_text | BSD-3-Clause | 裝置端語音辨識（FR-27 離線後備，T3.03） |
 
 ## apps/admin（React 管理後台）
 

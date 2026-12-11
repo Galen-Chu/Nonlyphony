@@ -71,10 +71,11 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
     _advance();
   }
 
-  Future<void> _playTarget(String variantId) async {
-    // T2.15：聽音選句固定 1.0x——優先用離線本機檔
-    final url =
-        await ref.read(audioResolverProvider).resolve(variantId, speed: 1.0);
+  Future<void> _playTarget(String variantId, {String? text, String? lang}) async {
+    // T2.15：聽音選句固定 1.0x——優先用離線本機檔（T3.03 裝置端後備）
+    final url = await ref
+        .read(audioResolverProvider)
+        .resolve(variantId, speed: 1.0, text: text, lang: lang);
     if (url == null || !mounted) return;
     await ref.read(audioSinkProvider).play(url, speed: 1.0);
   }
@@ -274,7 +275,8 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         OutlinedButton.icon(
           icon: const Icon(Icons.volume_up),
           label: Text(l10n.listenStandard),
-          onPressed: () => _playTarget(q.card.variantId),
+          onPressed: () =>
+              _playTarget(q.card.variantId, text: q.card.variantText, lang: q.card.lang),
         ),
         const SizedBox(height: Spacing.md),
         Text(l10n.chooseSentence),

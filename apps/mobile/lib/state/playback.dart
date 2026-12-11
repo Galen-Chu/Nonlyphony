@@ -86,7 +86,7 @@ class PlaybackController extends Notifier<PlaybackState> {
       final view = order[i];
       if (view.variantId == null) continue;
       state = state.copyWith(playingLang: view.lang);
-      final url = await _resolveUrl(view.variantId!);
+      final url = await _resolveUrl(view);
       if (_runId != runId) return;
       if (url == null) continue;
       try {
@@ -101,9 +101,11 @@ class PlaybackController extends Notifier<PlaybackState> {
     if (_runId == runId) state = state.copyWith(playingLang: null);
   }
 
-  /// T2.15：1.0x 優先用本機離線檔（AudioResolver），其餘語速走伺服器
-  Future<Uri?> _resolveUrl(String variantId) =>
-      ref.read(audioResolverProvider).resolve(variantId, speed: state.speed);
+  /// T2.15：1.0x 優先用本機離線檔（AudioResolver），其餘語速走伺服器；
+  /// 離線後備由 T3.03 的裝置端合成處理
+  Future<Uri?> _resolveUrl(VariantView view) => ref
+      .read(audioResolverProvider)
+      .resolve(view.variantId!, speed: state.speed, text: view.text, lang: view.lang);
 }
 
 final audioSinkProvider = Provider<AudioSink>((ref) {

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../state/session.dart';
+import 'device_speech.dart';
 
 class LocalAudioStore {
   LocalAudioStore(this._dir);
@@ -57,13 +58,19 @@ final localAudioProvider = Provider<LocalAudioStore>(
   (ref) => LocalAudioStore.disabled(),
 );
 
-/// 播放位址解析：1.0x 且本機有檔 → file://（離線可用）；否則向伺服器取得
+/// 播放位址解析：1.0x 且本機有檔 → file://；否則伺服器；
+/// 離線且無快取時以裝置端引擎合成（FR-27.AC-1，語言已安裝才可用）。
 class AudioResolver {
   AudioResolver(this._ref);
 
   final Ref _ref;
 
-  Future<Uri?> resolve(String variantId, {required double speed}) async {
+  Future<Uri?> resolve(
+    String variantId, {
+    required double speed,
+    String? text,
+    String? lang,
+  }) async {
     if (speed == 1.0) {
       final local = _ref.read(localAudioProvider).uriFor(variantId);
       if (local != null) return local;
@@ -73,8 +80,24 @@ class AudioResolver {
       final token = await _ref.read(tokenProvider.future);
       return await api.audioUrl(variantId, speed: speed, token: token);
     } on Exception {
-      return null; // 離線且無本機檔
+      return await _deviceSynthesize(variantId, text: text, lang: lang);
     }
+  }
+
+  /// FR-27：離線後備——裝置端 TTS 合成到本機快取（1.0x）。
+  /// 引擎不支援該語言 → null（AC-2：線上流程本就以伺服器為主）。
+  Future<Uri?> _deviceSynthesize(String variantId, {String? text, String? lang}) async {
+    if (text == null || lang == null || text.isEmpty) return null;
+    final store = _ref.read(localAudioProvider);
+    if (!store.isEnabled) return null;
+    final tts = _ref.read(deviceTtsProvider);
+    try {
+      if (!await tts.isLanguageAvailable(lang)) return null;
+      await tts.synthesizeToFile(text, lang, store.fileFor(variantId).path);
+    } on Exception {
+      return null;
+    }
+    return store.uriFor(variantId);
   }
 }
 

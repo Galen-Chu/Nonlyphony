@@ -1,4 +1,5 @@
-/// S02 翻譯首頁（FR-04 輸入；T2.04 FR-05 語音輸入：長按麥克風）。
+/// S02 翻譯首頁（FR-04 輸入；T2.04 FR-05 語音輸入：長按麥克風；
+/// T3.03 FR-27：裝置端 ASR 離線後備——OS 引擎可用時直接邊聽邊轉）。
 library;
 
 import 'dart:async';
@@ -6,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../audio/device_speech.dart';
 import '../audio/recorder.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -31,6 +33,10 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   String? _detectedLang; // FR-05.AC-2：ASR 偵測語言＝輸入語言預設
   Timer? _timer;
 
+  /// T3.03：裝置端 ASR（OS 引擎可用時以此取代錄音＋伺服器轉寫）
+  bool _usingDeviceAsr = false;
+  String _deviceWords = '';
+
   RecorderSink get _sink => ref.read(recorderSinkProvider);
 
   @override
@@ -42,6 +48,10 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
 
   Future<void> _startRecording() async {
     if (_recording || _transcribing) return;
+
+    // FR-27.AC-1：裝置端引擎可用 → 直接 live 辨識（離線也可用）
+    if (await _tryStartDeviceAsr()) return;
+
     if (!await _sink.hasPermission()) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -61,9 +71,52 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
     });
   }
 
+  /// 回傳 true 表示裝置端 ASR 已啟動（伺服器流程不需要跑）
+  Future<bool> _tryStartDeviceAsr() async {
+    final asr = ref.read(deviceAsrProvider);
+    try {
+      final ready = await asr.initialize() && asr.available;
+      if (!ready) return false;
+      _deviceWords = '';
+      asr.start(
+        lang: _detectedLang ?? 'zh-Hant',
+        onResult: (words) {
+          if (words.isNotEmpty) _deviceWords = words;
+        },
+      );
+      if (!mounted) return false;
+      setState(() {
+        _recording = true;
+        _usingDeviceAsr = true;
+        _remaining = maxRecordSeconds;
+      });
+      _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+        if (!mounted) return;
+        setState(() => _remaining -= 1);
+        if (_remaining <= 0) _stopAndTranscribe();
+      });
+      return true;
+    } on Exception {
+      return false; // FR-27.AC-2：裝置端不可用 → 伺服器流程
+    }
+  }
+
   Future<void> _stopAndTranscribe() async {
     _timer?.cancel();
     if (!_recording) return;
+    if (_usingDeviceAsr) {
+      await ref.read(deviceAsrProvider).stop();
+      if (!mounted) return;
+      setState(() {
+        _recording = false;
+        _usingDeviceAsr = false;
+      });
+      if (_deviceWords.isNotEmpty) {
+        _controller.text = _deviceWords; // AC-1：填入輸入框，可修改後送出
+        setState(() {}); // 更新字數
+      }
+      return;
+    }
     final recording = await _sink.stop();
     if (!mounted) return;
     if (recording == null) {
@@ -96,7 +149,12 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   void _cancelRecording() {
     _timer?.cancel();
     if (!_recording) return;
-    _sink.stop(); // 取消：丟棄錄音不上傳
+    if (_usingDeviceAsr) {
+      ref.read(deviceAsrProvider).stop();
+      _usingDeviceAsr = false;
+    } else {
+      _sink.stop(); // 取消：丟棄錄音不上傳
+    }
     setState(() => _recording = false);
   }
 

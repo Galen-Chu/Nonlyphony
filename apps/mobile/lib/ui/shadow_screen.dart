@@ -107,10 +107,13 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
   }
 
   Future<void> _listenStandard() async {
-    // T2.15：聽標準音固定 1.0x——優先用離線本機檔
-    final url = await ref
-        .read(audioResolverProvider)
-        .resolve(widget.view.variantId!, speed: 1.0);
+    // T2.15：聽標準音固定 1.0x——優先用離線本機檔（T3.03 裝置端後備）
+    final url = await ref.read(audioResolverProvider).resolve(
+          widget.view.variantId!,
+          speed: 1.0,
+          text: widget.view.text,
+          lang: widget.view.lang,
+        );
     await _sink.stopPlayback();
     if (url == null) return;
     await ref.read(audioSinkProvider).play(url, speed: 1.0);
