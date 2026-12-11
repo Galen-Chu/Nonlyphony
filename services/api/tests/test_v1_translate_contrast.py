@@ -185,8 +185,13 @@ def test_contrast_note_flow(
     assert resp2.status_code == 200
     assert resp2.json() == note
 
+    # 確保改過的 id 必不相同（原句 id 可能正好以 0 結尾 → 撞回原句回 200）
+    last = phrase_id[-1]
+    mutated_last = "1" if last != "1" else "2"
     resp404 = tc.get(
-        f"/v1/phrases/{phrase_id[:-1]}0/contrast", params={"langs": "ja"}, headers=auth_headers
+        f"/v1/phrases/{phrase_id[:-1]}{mutated_last}/contrast",
+        params={"langs": "ja"},
+        headers=auth_headers,
     )
     assert resp404.status_code in (404, 422)
 
