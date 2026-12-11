@@ -416,6 +416,15 @@ class NonlyphonyApi {
     return Uri.parse(location);
   }
 
+  /// T2.15（FR-17.AC-3）：下載音檔位元組存本機（離線複習快取）
+  Future<Uint8List> downloadAudio(Uri url) async {
+    final resp = await _client.get(url);
+    if (resp.statusCode != 200) {
+      throw ApiException(resp.statusCode, 'audio download failed');
+    }
+    return resp.bodyBytes;
+  }
+
   /// FR-14.AC-1：跟讀評分（multipart 上傳；409＝不支援 → ApiException）
   Future<PronunciationResult> pronounce(
     String variantId, {

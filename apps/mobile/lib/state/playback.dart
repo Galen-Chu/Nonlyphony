@@ -4,8 +4,8 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../audio/audio_sink.dart';
+import '../audio/local_audio.dart';
 import '../ui/language_card.dart';
-import 'session.dart';
 
 enum HarmonyMode { sequential, interleaved }
 
@@ -101,15 +101,9 @@ class PlaybackController extends Notifier<PlaybackState> {
     if (_runId == runId) state = state.copyWith(playingLang: null);
   }
 
-  Future<Uri?> _resolveUrl(String variantId) async {
-    try {
-      final api = ref.read(apiProvider);
-      final token = await ref.read(tokenProvider.future);
-      return await api.audioUrl(variantId, speed: state.speed, token: token);
-    } on Exception {
-      return null;
-    }
-  }
+  /// T2.15：1.0x 優先用本機離線檔（AudioResolver），其餘語速走伺服器
+  Future<Uri?> _resolveUrl(String variantId) =>
+      ref.read(audioResolverProvider).resolve(variantId, speed: state.speed);
 }
 
 final audioSinkProvider = Provider<AudioSink>((ref) {

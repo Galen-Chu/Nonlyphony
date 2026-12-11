@@ -15,6 +15,7 @@
 | 麥克風權限流程（拒絕→引導→設定） | FR-14.AC-5 | 拒絕權限後重進跟讀頁 |
 | 混淆點標記觸控與說明面板（虛線點擊、深色對比） | FR-11.AC-1 | es＋en 目標翻譯含 embarazada 的句子；點詞下虛線展開「易混淆」說明 |
 | 自架全棧實機啟動（T2.14） | FR-26／NFR-08 | 記憶體足夠時於主機跑 `deploy/` compose（mock→cpu）驗證 healthz／server/info／App 切換；本輪因主機記憶體不足中止，compose 設定檔驗證已過（base＋gpu override） |
+| 離線複習音檔（T2.15） | NFR-13／FR-17.AC-3 | 連線時收藏數句 → 開飛航模式 → 複習（聽音選句、跟讀對照的「聽標準音」）1.0x 仍可播放（本機快取）；非 1.0x 語速離線時靜默略過 |
 
 ## 2. 🧑 需人類執行的任務（docs/08）
 
@@ -37,7 +38,6 @@
 
 ## 5. 已知延後項
 
-- **FR-17.AC-3**：收藏時下載 1.0x 音檔供離線（規格標記 P1 可延後）。
 - **發音進步幅度指標**（docs/07 §3）：`pronunciation_attempt` 已落分數，匯出 CSV 尚未含此欄位，補於階段 2。
 - **App material_ui 遷移**：flutter analyze 餘 ~33 個 deprecation info（`--no-fatal-infos`），跟進項不影響功能。
 - **效能 NFR（NFR-01～03）**：需 GPU 模型模式實測（依賴 T0.14）。

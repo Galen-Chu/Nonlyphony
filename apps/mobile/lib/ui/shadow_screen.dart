@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/nonlyphony_api.dart';
+import '../audio/local_audio.dart';
 import '../audio/recorder.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -106,10 +107,12 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
   }
 
   Future<void> _listenStandard() async {
-    final api = ref.read(apiProvider);
-    final token = await ref.read(tokenProvider.future);
-    final url = await api.audioUrl(widget.view.variantId!, speed: 1.0, token: token);
+    // T2.15：聽標準音固定 1.0x——優先用離線本機檔
+    final url = await ref
+        .read(audioResolverProvider)
+        .resolve(widget.view.variantId!, speed: 1.0);
     await _sink.stopPlayback();
+    if (url == null) return;
     await ref.read(audioSinkProvider).play(url, speed: 1.0);
   }
 

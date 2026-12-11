@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../audio/local_audio.dart';
 import '../audio/recorder.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -71,9 +72,10 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   }
 
   Future<void> _playTarget(String variantId) async {
-    final api = ref.read(apiProvider);
-    final token = await ref.read(tokenProvider.future);
-    final url = await api.audioUrl(variantId, speed: 1.0, token: token);
+    // T2.15：聽音選句固定 1.0x——優先用離線本機檔
+    final url =
+        await ref.read(audioResolverProvider).resolve(variantId, speed: 1.0);
+    if (url == null || !mounted) return;
     await ref.read(audioSinkProvider).play(url, speed: 1.0);
   }
 
