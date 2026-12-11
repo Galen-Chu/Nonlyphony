@@ -181,3 +181,99 @@ jobs:
       - name: 收掉
         if: always()
         run: docker compose -f docker-compose.dev.yml down -v --remove-orphans
+
+  deploy-smoke:
+    name: 自架部署冒煙（deploy compose＋管理後台 API）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 準備 .env（mock 模式＋管理碼）
+        working-directory: deploy
+        run: |
+          cat > .env <<'EOF'
+          API_PORT=8000
+          JWT_SECRET=ci-deploy-smoke-jwt-secret
+          POSTGRES_PASSWORD=ci-deploy-smoke-pg
+          DATABASE_URL=postgresql+asyncpg://nonlyphony:ci-deploy-smoke-pg@postgres:5432/nonlyphony
+          REDIS_URL=redis://redis:6379/0
+          S3_ENDPOINT=http://s3:9000
+          S3_BUCKET=nonlyphony-audio
+          S3_ACCESS_KEY=ci-deploy-smoke
+          S3_SECRET_KEY=ci-deploy-smoke-s3-secret
+          INFERENCE_PROFILE=mock
+          ADMIN_CODE=ci-deploy-smoke-admin-code
+          SERVER_NAME=CI Deploy Smoke
+          EOF
+      - name: 啟動自架全棧（驗證啟動時自動遷移＋種子）
+        working-directory: deploy
+        run: docker compose up -d --build
+      - name: 等候並驗證 healthz／readyz／server/info
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8000/healthz >/dev/null 2>&1 && break
+            sleep 5
+          done
+          curl -fsS http://localhost:8000/healthz
+          curl -fsS http://localhost:8000/readyz
+          curl -fsS http://localhost:8000/v1/server/info | grep -q 'CI Deploy Smoke'
+      - name: 訪客 Token → 翻譯 SSE（種子語言與 mock 推論就緒）
+        run: |
+          TOKEN=$(curl -fsS -X POST http://localhost:8000/v1/auth/anonymous \
+            -H 'Content-Type: application/json' \
+            -d '{"device_id":"ci-deploy-smoke","native_lang":"zh-Hant"}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+          SSE=$(curl -fsS -N -X POST http://localhost:8000/v1/phrases/translate \
+            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            -d '{"text":"今天天氣很好","targets":["ja","en"]}')
+          echo "$SSE" | grep -q 'event: detected'
+          echo "$SSE" | grep -q 'event: done'
+      - name: 管理碼登入與後台 API 實測（FR-23）
+        run: |
+          set -e
+          # 訪客碰管理端點 → 403（AC-4）
+          GUEST=$(curl -fsS -X POST http://localhost:8000/v1/auth/anonymous \
+            -H 'Content-Type: application/json' \
+            -d '{"device_id":"ci-deploy-smoke-guest","native_lang":"zh-Hant"}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GUEST" http://localhost:8000/v1/admin/settings)
+          [ "$code" = "403" ] || { echo "guest 應 403，實得 $code"; exit 1; }
+
+          # 錯誤管理碼 → 403；正確管理碼 → system_admin Token
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            http://localhost:8000/v1/admin/auth/token \
+            -H 'Content-Type: application/json' -d '{"admin_code":"wrong-code-123"}')
+          [ "$code" = "403" ] || { echo "錯誤管理碼應 403，實得 $code"; exit 1; }
+          ADMIN=$(curl -fsS -X POST http://localhost:8000/v1/admin/auth/token \
+            -H 'Content-Type: application/json' \
+            -d '{"admin_code":"ci-deploy-smoke-admin-code"}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+
+          # 設定與健康（AC-3）＋混淆規則清單含種子（AC-1）
+          curl -fsS -H "Authorization: Bearer $ADMIN" http://localhost:8000/v1/admin/settings \
+            | grep -q daily_limits
+          curl -fsS -H "Authorization: Bearer $ADMIN" http://localhost:8000/v1/admin/health \
+            | grep -q translate
+          rules=$(curl -fsS -H "Authorization: Bearer $ADMIN" \
+            http://localhost:8000/v1/admin/confusion-rules \
+            | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
+          [ "$rules" -ge 10 ] || { echo "種子混淆規則應 ≥10，實得 $rules"; exit 1; }
+
+          # 官方句庫：新增（附人工譯文）→ App 端可見 → 停用 → 不可見（AC-1）
+          PHRASE=$(curl -fsS -X POST http://localhost:8000/v1/admin/phrasebook \
+            -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
+            -d '{"source_text":"CI 冒煙測試句","source_lang":"zh-Hant","topic":"daily","variants":[{"lang":"ja","text":"CIスモークテスト文"}]}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["phrase_id"])')
+          curl -fsS "http://localhost:8000/v1/phrasebook?langs=ja" \
+            -H "Authorization: Bearer $GUEST" | grep -q "$PHRASE"
+          curl -fsS -X PATCH "http://localhost:8000/v1/admin/phrasebook/$PHRASE" \
+            -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
+            -d '{"active":false}' > /dev/null
+          if curl -fsS "http://localhost:8000/v1/phrasebook?langs=ja" \
+            -H "Authorization: Bearer $GUEST" | grep -q "$PHRASE"; then
+            echo "停用後仍出現在句庫"; exit 1
+          fi
+      - name: 收掉
+        if: always()
+        working-directory: deploy
+        run: docker compose down -v --remove-orphans

@@ -14,9 +14,9 @@
 | 深色模式、系統字型放大 200% | CLAUDE.md §6 | 設定 → 外觀；無障礙 → 字型放大 |
 | 麥克風權限流程（拒絕→引導→設定） | FR-14.AC-5 | 拒絕權限後重進跟讀頁 |
 | 混淆點標記觸控與說明面板（虛線點擊、深色對比） | FR-11.AC-1 | es＋en 目標翻譯含 embarazada 的句子；點詞下虛線展開「易混淆」說明 |
-| 自架全棧實機啟動（T2.14） | FR-26／NFR-08 | 記憶體足夠時於主機跑 `deploy/` compose（mock→cpu）驗證 healthz／server/info／App 切換；本輪因主機記憶體不足中止，compose 設定檔驗證已過（base＋gpu override） |
+| 自架全棧啟動（T2.14） | FR-26／NFR-08 | **已自動化**：CI `deploy-smoke` job 以 `deploy/` 正式 compose（mock＋ADMIN_CODE）在雲端驗證啟動時自動遷移＋種子、healthz／readyz／server/info、訪客翻譯 SSE、管理碼登入（錯碼 403）、後台 API（AC-1/3/4 實測）。剩餘人工：真實主機部署（含 cpu 模式模型下載）與瀏覽器 UI 走查 |
 | 離線複習音檔（T2.15） | NFR-13／FR-17.AC-3 | 連線時收藏數句 → 開飛航模式 → 複習（聽音選句、跟讀對照的「聽標準音」）1.0x 仍可播放（本機快取）；非 1.0x 語速離線時靜默略過 |
-| 管理後台瀏覽器實測（T2.12） | FR-23 | dev compose 起後端（設 ADMIN_CODE）＋`apps/admin` 的 `npm run dev`；管理碼登入後走過四面板：句庫新增／編輯譯文／停用、混淆規則開關、回報修正（App 端顯示修正後譯文）、每日上限與模型實作設定（server/info 與 429 生效）、健康狀態 |
+| 管理後台瀏覽器實測（T2.12） | FR-23 | API 層已由 CI `deploy-smoke` job 覆蓋（登入、權限、句庫生命週期）；剩餘人工：瀏覽器 UI 走查四面板（`npm run dev`＋ADMIN_CODE），與 App 端顯示「修正後譯文」的端到端確認 |
 
 ## 2. 🧑 需人類執行的任務（docs/08）
 
