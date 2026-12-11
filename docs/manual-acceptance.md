@@ -39,7 +39,6 @@
 
 ## 5. 已知延後項
 
-- **發音進步幅度指標**（docs/07 §3）：`pronunciation_attempt` 已落分數，匯出 CSV 尚未含此欄位，補於階段 2。
 - **App material_ui 遷移**：flutter analyze 餘 ~33 個 deprecation info（`--no-fatal-infos`），跟進項不影響功能。
 - **效能 NFR（NFR-01～03）**：需 GPU 模型模式實測（依賴 T0.14）。
 

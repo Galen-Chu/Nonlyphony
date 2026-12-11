@@ -717,10 +717,43 @@ async def export_experiment(exp_id: str, user: CurrentUser, session: SessionDep)
             "delayed_correct",
             "wrong_total",
             "confused_total",
+            "pron_progress",
             "first_activity",
             "last_activity",
         ]
     )
+
+    # 發音進步幅度（docs/07 §3）：每句（variant）第一次與最後一次跟讀分數差的平均
+    progress_by_user: dict[str, list[float]] = {}
+    if assignments:
+        attempt_rows = (
+            await session.execute(
+                select(
+                    tables.pronunciation_attempt.c.user_id,
+                    tables.pronunciation_attempt.c.variant_id,
+                    tables.pronunciation_attempt.c.score,
+                    tables.pronunciation_attempt.c.created_at,
+                ).where(
+                    tables.pronunciation_attempt.c.user_id.in_([a["user_id"] for a in assignments])
+                )
+            )
+        ).all()
+        first_last: dict[tuple[str, str], tuple[Any, float, Any, float]] = {}
+        for uid, vid, score, created in attempt_rows:
+            if score is None:
+                continue
+            key = (str(uid), str(vid))
+            current = first_last.get(key)
+            if current is None:
+                first_last[key] = (created, score, created, score)
+                continue
+            if created < current[0]:
+                current = (created, score, current[2], current[3])
+            if created > current[2]:
+                current = (current[0], current[1], created, score)
+            first_last[key] = current
+        for (uid, _vid), (_fc, first_score, _lc, last_score) in first_last.items():
+            progress_by_user.setdefault(uid, []).append(last_score - first_score)
 
     for a in assignments:
         user_id = a["user_id"]
@@ -790,6 +823,7 @@ async def export_experiment(exp_id: str, user: CurrentUser, session: SessionDep)
             .first()
         )
 
+        diffs = progress_by_user.get(str(user_id))
         writer.writerow(
             [
                 pseudonym,
@@ -799,6 +833,7 @@ async def export_experiment(exp_id: str, user: CurrentUser, session: SessionDep)
                 int(delayed["correct"] or 0),
                 wrong,
                 confused,
+                round(sum(diffs) / len(diffs), 4) if diffs else "",
                 (activity["first"] or "") if activity is not None else "",
                 (activity["last"] or "") if activity is not None else "",
             ]
