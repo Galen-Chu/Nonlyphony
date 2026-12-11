@@ -108,6 +108,29 @@ jobs:
         working-directory: apps/mobile
         run: flutter test
 
+  admin:
+    name: 管理後台（tsc、vitest、build）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+      - name: 安裝 apps/admin
+        working-directory: apps/admin
+        run: npm ci
+      - name: 型別檢查
+        working-directory: apps/admin
+        run: npx tsc --noEmit
+      - name: 單元測試
+        working-directory: apps/admin
+        run: npx vitest run
+      - name: 生產建置
+        working-directory: apps/admin
+        run: npx vite build
+
   docker-build:
     name: 容器建置（mock 階段）
     runs-on: ubuntu-latest

@@ -53,6 +53,15 @@ mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相�
 | path_provider | BSD-3-Clause | 本機檔案路徑 |
 | intl | BSD-3-Clause | l10n 訊息（由 Flutter SDK 帶入） |
 
+## apps/admin（React 管理後台）
+
+| 套件 | 授權 | 用途 |
+| --- | --- | --- |
+| react | MIT | UI（T2.12） |
+| react-dom | MIT | UI 渲染 |
+
+開發相依：vite（MIT）、@vitejs/plugin-react（MIT）、typescript（Apache-2.0）、vitest（MIT）、jsdom（MIT）、@testing-library/react（MIT）、@types/react／@types/react-dom（MIT）。
+
 ## 基礎設施容器
 
 | 元件 | 授權 | 用途 | 備註 |

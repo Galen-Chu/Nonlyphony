@@ -43,9 +43,19 @@ App「設定 → 伺服器 → 切換伺服器」輸入 `https://你的網域/v1
 - `S3_ACCESS_KEY`／`S3_SECRET_KEY`：物件儲存憑證（自訂任意字串，兩處一致即可）
 - 對外提供服務時務必以反向代理加上 TLS（例如 Caddy／nginx），不要裸露 `http://`
 
-## 5. 用量上限（可選）
+## 5. 用量上限與管理後台（可選）
 
 `DAILY_LIMIT_TRANSLATIONS`／`DAILY_LIMIT_PRONUNCIATION`／`DAILY_LIMIT_TUTOR` 留空＝不設限（自架預設）。超限時 API 回 429＋`Retry-After`。
+
+**管理後台**（T2.12、FR-23）：在 `.env` 設定 `ADMIN_CODE`（建議 `openssl rand -hex 16`；留空＝停用管理碼登入）後，本機跑起來：
+
+```bash
+cd apps/admin
+npm install && npm run dev     # http://localhost:5173，API 指向 http://localhost:8000/v1
+VITE_API_BASE=https://你的網域/v1 npm run dev   # 或明確指定後端
+```
+
+以管理碼登入後可：新增／編輯／停用官方句庫與混淆點規則、審核翻譯回報（修正寫入 `provider=human` 的新譯文）、調整每日上限與啟停模型實作、檢視各模型服務健康狀態。上限與實作設定存於資料庫（`app_setting`），重啟後仍生效；連續輸錯管理碼 5 次會鎖 15 分鐘。
 
 ## 6. 資料與備份
 
