@@ -829,6 +829,13 @@ components:
           properties:
             lang: { type: string }
             rule_id: { type: string }
+        pitch:
+          type: [object, 'null']
+          description: FR-16（P2）音高曲線（評分當下提取；數值為 Hz，null＝無聲段）
+          properties:
+            frame_ms: { type: integer, example: 20 }
+            user: { type: array, items: { type: [number, 'null'] } }
+            standard: { type: array, items: { type: [number, 'null'] } }
         audio_kept: { type: boolean }
     Card:
       type: object

@@ -51,6 +51,7 @@ import 'package:nonlyphony_api/src/model/phrasebook_get200_response_inner.dart';
 import 'package:nonlyphony_api/src/model/phrases_translate_post_request.dart';
 import 'package:nonlyphony_api/src/model/pronunciation_result.dart';
 import 'package:nonlyphony_api/src/model/pronunciation_result_influence_hint.dart';
+import 'package:nonlyphony_api/src/model/pronunciation_result_pitch.dart';
 import 'package:nonlyphony_api/src/model/pronunciation_result_words_inner.dart';
 import 'package:nonlyphony_api/src/model/pronunciation_result_words_inner_phonemes_inner.dart';
 import 'package:nonlyphony_api/src/model/review_log.dart';
@@ -104,6 +105,7 @@ part 'serializers.g.dart';
   PhrasesTranslatePostRequest,
   PronunciationResult,
   PronunciationResultInfluenceHint,
+  PronunciationResultPitch,
   PronunciationResultWordsInner,
   PronunciationResultWordsInnerPhonemesInner,
   ReviewLog,
@@ -119,14 +121,6 @@ part 'serializers.g.dart';
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(LangCode)]),
-        () => ListBuilder<LangCode>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(AdminPhrasebookPhraseIdPatchRequestVariantsInner)]),
-        () => ListBuilder<AdminPhrasebookPhraseIdPatchRequestVariantsInner>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(AdminReport)]),
         () => ListBuilder<AdminReport>(),
       )
@@ -135,24 +129,12 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<AdminPhrasebookPostRequestVariantsInner>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(PhraseVariant)]),
-        () => ListBuilder<PhraseVariant>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ConfusionRule)]),
         () => ListBuilder<ConfusionRule>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltMap, [FullType(String), FullType(BuiltList, [FullType(String)])]),
-        () => MapBuilder<String, BuiltList<String>>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(NativeLang)]),
         () => ListBuilder<NativeLang>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(ConfusionHit)]),
-        () => ListBuilder<ConfusionHit>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ContrastNoteAlignmentInnerSpansInner)]),
@@ -175,6 +157,38 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<Card>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ContrastNoteAlignmentInner)]),
+        () => ListBuilder<ContrastNoteAlignmentInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(TutorAskPostRequestHistoryInner)]),
+        () => ListBuilder<TutorAskPostRequestHistoryInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType.nullable(num)]),
+        () => ListBuilder<num>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(LangCode)]),
+        () => ListBuilder<LangCode>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AdminPhrasebookPhraseIdPatchRequestVariantsInner)]),
+        () => ListBuilder<AdminPhrasebookPhraseIdPatchRequestVariantsInner>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(PhraseVariant)]),
+        () => ListBuilder<PhraseVariant>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltMap, [FullType(String), FullType(BuiltList, [FullType(String)])]),
+        () => MapBuilder<String, BuiltList<String>>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ConfusionHit)]),
+        () => ListBuilder<ConfusionHit>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(PronunciationResultWordsInner)]),
         () => ListBuilder<PronunciationResultWordsInner>(),
       )
@@ -193,14 +207,6 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Language)]),
         () => ListBuilder<Language>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(ContrastNoteAlignmentInner)]),
-        () => ListBuilder<ContrastNoteAlignmentInner>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(TutorAskPostRequestHistoryInner)]),
-        () => ListBuilder<TutorAskPostRequestHistoryInner>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ContrastNoteSectionsInnerExamplesInner)]),

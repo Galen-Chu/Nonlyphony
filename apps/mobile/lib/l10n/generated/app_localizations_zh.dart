@@ -496,4 +496,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get wrongPhonemeLabel => '唸錯的音素';
+
+  @override
+  String get pitchCurveTitle => '音高曲線對照';
+
+  @override
+  String get pitchLegendUser => '我的音高';
+
+  @override
+  String get pitchLegendStandard => '標準音';
 }

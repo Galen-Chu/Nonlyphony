@@ -578,6 +578,7 @@ class PronunciationResult {
     required this.grade,
     required this.words,
     this.influenceHint,
+    this.pitch,
   });
 
   factory PronunciationResult.fromJson(Map<String, dynamic> j) => PronunciationResult(
@@ -589,6 +590,7 @@ class PronunciationResult {
         influenceHint: j['influence_hint'] == null
             ? null
             : InfluenceHint.fromJson(j['influence_hint'] as Map<String, dynamic>),
+        pitch: j['pitch'] == null ? null : PitchCurves.fromJson(j['pitch'] as Map<String, dynamic>),
       );
 
   final String attemptId;
@@ -597,6 +599,23 @@ class PronunciationResult {
 
   /// T3.01（FR-15.AC-1）：可能受哪個語言影響（命中 pronunciation 型規則時）
   final InfluenceHint? influenceHint;
+
+  /// T3.02（FR-16.AC-1）：使用者與標準音的音高曲線（同一時間軸）
+  final PitchCurves? pitch;
+}
+
+class PitchCurves {
+  const PitchCurves({required this.frameMs, required this.user, required this.standard});
+
+  factory PitchCurves.fromJson(Map<String, dynamic> j) => PitchCurves(
+        frameMs: j['frame_ms'] as int,
+        user: (j['user'] as List).map((v) => (v as num?)?.toDouble()).toList(),
+        standard: (j['standard'] as List).map((v) => (v as num?)?.toDouble()).toList(),
+      );
+
+  final int frameMs;
+  final List<double?> user;
+  final List<double?> standard;
 }
 
 class InfluenceHint {

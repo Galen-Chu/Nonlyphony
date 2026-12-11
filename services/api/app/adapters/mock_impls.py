@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import math
 from collections.abc import AsyncIterator
 from typing import Any
 
 from app.adapters.base import (
     Grade,
     PhonemeFeedback,
+    PitchCurves,
     PronunciationResult,
     Register,
     WordScore,
@@ -125,8 +127,27 @@ class MockPronunciationScorer:
                 )
             )
         return PronunciationResult(
-            score=float(overall), grade=grade_from_score(float(overall)), words=words
+            score=float(overall),
+            grade=grade_from_score(float(overall)),
+            words=words,
+            pitch=_mock_pitch_curves(reference_text),
         )
+
+
+def _mock_pitch_curves(text: str) -> PitchCurves:
+    """FR-16：合成可視別的音高曲線——標準音三段起伏、使用者帶 ±20Hz 抖動。"""
+    frames = max(20, min(200, len(text) * 6))
+    base = 150 + _stable_uint(f"pitch:{text}") % 80  # 150–229 Hz
+    standard: list[float | None] = []
+    user: list[float | None] = []
+    for i in range(frames):
+        phase = i / max(1, frames - 1)
+        std = base + 60 * math.sin(phase * math.pi * 3)
+        usr = std + (_stable_uint(f"u:{text}:{i}") % 41) - 20
+        voiced = 2 <= i < frames - 2  # 首尾留無聲段
+        standard.append(round(std, 1) if voiced else None)
+        user.append(round(usr, 1) if voiced else None)
+    return PitchCurves(frame_ms=20, user=user, standard=standard)
 
     async def healthcheck(self) -> bool:
         return True

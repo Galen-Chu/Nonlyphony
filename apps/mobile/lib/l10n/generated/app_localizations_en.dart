@@ -505,4 +505,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wrongPhonemeLabel => 'Mispronounced phonemes';
+
+  @override
+  String get pitchCurveTitle => 'Pitch curves';
+
+  @override
+  String get pitchLegendUser => 'My pitch';
+
+  @override
+  String get pitchLegendStandard => 'Standard audio';
 }

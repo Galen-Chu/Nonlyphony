@@ -30,10 +30,20 @@ class WordScore:
 
 
 @dataclass(frozen=True)
+class PitchCurves:
+    """FR-16：使用者與標準音的音高曲線（同時間軸；None＝無聲段）。"""
+
+    frame_ms: int
+    user: list[float | None] = field(default_factory=list)
+    standard: list[float | None] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
 class PronunciationResult:
     score: float  # 0–100
     grade: Grade
     words: list[WordScore]
+    pitch: PitchCurves | None = None
 
 
 @runtime_checkable

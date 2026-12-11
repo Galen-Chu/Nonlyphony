@@ -67,6 +67,12 @@ class InfluenceHintOut(BaseModel):
     rule_id: str
 
 
+class PitchOut(BaseModel):
+    frame_ms: int
+    user: list[float | None]
+    standard: list[float | None]
+
+
 class PronunciationResultOut(BaseModel):
     attempt_id: str
     score: float
@@ -74,6 +80,7 @@ class PronunciationResultOut(BaseModel):
     words: list[WordScoreOut]
     audio_kept: bool
     influence_hint: InfluenceHintOut | None = None
+    pitch: PitchOut | None = None
 
 
 @router.get("/variants/{variant_id}/audio")
@@ -192,6 +199,15 @@ async def pronunciation(
         words=[WordScoreOut(**w) for w in words_json],
         audio_kept=False,
         influence_hint=await _influence_hint(session, user, lang, variant.text, result),
+        pitch=(
+            PitchOut(
+                frame_ms=result.pitch.frame_ms,
+                user=result.pitch.user,
+                standard=result.pitch.standard,
+            )
+            if result.pitch is not None
+            else None
+        ),
     )
 
 

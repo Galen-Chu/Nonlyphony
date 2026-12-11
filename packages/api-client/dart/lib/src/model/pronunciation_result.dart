@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:nonlyphony_api/src/model/pronunciation_result_pitch.dart';
 import 'package:nonlyphony_api/src/model/pronunciation_result_influence_hint.dart';
 import 'package:nonlyphony_api/src/model/pronunciation_result_words_inner.dart';
 import 'package:built_value/built_value.dart';
@@ -19,6 +20,7 @@ part 'pronunciation_result.g.dart';
 /// * [grade] 
 /// * [words] 
 /// * [influenceHint] 
+/// * [pitch] 
 /// * [audioKept] 
 @BuiltValue()
 abstract class PronunciationResult implements Built<PronunciationResult, PronunciationResultBuilder> {
@@ -37,6 +39,9 @@ abstract class PronunciationResult implements Built<PronunciationResult, Pronunc
 
   @BuiltValueField(wireName: r'influence_hint')
   PronunciationResultInfluenceHint? get influenceHint;
+
+  @BuiltValueField(wireName: r'pitch')
+  PronunciationResultPitch? get pitch;
 
   @BuiltValueField(wireName: r'audio_kept')
   bool? get audioKept;
@@ -91,6 +96,13 @@ class _$PronunciationResultSerializer implements PrimitiveSerializer<Pronunciati
       yield serializers.serialize(
         object.influenceHint,
         specifiedType: const FullType.nullable(PronunciationResultInfluenceHint),
+      );
+    }
+    if (object.pitch != null) {
+      yield r'pitch';
+      yield serializers.serialize(
+        object.pitch,
+        specifiedType: const FullType.nullable(PronunciationResultPitch),
       );
     }
     if (object.audioKept != null) {
@@ -159,6 +171,14 @@ class _$PronunciationResultSerializer implements PrimitiveSerializer<Pronunciati
           ) as PronunciationResultInfluenceHint?;
           if (valueDes == null) continue;
           result.influenceHint.replace(valueDes);
+          break;
+        case r'pitch':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(PronunciationResultPitch),
+          ) as PronunciationResultPitch?;
+          if (valueDes == null) continue;
+          result.pitch.replace(valueDes);
           break;
         case r'audio_kept':
           final valueDes = serializers.deserialize(

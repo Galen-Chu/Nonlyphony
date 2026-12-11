@@ -57,6 +57,7 @@ export 'package:nonlyphony_api/src/model/phrasebook_get200_response_inner.dart';
 export 'package:nonlyphony_api/src/model/phrases_translate_post_request.dart';
 export 'package:nonlyphony_api/src/model/pronunciation_result.dart';
 export 'package:nonlyphony_api/src/model/pronunciation_result_influence_hint.dart';
+export 'package:nonlyphony_api/src/model/pronunciation_result_pitch.dart';
 export 'package:nonlyphony_api/src/model/pronunciation_result_words_inner.dart';
 export 'package:nonlyphony_api/src/model/pronunciation_result_words_inner_phonemes_inner.dart';
 export 'package:nonlyphony_api/src/model/review_log.dart';

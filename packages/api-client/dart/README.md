@@ -143,6 +143,7 @@ Class | Method | HTTP request | Description
  - [PhrasesTranslatePostRequest](doc/PhrasesTranslatePostRequest.md)
  - [PronunciationResult](doc/PronunciationResult.md)
  - [PronunciationResultInfluenceHint](doc/PronunciationResultInfluenceHint.md)
+ - [PronunciationResultPitch](doc/PronunciationResultPitch.md)
  - [PronunciationResultWordsInner](doc/PronunciationResultWordsInner.md)
  - [PronunciationResultWordsInnerPhonemesInner](doc/PronunciationResultWordsInnerPhonemesInner.md)
  - [ReviewLog](doc/ReviewLog.md)

@@ -176,6 +176,10 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
               const SizedBox(height: Spacing.md),
               _influenceBanner(context, l10n, _result!.influenceHint!),
             ],
+            if (_result!.pitch != null) ...[
+              const SizedBox(height: Spacing.md),
+              _pitchSection(context, l10n, _result!.pitch!),
+            ],
             const SizedBox(height: Spacing.lg),
             OutlinedButton(
               onPressed: () => setState(() => _phase = _ShadowPhase.idle),
@@ -300,6 +304,52 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
     return '，${l10n.wrongPhonemeLabel}：${wrong.map((p) => p.expected).join(' ')}';
   }
 
+  bool _pitchExpanded = false;
+
+  /// T3.02（FR-16.AC-1）：可展開的使用者／標準音音高曲線（同一時間軸）
+  Widget _pitchSection(BuildContext context, AppLocalizations l10n, PitchCurves pitch) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      TextButton.icon(
+        onPressed: () => setState(() => _pitchExpanded = !_pitchExpanded),
+        icon: Icon(_pitchExpanded ? Icons.expand_less : Icons.expand_more, size: 20),
+        label: Text(l10n.pitchCurveTitle),
+      ),
+      if (_pitchExpanded) ...[
+        SizedBox(
+          height: 120,
+          width: double.infinity,
+          child: CustomPaint(
+            key: const ValueKey('pitch-curve'),
+            painter: _PitchPainter(
+              user: pitch.user,
+              standard: pitch.standard,
+              userColor: color,
+              standardColor: Theme.of(context).colorScheme.tertiary,
+            ),
+          ),
+        ),
+        Row(children: [
+          _pitchLegend(context, color, l10n.pitchLegendUser),
+          const SizedBox(width: Spacing.md),
+          _pitchLegend(
+            context,
+            Theme.of(context).colorScheme.tertiary,
+            l10n.pitchLegendStandard,
+          ),
+        ]),
+      ],
+    ]);
+  }
+
+  Widget _pitchLegend(BuildContext context, Color color, String label) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 16, height: 3, color: color),
+      const SizedBox(width: Spacing.xs),
+      Text(label, style: Theme.of(context).textTheme.bodySmall),
+    ]);
+  }
+
   /// T3.01（FR-15.AC-1）：「可能受 {lang} 影響」橫幅
   Widget _influenceBanner(
     BuildContext context,
@@ -338,4 +388,79 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
         'good' => const Color(0xFFF9A825),
         _ => const Color(0xFFC62828),
       };
+}
+
+/// FR-16.AC-1：兩條音高曲線畫在同一時間軸（x＝時間、y＝Hz；
+/// null＝無聲段斷線；y 軸以兩曲線的最大值正規化）。
+class _PitchPainter extends CustomPainter {
+  _PitchPainter({
+    required this.user,
+    required this.standard,
+    required this.userColor,
+    required this.standardColor,
+  });
+
+  final List<double?> user;
+  final List<double?> standard;
+  final Color userColor;
+  final Color standardColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final maxY = [...user, ...standard].whereType<double>().fold<double>(0, (a, b) => a > b ? a : b);
+    if (maxY <= 0) return;
+    const pad = 4.0;
+
+    void draw(List<double?> values, Color color, bool dashed) {
+      final paint = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round;
+      // 有聲段各自成段（無聲段斷開）
+      final segments = <Path>[];
+      Path? current;
+      for (var i = 0; i < values.length; i++) {
+        final v = values[i];
+        final x = size.width * i / (values.length - 1).clamp(1, values.length - 1);
+        if (v == null) {
+          if (current != null) segments.add(current);
+          current = null;
+          continue;
+        }
+        final y = pad + (1 - v / maxY) * (size.height - pad * 2);
+        if (current == null) {
+          current = Path()..moveTo(x, y);
+        } else {
+          current.lineTo(x, y);
+        }
+      }
+      if (current != null) segments.add(current);
+      for (final segment in segments) {
+        _strokePath(canvas, segment, paint, dashed: dashed);
+      }
+    }
+
+    draw(standard, standardColor, true);
+    draw(user, userColor, false);
+  }
+
+  void _strokePath(Canvas canvas, Path path, Paint paint, {bool dashed = false}) {
+    if (!dashed) {
+      canvas.drawPath(path, paint);
+      return;
+    }
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = metric.extractPath(distance, distance + 6);
+        canvas.drawPath(next, paint);
+        distance += 10;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PitchPainter old) =>
+      old.user != user || old.standard != standard || old.userColor != userColor;
 }

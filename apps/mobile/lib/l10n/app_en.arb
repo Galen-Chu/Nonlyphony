@@ -185,5 +185,8 @@
       "lang": {}
     }
   },
-  "wrongPhonemeLabel": "Mispronounced phonemes"
+  "wrongPhonemeLabel": "Mispronounced phonemes",
+  "pitchCurveTitle": "Pitch curves",
+  "pitchLegendUser": "My pitch",
+  "pitchLegendStandard": "Standard audio"
 }

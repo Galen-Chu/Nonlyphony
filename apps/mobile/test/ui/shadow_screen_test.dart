@@ -275,4 +275,41 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('唸錯的音素')), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('T3.02（FR-16.AC-1）：展開顯示使用者與標準音的音高曲線', (tester) async {
+    final api = _FakeApi(
+      pronounceResult: PronunciationResult(
+        attemptId: 'a-3',
+        grade: 'good',
+        words: const [WordScore(word: 'hola', grade: 'good')],
+        pitch: PitchCurves(
+          frameMs: 20,
+          user: List<double?>.generate(30, (i) => i == 0 || i == 29 ? null : 180.0 + i),
+          standard: List<double?>.generate(30, (i) => i == 0 || i == 29 ? null : 200.0 + i),
+        ),
+      ),
+    );
+    final rec = _FakeRecorder();
+    await _openShadow(tester, api, rec);
+
+    await tester.tap(find.byIcon(Icons.mic));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.stop));
+    await tester.pumpAndSettle();
+
+    // 預設收合：只有標題按鈕
+    expect(find.text('音高曲線對照'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pitch-curve')), findsNothing);
+
+    await tester.tap(find.text('音高曲線對照'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pitch-curve')), findsOneWidget);
+    expect(find.text('我的音高'), findsOneWidget);
+    expect(find.text('標準音'), findsOneWidget);
+
+    // 再點收合
+    await tester.tap(find.text('音高曲線對照'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pitch-curve')), findsNothing);
+  });
 }

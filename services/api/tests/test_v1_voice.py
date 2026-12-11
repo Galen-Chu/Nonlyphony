@@ -301,3 +301,24 @@ def test_pronunciation_influence_hint(
     body = _score(tc, auth_headers, variant2)
     assert all(p["ok"] for w in body["words"] for p in w["phonemes"])
     assert body["influence_hint"] is None
+
+
+def test_pronunciation_pitch_curves(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    """T3.02（FR-16.AC-1）：回傳使用者與標準音的音高曲線（同一時間軸）。"""
+    tc, _ = client
+    variant_id = _insert_es_variant(tc, "Buenos días señora")
+    body = _score(tc, auth_headers, variant_id)
+
+    pitch = body["pitch"]
+    assert pitch is not None
+    assert pitch["frame_ms"] == 20
+    assert len(pitch["user"]) == len(pitch["standard"])  # 同一時間軸
+    assert len(pitch["user"]) >= 20
+    # 有聲段數值合理（Hz）、首尾為無聲（null）
+    voiced = [v for v in pitch["standard"] if v is not None]
+    assert voiced and all(80 <= v <= 400 for v in voiced)
+    assert pitch["user"][0] is None and pitch["user"][-1] is None
+    # 兩條曲線有差（使用者帶抖動），但非全為 null
+    assert any(v is not None for v in pitch["user"])

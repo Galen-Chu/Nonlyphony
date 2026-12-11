@@ -35,6 +35,7 @@ export * from './phrasebook-get200-response-inner';
 export * from './phrases-translate-post-request';
 export * from './pronunciation-result';
 export * from './pronunciation-result-influence-hint';
+export * from './pronunciation-result-pitch';
 export * from './pronunciation-result-words-inner';
 export * from './pronunciation-result-words-inner-phonemes-inner';
 export * from './review-log';

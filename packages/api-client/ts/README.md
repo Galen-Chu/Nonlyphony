@@ -124,6 +124,7 @@ Class | Method | HTTP request | Description
  - [PhrasesTranslatePostRequest](docs/PhrasesTranslatePostRequest.md)
  - [PronunciationResult](docs/PronunciationResult.md)
  - [PronunciationResultInfluenceHint](docs/PronunciationResultInfluenceHint.md)
+ - [PronunciationResultPitch](docs/PronunciationResultPitch.md)
  - [PronunciationResultWordsInner](docs/PronunciationResultWordsInner.md)
  - [PronunciationResultWordsInnerPhonemesInner](docs/PronunciationResultWordsInnerPhonemesInner.md)
  - [ReviewLog](docs/ReviewLog.md)

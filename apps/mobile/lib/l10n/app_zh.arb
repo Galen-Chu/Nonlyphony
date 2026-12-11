@@ -184,5 +184,8 @@
       "lang": {}
     }
   },
-  "wrongPhonemeLabel": "唸錯的音素"
+  "wrongPhonemeLabel": "唸錯的音素",
+  "pitchCurveTitle": "音高曲線對照",
+  "pitchLegendUser": "我的音高",
+  "pitchLegendStandard": "標準音"
 }

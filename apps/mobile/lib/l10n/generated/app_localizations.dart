@@ -1018,6 +1018,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mispronounced phonemes'**
   String get wrongPhonemeLabel;
+
+  /// No description provided for @pitchCurveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch curves'**
+  String get pitchCurveTitle;
+
+  /// No description provided for @pitchLegendUser.
+  ///
+  /// In en, this message translates to:
+  /// **'My pitch'**
+  String get pitchLegendUser;
+
+  /// No description provided for @pitchLegendStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard audio'**
+  String get pitchLegendStandard;
 }
 
 class _AppLocalizationsDelegate

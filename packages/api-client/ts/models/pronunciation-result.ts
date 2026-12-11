@@ -18,6 +18,9 @@
 import type { PronunciationResultInfluenceHint } from './pronunciation-result-influence-hint';
 // May contain unused imports in some cases
 // @ts-ignore
+import type { PronunciationResultPitch } from './pronunciation-result-pitch';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { PronunciationResultWordsInner } from './pronunciation-result-words-inner';
 
 export interface PronunciationResult {
@@ -26,6 +29,7 @@ export interface PronunciationResult {
     'grade': PronunciationResultGradeEnum;
     'words': Array<PronunciationResultWordsInner>;
     'influence_hint'?: PronunciationResultInfluenceHint | null;
+    'pitch'?: PronunciationResultPitch | null;
     'audio_kept'?: boolean;
 }
 
