@@ -63,6 +63,9 @@ void main() {
           variantText: const Value('今日はいい天気です'), // 原文快照：不得離開裝置
           sourceText: const Value('今天天氣很好'),
           phraseId: const Value('p-1'),
+          // 釘在過去：否則種子卡的 updated_at=now 會在真實時間越過
+          // 2026-12-10T12:00Z 後被誤判為「last_sync 之後的新資料」（時間炸彈）
+          updatedAt: Value(DateTime.utc(2026, 12, 10, 11)),
         ));
     await db.into(db.reviewLogs).insert(ReviewLogsCompanion.insert(
           logId: 'l-1',
