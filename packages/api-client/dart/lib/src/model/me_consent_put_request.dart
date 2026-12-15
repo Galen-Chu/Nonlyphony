@@ -12,14 +12,10 @@ part 'me_consent_put_request.g.dart';
 ///
 /// Properties:
 /// * [research] 
-/// * [keepRecordings] 
 @BuiltValue()
 abstract class MeConsentPutRequest implements Built<MeConsentPutRequest, MeConsentPutRequestBuilder> {
   @BuiltValueField(wireName: r'research')
   bool? get research;
-
-  @BuiltValueField(wireName: r'keep_recordings')
-  bool? get keepRecordings;
 
   MeConsentPutRequest._();
 
@@ -48,13 +44,6 @@ class _$MeConsentPutRequestSerializer implements PrimitiveSerializer<MeConsentPu
       yield r'research';
       yield serializers.serialize(
         object.research,
-        specifiedType: const FullType(bool),
-      );
-    }
-    if (object.keepRecordings != null) {
-      yield r'keep_recordings';
-      yield serializers.serialize(
-        object.keepRecordings,
         specifiedType: const FullType(bool),
       );
     }
@@ -88,14 +77,6 @@ class _$MeConsentPutRequestSerializer implements PrimitiveSerializer<MeConsentPu
           ) as bool?;
           if (valueDes == null) continue;
           result.research = valueDes;
-          break;
-        case r'keep_recordings':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(bool),
-          ) as bool?;
-          if (valueDes == null) continue;
-          result.keepRecordings = valueDes;
           break;
         default:
           unhandled.add(key);

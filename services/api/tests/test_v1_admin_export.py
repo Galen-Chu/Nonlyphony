@@ -159,7 +159,7 @@ def test_export_csv_pseudonymized(
     # 同意參與（取得分組）
     tc.put(
         "/v1/me/consent",
-        json={"research": True, "keep_recordings": False},
+        json={"research": True},
         headers=auth_headers,
     )
     tc.get("/v1/experiments/assignment", headers=auth_headers)

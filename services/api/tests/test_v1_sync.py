@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 def _consent(tc: TestClient, headers: dict[str, str]) -> None:
     resp = tc.put(
         "/v1/me/consent",
-        json={"research": True, "keep_recordings": False},
+        json={"research": True},
         headers=headers,
     )
     assert resp.status_code == 204

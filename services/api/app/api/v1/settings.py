@@ -25,7 +25,6 @@ class LanguageSettings(BaseModel):
 
 class ConsentRequest(BaseModel):
     research: bool
-    keep_recordings: bool
 
 
 @router.get("/me/languages", response_model=LanguageSettings)
@@ -73,8 +72,7 @@ async def put_languages(
 
 @router.put("/me/consent", status_code=status.HTTP_204_NO_CONTENT)
 async def put_consent(body: ConsentRequest, user: CurrentUser, session: SessionDep) -> Response:
-    # keep_recordings：schema.sql 的 app_user 僅有 research_consent 欄位——
-    # 保存錄音同意的儲存位置為規格缺口（見 MR 說明），目前一律不保存錄音（NFR-09 預設）。
+    # 錄音一律評分後刪除（NFR-09）——不提供保存選項，故僅儲存研究參與同意。
     await session.execute(
         tables.app_user.update()
         .where(tables.app_user.c.user_id == user["user_id"])

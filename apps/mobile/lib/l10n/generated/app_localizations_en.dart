@@ -110,9 +110,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy';
 
   @override
-  String get settingsKeepRecordings => 'Keep recordings';
-
-  @override
   String get settingsResearch => 'Participate in learning research';
 
   @override

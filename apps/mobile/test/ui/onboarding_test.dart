@@ -34,7 +34,6 @@ class _FakeApi implements NonlyphonyApi {
   @override
   Future<void> putConsent({
     required bool research,
-    bool keepRecordings = false,
     required String token,
   }) async {
     consents.add(research);

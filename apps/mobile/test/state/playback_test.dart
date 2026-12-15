@@ -2,11 +2,14 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nonlyphony/api/nonlyphony_api.dart';
 import 'package:nonlyphony/audio/audio_sink.dart';
+import 'package:nonlyphony/audio/device_speech.dart';
+import 'package:nonlyphony/audio/local_audio.dart';
 import 'package:nonlyphony/state/playback.dart';
 import 'package:nonlyphony/state/session.dart';
 import 'package:nonlyphony/ui/language_card.dart';
@@ -47,6 +50,25 @@ class _FakeApi implements NonlyphonyApi {
 
   @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeDeviceTts implements DeviceTts {
+  _FakeDeviceTts({this.availableLangs = const {'zh-Hant'}});
+
+  final Set<String> availableLangs;
+  final synthesizeCalls = <(String, String)>[];
+
+  @override
+  Future<bool> isLanguageAvailable(String lang) async => availableLangs.contains(lang);
+
+  @override
+  Future<Uri?> synthesizeToFile(String text, String lang, String outPath) async {
+    synthesizeCalls.add((lang, outPath));
+    final f = File(outPath);
+    await f.parent.create(recursive: true);
+    await f.writeAsBytes([1, 2, 3], flush: true);
+    return f.uri;
+  }
 }
 
 VariantView _view(String lang, String id, {bool isSource = false}) => VariantView(
@@ -121,9 +143,72 @@ void main() {
     );
   });
 
-  test('FR-13.AC-2：無原文 variant 時交錯退回依序（規格缺口，見任務紀錄）', () async {
+  test('FR-13.AC-2：未提供輸入句時交錯退回依序（無母語段可合成）', () async {
     controller().setMode(HarmonyMode.interleaved);
     await controller().playHarmony([_view('ja', 'v-ja'), _view('en', 'v-en')]);
+    expect(
+      sink.plays.map((p) => p.url.toString()).toList(),
+      ['https://s3.test/audio-v-ja.mp3', 'https://s3.test/audio-v-en.mp3'],
+    );
+  });
+
+  test('ADR-012：輸入非目標語言時母語段以裝置端 TTS 合成交錯', () async {
+    final tmp = await Directory.systemTemp.createTemp('nonlyphony-src-');
+    addTearDown(() async {
+      if (await tmp.exists()) await tmp.delete(recursive: true);
+    });
+    final tts = _FakeDeviceTts(); // 裝置已安裝 zh-Hant 語音
+    final srcContainer = ProviderContainer(
+      overrides: [
+        audioSinkProvider.overrideWithValue(sink),
+        apiProvider.overrideWithValue(api),
+        tokenProvider.overrideWith((ref) async => 'tok'),
+        localAudioProvider.overrideWithValue(LocalAudioStore(tmp)),
+        deviceTtsProvider.overrideWithValue(tts),
+        playbackProvider.overrideWith(() => PlaybackController(gap: Duration.zero)),
+      ],
+    );
+    addTearDown(srcContainer.dispose);
+    final src = srcContainer.read(playbackProvider.notifier);
+    src.setMode(HarmonyMode.interleaved);
+    await src.playHarmony(
+      [_view('ja', 'v-ja'), _view('en', 'v-en')],
+      sourceText: '你好世界',
+      sourceLang: 'zh-Hant',
+    );
+    final urls = sink.plays.map((p) => p.url.toString()).toList();
+    expect(urls.length, 4); // 母語 → ja → 母語 → en
+    expect(urls[0].startsWith('file://'), isTrue, reason: '母語段是裝置合成檔');
+    expect(urls[1], 'https://s3.test/audio-v-ja.mp3');
+    expect(urls[2], urls[0], reason: '同一母語段重播用快取');
+    expect(urls[3], 'https://s3.test/audio-v-en.mp3');
+    expect(tts.synthesizeCalls.length, 1, reason: '只合成一次，其後用快取');
+    expect(tts.synthesizeCalls.single.$1, 'zh-Hant');
+  });
+
+  test('ADR-012：裝置未裝該語言語音包 → 母語段靜默略過，目標照常', () async {
+    final tmp = await Directory.systemTemp.createTemp('nonlyphony-src2-');
+    addTearDown(() async {
+      if (await tmp.exists()) await tmp.delete(recursive: true);
+    });
+    final srcContainer = ProviderContainer(
+      overrides: [
+        audioSinkProvider.overrideWithValue(sink),
+        apiProvider.overrideWithValue(api),
+        tokenProvider.overrideWith((ref) async => 'tok'),
+        localAudioProvider.overrideWithValue(LocalAudioStore(tmp)),
+        deviceTtsProvider.overrideWithValue(_FakeDeviceTts(availableLangs: {})),
+        playbackProvider.overrideWith(() => PlaybackController(gap: Duration.zero)),
+      ],
+    );
+    addTearDown(srcContainer.dispose);
+    final src = srcContainer.read(playbackProvider.notifier);
+    src.setMode(HarmonyMode.interleaved);
+    await src.playHarmony(
+      [_view('ja', 'v-ja'), _view('en', 'v-en')],
+      sourceText: '你好世界',
+      sourceLang: 'zh-Hant',
+    );
     expect(
       sink.plays.map((p) => p.url.toString()).toList(),
       ['https://s3.test/audio-v-ja.mp3', 'https://s3.test/audio-v-en.mp3'],

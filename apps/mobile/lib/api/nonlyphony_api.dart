@@ -328,16 +328,15 @@ class NonlyphonyApi {
         .toList();
   }
 
-  /// FR-24：研究參與同意（keep_recordings 為規格缺口，暫一律 false）
+  /// FR-24：研究參與同意（錄音一律評分後刪除——NFR-09 不提供保存選項）
   Future<void> putConsent({
     required bool research,
-    bool keepRecordings = false,
     required String token,
   }) async {
     final resp = await _client.put(
       Uri.parse('$baseUrl/me/consent'),
       headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-      body: jsonEncode({'research': research, 'keep_recordings': keepRecordings}),
+      body: jsonEncode({'research': research}),
     );
     if (resp.statusCode != 204) {
       throw ApiException(resp.statusCode, 'consent failed');

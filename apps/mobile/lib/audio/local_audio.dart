@@ -99,6 +99,36 @@ class AudioResolver {
     }
     return store.uriFor(variantId);
   }
+
+  /// FR-13.AC-2（ADR-012）：交錯模式的母語段——輸入語言非目標語言時原文
+  /// 無 variant、無伺服器音檔，改以裝置端 TTS 合成並快取（同一句重播免再合成）。
+  /// 裝置未安裝該語言語音包 → null（該段靜默略過）。
+  Future<Uri?> resolveSource(String text, String lang) async {
+    if (text.isEmpty) return null;
+    final store = _ref.read(localAudioProvider);
+    if (!store.isEnabled) return null;
+    final key = 'src-${_sourceKey(text, lang)}';
+    final cached = store.uriFor(key);
+    if (cached != null) return cached;
+    final tts = _ref.read(deviceTtsProvider);
+    try {
+      if (!await tts.isLanguageAvailable(lang)) return null;
+      await tts.synthesizeToFile(text, lang, store.fileFor(key).path);
+    } on Exception {
+      return null;
+    }
+    return store.uriFor(key);
+  }
+
+  /// 裝置合成快取鍵："lang|text" 的 FNV-1a 雜湊（檔名安全、定長）
+  static String _sourceKey(String text, String lang) {
+    var h = 0xcbf29ce484222325;
+    for (final c in '$lang|$text'.codeUnits) {
+      h ^= c;
+      h = (h * 0x100000001b3) & 0x7fffffffffffffff;
+    }
+    return h.toRadixString(16);
+  }
 }
 
 final audioResolverProvider = Provider<AudioResolver>(AudioResolver.new);

@@ -34,15 +34,15 @@
 
 | 缺口 | 現況 | 需要的決定 |
 | --- | --- | --- |
-| `PUT /v1/me/consent` 的 `keep_recordings` 無 DB 欄位 | 一律評分後刪除（`audio_kept=false`，NFR-09 預設） | 是否於 `app_user` 加欄位 |
-| FR-13.AC-2 交錯播放的「母語」段 | 輸入語言＝目標之一才有原文卡可交錯，否則退回依序 | 是否新增 phrase 層級 TTS 端點（zh-Hant/en 輸入非目標語言時無音可播）——屬 openapi 契約變更 |
+| ~~`PUT /v1/me/consent` 的 `keep_recordings` 無 DB 欄位~~ | **已決策結案（ADR-011，2026-12-15）**：自契約移除，錄音一律評分後刪除 | 無 |
+| ~~FR-13.AC-2 交錯播放的「母語」段~~ | **已決策結案（ADR-012，2026-12-15）**：母語段以裝置端 TTS 合成，不新增 phrase 端點 | 無 |
 
 （原第三列「混淆點規則後台維護」已於 T2.12 落地——`/v1/admin/confusion-rules` CRUD 端點（`services/api`，`test_v1_admin.py` 覆蓋）與後台 `RulesPanel` UI 皆已實作，openapi 契約同步，不再列為缺口。）
 
 ## 5. 已知延後項
 
 - ~~**App material_ui 遷移**~~ **已完成（2026-12-15）**：Radio API 遷移 `RadioGroup`、11 項一般 lint、33 項 `flutter/material.dart` → `material_ui` import 替換（32 檔，l10n 生成檔隨 gen-l10n 再生一致）全部落地，flutter analyze **0 issue**；`material_ui` ^1.14.0（BSD-3-Clause）已記入 `THIRD_PARTY_LICENSES.md`。
-- **效能 NFR（NFR-01～03）**：需 GPU 模型模式實測（依賴 T0.14）。
+- ~~**效能 NFR（NFR-01～03）**~~ **已決策結案（ADR-013，2026-12-15）**：CPU 自架為正式支援，以 `deploy-smoke` 雲端實測結案；GPU 模式（T0.14）降級為未來選項。
 
 ## 6. 環境備忘
 

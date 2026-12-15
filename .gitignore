@@ -36,3 +36,4 @@ Thumbs.db
 
 # OpenAPI 產生器中繼資料
 packages/api-client/**/.openapi-generator/
+.tools/

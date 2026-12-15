@@ -16,6 +16,5 @@
 
 export interface MeConsentPutRequest {
     'research'?: boolean;
-    'keep_recordings'?: boolean;
 }
 

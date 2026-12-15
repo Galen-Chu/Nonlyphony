@@ -59,13 +59,32 @@ class PlaybackController extends Notifier<PlaybackState> {
   /// FR-12.AC-1：單語播放
   Future<void> playOne(VariantView view) => _run([view]);
 
-  /// FR-13.AC-1/2：和聲播放——依序或交錯（原文／母語 → 目標1 → 母語 → 目標2…）
-  Future<void> playHarmony(List<VariantView> views) => _run(_harmonyOrder(views));
+  /// FR-13.AC-1/2：和聲播放——依序或交錯（原文／母語 → 目標1 → 母語 → 目標2…）。
+  /// sourceText/sourceLang（輸入句與輸入語言）：輸入語言非目標語言時原文無
+  /// variant，交錯模式以裝置端 TTS 合成母語段（ADR-012）。
+  Future<void> playHarmony(
+    List<VariantView> views, {
+    String? sourceText,
+    String? sourceLang,
+  }) =>
+      _run(_harmonyOrder(views, sourceText: sourceText, sourceLang: sourceLang));
 
-  List<VariantView> _harmonyOrder(List<VariantView> views) {
+  List<VariantView> _harmonyOrder(
+    List<VariantView> views, {
+    String? sourceText,
+    String? sourceLang,
+  }) {
     // 呼叫端以設定順序傳入（FR-13.AC-1：依使用者語言順序）
     final targets = views.where((v) => !v.isSource).toList();
-    final source = views.where((v) => v.isSource).firstOrNull;
+    var source = views.where((v) => v.isSource).firstOrNull;
+    if (state.mode == HarmonyMode.interleaved &&
+        source == null &&
+        sourceText != null &&
+        sourceText.isNotEmpty &&
+        sourceLang != null) {
+      // ADR-012：輸入語言非目標之一，沒有原文卡——以輸入句合成母語段
+      source = VariantView(lang: sourceLang, text: sourceText, isSource: true);
+    }
     if (state.mode != HarmonyMode.interleaved || source == null) {
       return targets;
     }
@@ -84,9 +103,11 @@ class PlaybackController extends Notifier<PlaybackState> {
     for (var i = 0; i < order.length; i++) {
       if (_runId != runId) return; // 已被 stop 或新的播放取代
       final view = order[i];
-      if (view.variantId == null) continue;
+      final playable = view.variantId != null ||
+          (view.isSource && (view.text?.isNotEmpty ?? false));
+      if (!playable) continue;
       state = state.copyWith(playingLang: view.lang);
-      final url = await _resolveUrl(view);
+      final url = await _resolveFor(view);
       if (_runId != runId) return;
       if (url == null) continue;
       try {
@@ -102,10 +123,20 @@ class PlaybackController extends Notifier<PlaybackState> {
   }
 
   /// T2.15：1.0x 優先用本機離線檔（AudioResolver），其餘語速走伺服器；
-  /// 離線後備由 T3.03 的裝置端合成處理
-  Future<Uri?> _resolveUrl(VariantView view) => ref
-      .read(audioResolverProvider)
-      .resolve(view.variantId!, speed: state.speed, text: view.text, lang: view.lang);
+  /// 離線後備由 T3.03 的裝置端合成處理。原文卡無 variant（輸入語言非目標）
+  /// 時走裝置端合成（ADR-012）。
+  Future<Uri?> _resolveFor(VariantView view) {
+    final resolver = ref.read(audioResolverProvider);
+    final id = view.variantId;
+    if (id != null) {
+      return resolver.resolve(id, speed: state.speed, text: view.text, lang: view.lang);
+    }
+    final text = view.text;
+    if (view.isSource && text != null && text.isNotEmpty) {
+      return resolver.resolveSource(text, view.lang);
+    }
+    return Future.value(null);
+  }
 }
 
 final audioSinkProvider = Provider<AudioSink>((ref) {

@@ -275,12 +275,6 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get settingsPrivacy;
 
-  /// No description provided for @settingsKeepRecordings.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep recordings'**
-  String get settingsKeepRecordings;
-
   /// No description provided for @settingsResearch.
   ///
   /// In en, this message translates to:

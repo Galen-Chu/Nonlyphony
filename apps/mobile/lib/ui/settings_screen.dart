@@ -86,12 +86,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           _header(context, l10n.settingsPrivacy),
-          SwitchListTile(
-            title: Text(l10n.settingsKeepRecordings),
-            subtitle: Text(l10n.machineGeneratedNotice),
-            value: settings.keepRecordings,
-            onChanged: notifier.setKeepRecordings,
-          ),
+          // NFR-09：錄音一律評分後刪除，不提供保存選項（keep_recordings 已自契約移除）
           SwitchListTile(
             title: Text(l10n.settingsResearch),
             value: settings.researchConsent,

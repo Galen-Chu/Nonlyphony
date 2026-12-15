@@ -32,7 +32,7 @@ export const SettingsApiAxiosParamCreator = function (configuration?: Configurat
     return {
         /**
          * 
-         * @summary 研究參與與錄音保存同意（FR-24、NFR-09）
+         * @summary 研究參與同意（FR-24；錄音一律評分後刪除——NFR-09 不提供保存選項）
          * @param {MeConsentPutRequest} meConsentPutRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -152,7 +152,7 @@ export const SettingsApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary 研究參與與錄音保存同意（FR-24、NFR-09）
+         * @summary 研究參與同意（FR-24；錄音一律評分後刪除——NFR-09 不提供保存選項）
          * @param {MeConsentPutRequest} meConsentPutRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -199,7 +199,7 @@ export const SettingsApiFactory = function (configuration?: Configuration, baseP
     return {
         /**
          * 
-         * @summary 研究參與與錄音保存同意（FR-24、NFR-09）
+         * @summary 研究參與同意（FR-24；錄音一律評分後刪除——NFR-09 不提供保存選項）
          * @param {MeConsentPutRequest} meConsentPutRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -235,7 +235,7 @@ export const SettingsApiFactory = function (configuration?: Configuration, baseP
 export class SettingsApi extends BaseAPI {
     /**
      * 
-     * @summary 研究參與與錄音保存同意（FR-24、NFR-09）
+     * @summary 研究參與同意（FR-24；錄音一律評分後刪除——NFR-09 不提供保存選項）
      * @param {MeConsentPutRequest} meConsentPutRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -36,7 +36,7 @@ def seeded_experiment(client: tuple[TestClient, FakeRedis]) -> None:
 def _set_consent(tc: TestClient, headers: dict[str, str], research: bool) -> None:
     resp = tc.put(
         "/v1/me/consent",
-        json={"research": research, "keep_recordings": False},
+        json={"research": research},
         headers=headers,
     )
     assert resp.status_code == 204
@@ -94,7 +94,7 @@ def test_assignment_distribution_covers_both_groups(
         headers = {"Authorization": f"Bearer {resp.json()['access_token']}"}
         tc.put(
             "/v1/me/consent",
-            json={"research": True, "keep_recordings": False},
+            json={"research": True},
             headers=headers,
         )
         a = tc.get("/v1/experiments/assignment", headers=headers)
@@ -108,7 +108,7 @@ def test_consent_persists_research_flag(
     auth_headers: dict[str, str],
     seeded_experiment: None,
 ) -> None:
-    """PUT /me/consent 更新 research_consent（keep_recordings 為規格缺口，暫不儲存）。"""
+    """PUT /me/consent 更新 research_consent（keep_recordings 已自契約移除——NFR-09 一律不保存）。"""
     tc, _ = client
     _set_consent(tc, auth_headers, research=True)
     resp = tc.get("/v1/experiments/assignment", headers=auth_headers)

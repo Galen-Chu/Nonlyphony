@@ -98,7 +98,7 @@ paths:
   /me/consent:
     put:
       tags: [settings]
-      summary: 研究參與與錄音保存同意（FR-24、NFR-09）
+      summary: 研究參與同意（FR-24；錄音一律評分後刪除——NFR-09 不提供保存選項）
       requestBody:
         required: true
         content:
@@ -107,7 +107,6 @@ paths:
               type: object
               properties:
                 research: { type: boolean }
-                keep_recordings: { type: boolean }
       responses:
         '204': { description: OK }
 

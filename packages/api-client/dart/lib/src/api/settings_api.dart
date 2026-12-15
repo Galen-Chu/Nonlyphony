@@ -20,7 +20,7 @@ class SettingsApi {
 
   const SettingsApi(this._dio, this._serializers);
 
-  /// 研究參與與錄音保存同意（FR-24、NFR-09）
+  /// 研究參與同意（FR-24；錄音一律評分後刪除——NFR-09 不提供保存選項）
   /// 
   ///
   /// Parameters:

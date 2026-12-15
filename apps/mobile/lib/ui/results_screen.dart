@@ -232,6 +232,9 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                         } else {
                           controller.playHarmony(
                             views.where((v) => v.status == VariantStatus.done).toList(),
+                            // ADR-012：輸入語言非目標之一時，母語段以裝置端 TTS 合成
+                            sourceText: widget.text,
+                            sourceLang: widget.sourceLang ?? _detectedLang,
                           );
                         }
                       },

@@ -108,9 +108,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPrivacy => '隱私';
 
   @override
-  String get settingsKeepRecordings => '保存錄音';
-
-  @override
   String get settingsResearch => '參與學習研究';
 
   @override

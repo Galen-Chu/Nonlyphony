@@ -76,7 +76,7 @@ Class | Method | HTTP request | Description
 *PhrasesApi* | [**variantsVariantIdReportsPost**](docs/PhrasesApi.md#variantsvariantidreportspost) | **POST** /variants/{variant_id}/reports | 回報翻譯錯誤（FR-08）
 *ServerApi* | [**languagesGet**](docs/ServerApi.md#languagesget) | **GET** /languages | 語言清單與語系資訊（FR-03）
 *ServerApi* | [**serverInfoGet**](docs/ServerApi.md#serverinfoget) | **GET** /server/info | 伺服器資訊（FR-26 切換伺服器時驗證）
-*SettingsApi* | [**meConsentPut**](docs/SettingsApi.md#meconsentput) | **PUT** /me/consent | 研究參與與錄音保存同意（FR-24、NFR-09）
+*SettingsApi* | [**meConsentPut**](docs/SettingsApi.md#meconsentput) | **PUT** /me/consent | 研究參與同意（FR-24；錄音一律評分後刪除——NFR-09 不提供保存選項）
 *SettingsApi* | [**meLanguagesGet**](docs/SettingsApi.md#melanguagesget) | **GET** /me/languages | 讀取母語與目標語言
 *SettingsApi* | [**meLanguagesPut**](docs/SettingsApi.md#melanguagesput) | **PUT** /me/languages | 更新母語與目標語言（FR-02）
 *TutorApi* | [**tutorAskPost**](docs/TutorApi.md#tutoraskpost) | **POST** /tutor/ask | AI 家教追問（FR-21），以 SSE 串流回答
