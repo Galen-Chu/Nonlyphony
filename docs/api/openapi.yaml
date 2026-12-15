@@ -242,7 +242,40 @@ paths:
                     phrase_id: { type: string, format: uuid }
                     source_text: { type: string }
                     topic: { type: string }
+                    origin: { type: string, enum: [official, community], description: official＝已校對；community＝社群貢獻（T3.04、ADR-014） }
                     variants: { type: array, items: { $ref: '#/components/schemas/PhraseVariant' } }
+
+  /community/contributions:
+    post:
+      tags: [community]
+      summary: 貢獻句子到社群句庫（T3.04；CC0——貢獻即以 CC0 1.0 釋出，ADR-014）
+      description: 句子以貢獻者母語提交（伺服器以 native_lang 為 source_lang），
+        進入待審佇列由 content_admin 審核；同一句（normalize 後）只收一次，
+        每日每使用者上限 20 筆。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source_text, cc0]
+              properties:
+                source_text: { type: string, minLength: 1, maxLength: 200 }
+                topic: { type: string, enum: [travel, work, daily] }
+                cc0: { type: boolean, enum: [true], description: 必須明確同意 CC0 1.0 公眾領域貢獻 }
+      responses:
+        '201':
+          description: 已建立（待審）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contribution_id: { type: string, format: uuid }
+                  status: { type: string, enum: [pending] }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
 
   /variants/{variant_id}/audio:
     get:
@@ -487,6 +520,58 @@ paths:
       responses:
         '201': { description: 已建立 }
         '403': { $ref: '#/components/responses/Error' }
+
+  /admin/community/contributions:
+    get:
+      tags: [admin]
+      summary: 社群句庫貢獻清單（T3.04、ADR-014；content_admin）
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, approved, rejected], default: pending }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CommunityContribution' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /admin/community/contributions/{contribution_id}:
+    patch:
+      tags: [admin]
+      summary: 審核社群貢獻（approve＝上架為 origin=community 句並機器翻譯六語；reject＝駁回）
+      parameters:
+        - name: contribution_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [approve, reject] }
+                note: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contribution_id: { type: string, format: uuid }
+                  status: { type: string, enum: [approved, rejected] }
+                  phrase_id: { type: string, format: uuid, nullable: true }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
 
   /admin/phrasebook/{phrase_id}:
     patch:
@@ -754,6 +839,19 @@ components:
             zh-Hant: { type: string }
             en: { type: string }
         enabled: { type: boolean }
+    CommunityContribution:
+      type: object
+      properties:
+        contribution_id: { type: string, format: uuid }
+        source_text: { type: string }
+        source_lang: { type: string }
+        topic: { type: [string, 'null'] }
+        status: { type: string, enum: [pending, approved, rejected] }
+        submitted_by: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        phrase_id: { type: [string, 'null'], format: uuid }
+        review_note: { type: [string, 'null'] }
+        reviewed_at: { type: [string, 'null'], format: date-time }
     AdminPhrasebookEntry:
       type: object
       properties:

@@ -407,8 +407,9 @@ async def phrasebook(
     langs: str,
     topic: str | None = None,
 ) -> list[dict[str, Any]]:
-    """FR-20：官方句庫（origin=official）——句子以使用者母語呈現（AC-1），
-    variants 帶 reviewed 供 App 標示「已校對」（AC-2）。"""
+    """FR-20：句庫（官方 origin=official＋社群 origin=community，T3.04）——句子以
+    使用者母語呈現（AC-1），variants 帶 reviewed 供 App 標示「已校對」（AC-2，
+    官方句）；社群句標示「社群貢獻」（未經人工校對）。"""
     lang_list = [s.strip() for s in langs.split(",") if s.strip()]
     if not lang_list:
         raise ApiError(422, "validation_error", "langs 不可為空。")
@@ -416,7 +417,7 @@ async def phrasebook(
         raise ApiError(422, "validation_error", "topic 須為 travel/work/daily。")
 
     stmt = select(tables.phrase).where(
-        tables.phrase.c.origin == "official",
+        tables.phrase.c.origin.in_(["official", "community"]),
         tables.phrase.c.source_lang == user["native_lang"],
         tables.phrase.c.active.is_(True),  # FR-23.AC-1：後台停用的句子不顯示
     )
@@ -462,6 +463,7 @@ async def phrasebook(
             "phrase_id": str(r["phrase_id"]),
             "source_text": r["source_text"],
             "topic": r["topic"],
+            "origin": r["origin"],  # official＝已校對；community＝社群貢獻（T3.04）
             "variants": variants_by_phrase.get(r["phrase_id"], []),
         }
         for r in rows

@@ -1,4 +1,6 @@
 export * from './admin-auth-token-post-request';
+export * from './admin-community-contributions-contribution-id-patch200-response';
+export * from './admin-community-contributions-contribution-id-patch-request';
 export * from './admin-health-get200-response-inner';
 export * from './admin-phrasebook-entry';
 export * from './admin-phrasebook-entry-variants-inner';
@@ -15,6 +17,9 @@ export * from './asr-post200-response';
 export * from './auth-anonymous-post-request';
 export * from './auth-login-post-request';
 export * from './card';
+export * from './community-contribution';
+export * from './community-contributions-post201-response';
+export * from './community-contributions-post-request';
 export * from './confusion-hit';
 export * from './confusion-rule';
 export * from './confusion-rule-explanation';

@@ -851,6 +851,78 @@ abstract class AppLocalizations {
   /// **'No sentences in this topic yet.'**
   String get phrasebookEmpty;
 
+  /// No description provided for @communityContribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute a sentence'**
+  String get communityContribute;
+
+  /// No description provided for @communityContributeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute to the community library'**
+  String get communityContributeTitle;
+
+  /// No description provided for @communityContributeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a sentence in your native language. After review it joins everyone\'s library and is machine-translated into all target languages.'**
+  String get communityContributeHint;
+
+  /// No description provided for @communityTopicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic (optional)'**
+  String get communityTopicLabel;
+
+  /// No description provided for @communityTopicNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No topic'**
+  String get communityTopicNone;
+
+  /// No description provided for @communityCc0.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to release this contribution under CC0 1.0 (public domain: no rights reserved; anyone may use and modify it freely).'**
+  String get communityCc0;
+
+  /// No description provided for @communitySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get communitySubmit;
+
+  /// No description provided for @communitySubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted — it will appear after review.'**
+  String get communitySubmitted;
+
+  /// No description provided for @communityDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the library, or already contributed.'**
+  String get communityDuplicate;
+
+  /// No description provided for @communityRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily contribution limit reached.'**
+  String get communityRateLimited;
+
+  /// No description provided for @communityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission failed. Please try again later.'**
+  String get communityFailed;
+
+  /// No description provided for @communityBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityBadge;
+
   /// No description provided for @phrasebookLoading.
   ///
   /// In en, this message translates to:

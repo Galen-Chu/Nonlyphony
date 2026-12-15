@@ -52,6 +52,8 @@ All URIs are relative to *https://api.nonlyphony.example/v1*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AdminApi* | [**adminAuthTokenPost**](docs/AdminApi.md#adminauthtokenpost) | **POST** /admin/auth/token | 管理員以管理碼取得 Token（自架部署用；FR-23）
+*AdminApi* | [**adminCommunityContributionsContributionIdPatch**](docs/AdminApi.md#admincommunitycontributionscontributionidpatch) | **PATCH** /admin/community/contributions/{contribution_id} | 審核社群貢獻（approve＝上架為 origin&#x3D;community 句並機器翻譯六語；reject＝駁回）
+*AdminApi* | [**adminCommunityContributionsGet**](docs/AdminApi.md#admincommunitycontributionsget) | **GET** /admin/community/contributions | 社群句庫貢獻清單（T3.04、ADR-014；content_admin）
 *AdminApi* | [**adminConfusionRulesGet**](docs/AdminApi.md#adminconfusionrulesget) | **GET** /admin/confusion-rules | 混淆點規則清單（FR-23）
 *AdminApi* | [**adminConfusionRulesPost**](docs/AdminApi.md#adminconfusionrulespost) | **POST** /admin/confusion-rules | 新增規則
 *AdminApi* | [**adminConfusionRulesRuleIdPatch**](docs/AdminApi.md#adminconfusionrulesruleidpatch) | **PATCH** /admin/confusion-rules/{rule_id} | 編輯或停用規則
@@ -67,6 +69,7 @@ Class | Method | HTTP request | Description
 *AuthApi* | [**authAnonymousPost**](docs/AuthApi.md#authanonymouspost) | **POST** /auth/anonymous | 以裝置匿名 ID 取得訪客 Token
 *AuthApi* | [**authLoginPost**](docs/AuthApi.md#authloginpost) | **POST** /auth/login | 登入（FR-01，選用）。訪客 Token 一併送出時，伺服器合併訪客資料
 *AuthApi* | [**meDelete**](docs/AuthApi.md#medelete) | **DELETE** /me | 刪除帳號（30 天內完全刪除伺服器端個人資料）
+*CommunityApi* | [**communityContributionsPost**](docs/CommunityApi.md#communitycontributionspost) | **POST** /community/contributions | 貢獻句子到社群句庫（T3.04；CC0——貢獻即以 CC0 1.0 釋出，ADR-014）
 *ExperimentsApi* | [**experimentsAssignmentGet**](docs/ExperimentsApi.md#experimentsassignmentget) | **GET** /experiments/assignment | 取得 A/B 分組（FR-24）。未同意研究參與回傳 204
 *LearningApi* | [**syncPost**](docs/LearningApi.md#syncpost) | **POST** /sync | 同步句卡與複習紀錄（FR-01 登入者；FR-24 A/B 參與者上傳假名化紀錄）
 *PhrasesApi* | [**phrasebookGet**](docs/PhrasesApi.md#phrasebookget) | **GET** /phrasebook | 官方主題句庫（FR-20）
@@ -88,6 +91,8 @@ Class | Method | HTTP request | Description
 ### Documentation For Models
 
  - [AdminAuthTokenPostRequest](docs/AdminAuthTokenPostRequest.md)
+ - [AdminCommunityContributionsContributionIdPatch200Response](docs/AdminCommunityContributionsContributionIdPatch200Response.md)
+ - [AdminCommunityContributionsContributionIdPatchRequest](docs/AdminCommunityContributionsContributionIdPatchRequest.md)
  - [AdminHealthGet200ResponseInner](docs/AdminHealthGet200ResponseInner.md)
  - [AdminPhrasebookEntry](docs/AdminPhrasebookEntry.md)
  - [AdminPhrasebookEntryVariantsInner](docs/AdminPhrasebookEntryVariantsInner.md)
@@ -104,6 +109,9 @@ Class | Method | HTTP request | Description
  - [AuthAnonymousPostRequest](docs/AuthAnonymousPostRequest.md)
  - [AuthLoginPostRequest](docs/AuthLoginPostRequest.md)
  - [Card](docs/Card.md)
+ - [CommunityContribution](docs/CommunityContribution.md)
+ - [CommunityContributionsPost201Response](docs/CommunityContributionsPost201Response.md)
+ - [CommunityContributionsPostRequest](docs/CommunityContributionsPostRequest.md)
  - [ConfusionHit](docs/ConfusionHit.md)
  - [ConfusionRule](docs/ConfusionRule.md)
  - [ConfusionRuleExplanation](docs/ConfusionRuleExplanation.md)

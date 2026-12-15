@@ -16,6 +16,7 @@ part 'phrasebook_get200_response_inner.g.dart';
 /// * [phraseId] 
 /// * [sourceText] 
 /// * [topic] 
+/// * [origin] - official＝已校對；community＝社群貢獻（T3.04、ADR-014）
 /// * [variants] 
 @BuiltValue()
 abstract class PhrasebookGet200ResponseInner implements Built<PhrasebookGet200ResponseInner, PhrasebookGet200ResponseInnerBuilder> {
@@ -27,6 +28,11 @@ abstract class PhrasebookGet200ResponseInner implements Built<PhrasebookGet200Re
 
   @BuiltValueField(wireName: r'topic')
   String? get topic;
+
+  /// official＝已校對；community＝社群貢獻（T3.04、ADR-014）
+  @BuiltValueField(wireName: r'origin')
+  PhrasebookGet200ResponseInnerOriginEnum? get origin;
+  // enum originEnum {  official,  community,  };
 
   @BuiltValueField(wireName: r'variants')
   BuiltList<PhraseVariant>? get variants;
@@ -73,6 +79,13 @@ class _$PhrasebookGet200ResponseInnerSerializer implements PrimitiveSerializer<P
       yield serializers.serialize(
         object.topic,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.origin != null) {
+      yield r'origin';
+      yield serializers.serialize(
+        object.origin,
+        specifiedType: const FullType(PhrasebookGet200ResponseInnerOriginEnum),
       );
     }
     if (object.variants != null) {
@@ -129,6 +142,14 @@ class _$PhrasebookGet200ResponseInnerSerializer implements PrimitiveSerializer<P
           if (valueDes == null) continue;
           result.topic = valueDes;
           break;
+        case r'origin':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(PhrasebookGet200ResponseInnerOriginEnum),
+          ) as PhrasebookGet200ResponseInnerOriginEnum?;
+          if (valueDes == null) continue;
+          result.origin = valueDes;
+          break;
         case r'variants':
           final valueDes = serializers.deserialize(
             value,
@@ -166,4 +187,20 @@ class _$PhrasebookGet200ResponseInnerSerializer implements PrimitiveSerializer<P
   }
 }
 
+
+/// official＝已校對；community＝社群貢獻（T3.04、ADR-014）
+class PhrasebookGet200ResponseInnerOriginEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'official')
+  static const PhrasebookGet200ResponseInnerOriginEnum official = _$phrasebookGet200ResponseInnerOriginEnum_official;
+  @BuiltValueEnumConst(wireName: r'community')
+  static const PhrasebookGet200ResponseInnerOriginEnum community = _$phrasebookGet200ResponseInnerOriginEnum_community;
+
+  static Serializer<PhrasebookGet200ResponseInnerOriginEnum> get serializer => _$phrasebookGet200ResponseInnerOriginEnumSerializer;
+
+  const PhrasebookGet200ResponseInnerOriginEnum._(String name): super(name);
+
+  static BuiltSet<PhrasebookGet200ResponseInnerOriginEnum> get values => _$phrasebookGet200ResponseInnerOriginEnumValues;
+  static PhrasebookGet200ResponseInnerOriginEnum valueOf(String name) => _$phrasebookGet200ResponseInnerOriginEnumValueOf(name);
+}
 

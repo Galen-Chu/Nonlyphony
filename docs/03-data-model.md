@@ -44,6 +44,7 @@ erDiagram
 - 新增 `variant_audio`（多語速快取）、`experiment_assignment`、`usage_daily`、`app_user.role`、`app_user.research_consent`。
 - T2.12（FR-23）新增 `app_setting`（鍵值表，無關聯邊）：`admin.daily_limits` 與 `admin.implementations` 兩個鍵保存後台可調整的每日上限與模型實作順序（DB 覆寫優先於環境變數）；`phrase.active`（預設 true）供後台停用官方句庫句子。
 - 2026-12-15（ADR-011）：`PUT /v1/me/consent` 移除 `keep_recordings`——錄音一律評分後刪除，`app_user` 不新增保存同意欄位。
+- 2026-12-15（T3.04、ADR-014）：`phrase.origin` 加入 `community`；新增 `community_contribution`（貢獻審核表：狀態 pending/approved/rejected、CC0 同意時間戳、審核者與備註、核可後連結建立的 `phrase_id`；`UNIQUE(text_hash)` 同句只收一次貢獻）。遷移 `0003`。
 - `phrase_variant.is_source` 對應 FR-04.AC-4（輸入語言即目標語言時標示「原文」）。
 - `review_log.is_delayed_test` 標記 A/B 7 日延遲測驗的作答。
 

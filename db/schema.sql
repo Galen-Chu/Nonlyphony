@@ -46,8 +46,9 @@ CREATE TABLE phrase (
     source_lang        TEXT NOT NULL,                 -- 可為任何語言，不必在 language 表
     lang_confidence    REAL,
     text_hash          TEXT NOT NULL,                 -- sha256(normalize(source_text) || source_lang)
-    origin             TEXT NOT NULL DEFAULT 'user' CHECK (origin IN ('user','official')),
-    topic              TEXT,                          -- 官方句庫主題：travel, work, daily
+    origin             TEXT NOT NULL DEFAULT 'user',
+    CHECK (origin IN ('user','official','community')), -- community＝社群貢獻（T3.04，CC0）
+    topic              TEXT,                          -- 句庫主題：travel, work, daily
     active             BOOLEAN NOT NULL DEFAULT TRUE, -- 停用後 App 端句庫不再顯示（FR-23）
     created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (text_hash, origin)
@@ -70,6 +71,23 @@ CREATE TABLE phrase_variant (
 );
 CREATE UNIQUE INDEX uq_variant_current
     ON phrase_variant (phrase_id, lang_code, register) WHERE superseded_by IS NULL;
+
+CREATE TABLE community_contribution (
+    contribution_id  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    source_text      TEXT NOT NULL CHECK (char_length(source_text) BETWEEN 1 AND 200),
+    source_lang      TEXT NOT NULL,                   -- 貢獻者母語（句庫以母語呈現，FR-20）
+    text_hash        TEXT NOT NULL,                   -- 同 phrase.text_hash 公式
+    topic            TEXT,                            -- travel, work, daily；NULL＝不指定
+    status           TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+    submitted_by     UUID NOT NULL REFERENCES app_user(user_id) ON DELETE CASCADE,
+    cc0_consented_at TIMESTAMPTZ NOT NULL,            -- 貢獻者同意 CC0 的時間戳（ADR-014）
+    phrase_id        UUID REFERENCES phrase(phrase_id), -- 審核通過後建立的社群句
+    reviewed_by      UUID REFERENCES app_user(user_id),
+    review_note      TEXT,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    reviewed_at      TIMESTAMPTZ,
+    UNIQUE (text_hash)                                -- 同一句只收一次貢獻
+);
 
 CREATE TABLE variant_audio (
     variant_id         UUID NOT NULL REFERENCES phrase_variant(variant_id) ON DELETE CASCADE,

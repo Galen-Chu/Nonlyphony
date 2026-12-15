@@ -16,6 +16,7 @@
 
 export * from './apis/admin-api';
 export * from './apis/auth-api';
+export * from './apis/community-api';
 export * from './apis/experiments-api';
 export * from './apis/learning-api';
 export * from './apis/phrases-api';

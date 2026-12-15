@@ -134,6 +134,12 @@
 - **AC-1** Given 句庫頁，Then 依主題（旅遊、職場、日常）列出句子，可一鍵加入收藏。
 - **AC-2** Given 官方句庫句子，Then 翻譯取用人工校對版本（`origin = official`），標示「已校對」。
 
+### FR-28 社群句庫貢獻 — P2（T3.04，ADR-014 CC0）
+- **AC-1** Given 貢獻對話框，When 未勾選 CC0 同意，Then 無法送出；API 對 `cc0` 非 `true` 回 `422`，並記錄同意時間戳。
+- **AC-2** Given 句子已在句庫（official／community）或已有人貢獻，Then 回 `409` 不重複建立；同一使用者每日上限 20 筆，超過回 `429`。
+- **AC-3** Given content_admin 審核，When 核可，Then 建立 `origin = community` 句子並自動以機器翻譯補齊六個目標語言 variants（單一語言失敗只略過）；When 駁回，Then 記錄備註且不建立句子；已審核者再審核回 `409`。
+- **AC-4** Given 句庫頁，Then 社群句與官方句並列，標示「社群貢獻」（未經人工校對），同樣可一鍵加入收藏。
+
 ---
 
 ## M6 AI 家教

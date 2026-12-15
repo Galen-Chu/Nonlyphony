@@ -24,6 +24,10 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { AdminAuthTokenPostRequest } from '../models';
 // @ts-ignore
+import type { AdminCommunityContributionsContributionIdPatch200Response } from '../models';
+// @ts-ignore
+import type { AdminCommunityContributionsContributionIdPatchRequest } from '../models';
+// @ts-ignore
 import type { AdminHealthGet200ResponseInner } from '../models';
 // @ts-ignore
 import type { AdminPhrasebookEntry } from '../models';
@@ -37,6 +41,8 @@ import type { AdminReport } from '../models';
 import type { AdminReportsReportIdPatchRequest } from '../models';
 // @ts-ignore
 import type { AdminSettings } from '../models';
+// @ts-ignore
+import type { CommunityContribution } from '../models';
 // @ts-ignore
 import type { ConfusionRule } from '../models';
 // @ts-ignore
@@ -75,6 +81,88 @@ export const AdminApiAxiosParamCreator = function (configuration?: Configuration
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(adminAuthTokenPostRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 審核社群貢獻（approve＝上架為 origin=community 句並機器翻譯六語；reject＝駁回）
+         * @param {string} contributionId 
+         * @param {AdminCommunityContributionsContributionIdPatchRequest} adminCommunityContributionsContributionIdPatchRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminCommunityContributionsContributionIdPatch: async (contributionId: string, adminCommunityContributionsContributionIdPatchRequest: AdminCommunityContributionsContributionIdPatchRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'contributionId' is not null or undefined
+            assertParamExists('adminCommunityContributionsContributionIdPatch', 'contributionId', contributionId)
+            // verify required parameter 'adminCommunityContributionsContributionIdPatchRequest' is not null or undefined
+            assertParamExists('adminCommunityContributionsContributionIdPatch', 'adminCommunityContributionsContributionIdPatchRequest', adminCommunityContributionsContributionIdPatchRequest)
+            const localVarPath = `/admin/community/contributions/{contribution_id}`
+                .replace('{contribution_id}', encodeURIComponent(String(contributionId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(adminCommunityContributionsContributionIdPatchRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 社群句庫貢獻清單（T3.04、ADR-014；content_admin）
+         * @param {AdminCommunityContributionsGetStatusEnum} [status] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminCommunityContributionsGet: async (status?: AdminCommunityContributionsGetStatusEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/admin/community/contributions`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -569,6 +657,33 @@ export const AdminApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 審核社群貢獻（approve＝上架為 origin=community 句並機器翻譯六語；reject＝駁回）
+         * @param {string} contributionId 
+         * @param {AdminCommunityContributionsContributionIdPatchRequest} adminCommunityContributionsContributionIdPatchRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async adminCommunityContributionsContributionIdPatch(contributionId: string, adminCommunityContributionsContributionIdPatchRequest: AdminCommunityContributionsContributionIdPatchRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AdminCommunityContributionsContributionIdPatch200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminCommunityContributionsContributionIdPatch(contributionId, adminCommunityContributionsContributionIdPatchRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AdminApi.adminCommunityContributionsContributionIdPatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 社群句庫貢獻清單（T3.04、ADR-014；content_admin）
+         * @param {AdminCommunityContributionsGetStatusEnum} [status] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async adminCommunityContributionsGet(status?: AdminCommunityContributionsGetStatusEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<CommunityContribution>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminCommunityContributionsGet(status, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AdminApi.adminCommunityContributionsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 混淆點規則清單（FR-23）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -744,6 +859,27 @@ export const AdminApiFactory = function (configuration?: Configuration, basePath
         },
         /**
          * 
+         * @summary 審核社群貢獻（approve＝上架為 origin=community 句並機器翻譯六語；reject＝駁回）
+         * @param {string} contributionId 
+         * @param {AdminCommunityContributionsContributionIdPatchRequest} adminCommunityContributionsContributionIdPatchRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminCommunityContributionsContributionIdPatch(contributionId: string, adminCommunityContributionsContributionIdPatchRequest: AdminCommunityContributionsContributionIdPatchRequest, options?: RawAxiosRequestConfig): AxiosPromise<AdminCommunityContributionsContributionIdPatch200Response> {
+            return localVarFp.adminCommunityContributionsContributionIdPatch(contributionId, adminCommunityContributionsContributionIdPatchRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 社群句庫貢獻清單（T3.04、ADR-014；content_admin）
+         * @param {AdminCommunityContributionsGetStatusEnum} [status] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminCommunityContributionsGet(status?: AdminCommunityContributionsGetStatusEnum, options?: RawAxiosRequestConfig): AxiosPromise<Array<CommunityContribution>> {
+            return localVarFp.adminCommunityContributionsGet(status, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 混淆點規則清單（FR-23）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -882,6 +1018,29 @@ export class AdminApi extends BaseAPI {
 
     /**
      * 
+     * @summary 審核社群貢獻（approve＝上架為 origin=community 句並機器翻譯六語；reject＝駁回）
+     * @param {string} contributionId 
+     * @param {AdminCommunityContributionsContributionIdPatchRequest} adminCommunityContributionsContributionIdPatchRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public adminCommunityContributionsContributionIdPatch(contributionId: string, adminCommunityContributionsContributionIdPatchRequest: AdminCommunityContributionsContributionIdPatchRequest, options?: RawAxiosRequestConfig) {
+        return AdminApiFp(this.configuration).adminCommunityContributionsContributionIdPatch(contributionId, adminCommunityContributionsContributionIdPatchRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 社群句庫貢獻清單（T3.04、ADR-014；content_admin）
+     * @param {AdminCommunityContributionsGetStatusEnum} [status] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public adminCommunityContributionsGet(status?: AdminCommunityContributionsGetStatusEnum, options?: RawAxiosRequestConfig) {
+        return AdminApiFp(this.configuration).adminCommunityContributionsGet(status, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 混淆點規則清單（FR-23）
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1013,6 +1172,12 @@ export class AdminApi extends BaseAPI {
     }
 }
 
+export const AdminCommunityContributionsGetStatusEnum = {
+    Pending: 'pending',
+    Approved: 'approved',
+    Rejected: 'rejected',
+} as const;
+export type AdminCommunityContributionsGetStatusEnum = typeof AdminCommunityContributionsGetStatusEnum[keyof typeof AdminCommunityContributionsGetStatusEnum];
 export const AdminPhrasebookGetTopicEnum = {
     Travel: 'travel',
     Work: 'work',

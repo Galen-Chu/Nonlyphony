@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setToken } from "../src/api";
 import { makeT } from "../src/i18n";
+import { ContributionsPanel } from "../src/panels/ContributionsPanel";
 import { PhrasebookPanel } from "../src/panels/PhrasebookPanel";
 import { ReportsPanel } from "../src/panels/ReportsPanel";
 import { RulesPanel } from "../src/panels/RulesPanel";
@@ -102,6 +103,48 @@ describe("PhrasebookPanel", () => {
       const patch = calls.find((c) => c.method === "PATCH");
       expect(patch?.url).toContain("/admin/phrasebook/p-1");
       expect(patch?.body).toEqual({ active: false });
+    });
+  });
+});
+
+describe("ContributionsPanel", () => {
+  beforeEach(() => setToken("t"));
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("T3.04：列出待審貢獻；點上架 → PATCH approve", async () => {
+    const calls = mockFetch((url, method) => {
+      if (url.includes("/admin/community/contributions") && method === "GET") {
+        return {
+          status: 200,
+          body: [
+            {
+              contribution_id: "c-1",
+              source_text: "想學這句",
+              source_lang: "zh-Hant",
+              topic: null,
+              status: "pending",
+              submitted_by: "u-1",
+              created_at: "2026-12-15T00:00:00Z",
+              phrase_id: null,
+              review_note: null,
+              reviewed_at: null,
+            },
+          ],
+        };
+      }
+      return { status: 200, body: {} };
+    });
+    render(<ContributionsPanel t={t} />);
+    await waitFor(() => expect(screen.getByText("想學這句")).toBeTruthy());
+    expect(screen.getByText(/CC0 已同意/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "上架（自動翻譯六語）" }));
+    await waitFor(() => {
+      const patch = calls.find((c) => c.method === "PATCH");
+      expect(patch?.url).toContain("/admin/community/contributions/c-1");
+      expect(patch?.body).toEqual({ action: "approve" });
     });
   });
 });

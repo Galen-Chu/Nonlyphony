@@ -416,6 +416,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phrasebookEmpty => 'No sentences in this topic yet.';
 
   @override
+  String get communityContribute => 'Contribute a sentence';
+
+  @override
+  String get communityContributeTitle => 'Contribute to the community library';
+
+  @override
+  String get communityContributeHint =>
+      'Write a sentence in your native language. After review it joins everyone\'s library and is machine-translated into all target languages.';
+
+  @override
+  String get communityTopicLabel => 'Topic (optional)';
+
+  @override
+  String get communityTopicNone => 'No topic';
+
+  @override
+  String get communityCc0 =>
+      'I agree to release this contribution under CC0 1.0 (public domain: no rights reserved; anyone may use and modify it freely).';
+
+  @override
+  String get communitySubmit => 'Submit';
+
+  @override
+  String get communitySubmitted => 'Submitted — it will appear after review.';
+
+  @override
+  String get communityDuplicate =>
+      'Already in the library, or already contributed.';
+
+  @override
+  String get communityRateLimited => 'Daily contribution limit reached.';
+
+  @override
+  String get communityFailed => 'Submission failed. Please try again later.';
+
+  @override
+  String get communityBadge => 'Community';
+
+  @override
   String get phrasebookLoading => 'Loading…';
 
   @override

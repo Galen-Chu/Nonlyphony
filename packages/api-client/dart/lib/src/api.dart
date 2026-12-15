@@ -11,6 +11,7 @@ import 'package:nonlyphony_api/src/auth/bearer_auth.dart';
 import 'package:nonlyphony_api/src/auth/oauth.dart';
 import 'package:nonlyphony_api/src/api/admin_api.dart';
 import 'package:nonlyphony_api/src/api/auth_api.dart';
+import 'package:nonlyphony_api/src/api/community_api.dart';
 import 'package:nonlyphony_api/src/api/experiments_api.dart';
 import 'package:nonlyphony_api/src/api/learning_api.dart';
 import 'package:nonlyphony_api/src/api/phrases_api.dart';
@@ -123,6 +124,12 @@ class NonlyphonyApi {
   /// by doing that all interceptors will not be executed
   AuthApi getAuthApi() {
     return AuthApi(dio, serializers);
+  }
+
+  /// Get CommunityApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CommunityApi getCommunityApi() {
+    return CommunityApi(dio, serializers);
   }
 
   /// Get ExperimentsApi instance, base route and serializer can be overridden by a given but be careful,

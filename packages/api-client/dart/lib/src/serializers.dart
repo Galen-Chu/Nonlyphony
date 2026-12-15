@@ -15,6 +15,8 @@ import 'package:nonlyphony_api/src/date_serializer.dart';
 import 'package:nonlyphony_api/src/model/date.dart';
 
 import 'package:nonlyphony_api/src/model/admin_auth_token_post_request.dart';
+import 'package:nonlyphony_api/src/model/admin_community_contributions_contribution_id_patch200_response.dart';
+import 'package:nonlyphony_api/src/model/admin_community_contributions_contribution_id_patch_request.dart';
 import 'package:nonlyphony_api/src/model/admin_health_get200_response_inner.dart';
 import 'package:nonlyphony_api/src/model/admin_phrasebook_entry.dart';
 import 'package:nonlyphony_api/src/model/admin_phrasebook_entry_variants_inner.dart';
@@ -31,6 +33,9 @@ import 'package:nonlyphony_api/src/model/asr_post200_response.dart';
 import 'package:nonlyphony_api/src/model/auth_anonymous_post_request.dart';
 import 'package:nonlyphony_api/src/model/auth_login_post_request.dart';
 import 'package:nonlyphony_api/src/model/card.dart';
+import 'package:nonlyphony_api/src/model/community_contribution.dart';
+import 'package:nonlyphony_api/src/model/community_contributions_post201_response.dart';
+import 'package:nonlyphony_api/src/model/community_contributions_post_request.dart';
 import 'package:nonlyphony_api/src/model/confusion_hit.dart';
 import 'package:nonlyphony_api/src/model/confusion_rule.dart';
 import 'package:nonlyphony_api/src/model/confusion_rule_explanation.dart';
@@ -69,6 +74,8 @@ part 'serializers.g.dart';
 
 @SerializersFor([
   AdminAuthTokenPostRequest,
+  AdminCommunityContributionsContributionIdPatch200Response,
+  AdminCommunityContributionsContributionIdPatchRequest,
   AdminHealthGet200ResponseInner,
   AdminPhrasebookEntry,
   AdminPhrasebookEntryVariantsInner,
@@ -85,6 +92,9 @@ part 'serializers.g.dart';
   AuthAnonymousPostRequest,
   AuthLoginPostRequest,
   Card,
+  CommunityContribution,
+  CommunityContributionsPost201Response,
+  CommunityContributionsPostRequest,
   ConfusionHit,
   ConfusionRule,
   ConfusionRuleExplanation,
@@ -187,6 +197,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ConfusionHit)]),
         () => ListBuilder<ConfusionHit>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CommunityContribution)]),
+        () => ListBuilder<CommunityContribution>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(PronunciationResultWordsInner)]),

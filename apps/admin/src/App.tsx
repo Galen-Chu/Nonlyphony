@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { ApiError, adminApi, getToken, setToken } from "./api";
 import { makeT, type Lang } from "./i18n";
+import { ContributionsPanel } from "./panels/ContributionsPanel";
 import { PhrasebookPanel } from "./panels/PhrasebookPanel";
 import { RulesPanel } from "./panels/RulesPanel";
 import { ReportsPanel } from "./panels/ReportsPanel";
 import { SystemPanel } from "./panels/SystemPanel";
 
-type Tab = "phrasebook" | "rules" | "reports" | "system";
+type Tab = "phrasebook" | "community" | "rules" | "reports" | "system";
 
 export function App(): JSX.Element {
   const [lang, setLang] = useState<Lang>("zh-Hant");
@@ -61,6 +62,7 @@ export function App(): JSX.Element {
 
   const tabs: { key: Tab; label: string }[] = [
     { key: "phrasebook", label: t("tabPhrasebook") },
+    { key: "community", label: t("tabCommunity") },
     { key: "rules", label: t("tabRules") },
     { key: "reports", label: t("tabReports") },
     { key: "system", label: t("tabSystem") },
@@ -105,6 +107,7 @@ export function App(): JSX.Element {
         ))}
       </nav>
       {tab === "phrasebook" && <PhrasebookPanel t={t} />}
+      {tab === "community" && <ContributionsPanel t={t} />}
       {tab === "rules" && <RulesPanel t={t} />}
       {tab === "reports" && <ReportsPanel t={t} />}
       {tab === "system" && <SystemPanel t={t} />}

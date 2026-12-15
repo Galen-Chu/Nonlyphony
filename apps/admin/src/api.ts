@@ -78,6 +78,19 @@ export interface PhrasebookEntry {
   variants: PhrasebookVariant[];
 }
 
+export interface CommunityContribution {
+  contribution_id: string;
+  source_text: string;
+  source_lang: string;
+  topic: string | null;
+  status: string;
+  submitted_by: string;
+  created_at: string;
+  phrase_id: string | null;
+  review_note: string | null;
+  reviewed_at: string | null;
+}
+
 export interface AdminReport {
   report_id: string;
   variant_id: string;
@@ -150,6 +163,21 @@ export const adminApi = {
 
   listReports: (status: string) =>
     request<AdminReport[]>("GET", `/admin/reports?status=${status}`),
+
+  listContributions: (status: string) =>
+    request<CommunityContribution[]>(
+      "GET",
+      `/admin/community/contributions?status=${status}`,
+    ),
+  reviewContribution: (
+    contributionId: string,
+    body: { action: "approve" | "reject"; note?: string },
+  ) =>
+    request<{ contribution_id: string; status: string; phrase_id: string | null }>(
+      "PATCH",
+      `/admin/community/contributions/${contributionId}`,
+      body,
+    ),
   resolveReport: (reportId: string, patch: { status: string; corrected_text?: string }) =>
     request<{ report_id: string }>("PATCH", `/admin/reports/${reportId}`, patch),
 

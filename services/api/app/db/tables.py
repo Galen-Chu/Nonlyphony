@@ -103,6 +103,26 @@ variant_audio = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
 )
 
+community_contribution = Table(
+    "community_contribution",
+    metadata,
+    Column("contribution_id", Uuid, primary_key=True),
+    Column("source_text", Text, nullable=False),
+    Column("source_lang", Text, nullable=False),
+    Column("text_hash", Text, nullable=False),
+    Column("topic", Text),
+    Column("status", Text, nullable=False, server_default="pending"),
+    Column("submitted_by", Uuid, nullable=False),
+    Column(
+        "cc0_consented_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    ),
+    Column("phrase_id", Uuid),
+    Column("reviewed_by", Uuid),
+    Column("review_note", Text),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")),
+    Column("reviewed_at", DateTime(timezone=True)),
+)
+
 contrast_note = Table(
     "contrast_note",
     metadata,

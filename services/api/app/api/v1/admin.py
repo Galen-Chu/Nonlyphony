@@ -25,7 +25,7 @@ from sqlalchemy import Integer, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import CurrentUser, SessionDep, SettingsDep
+from app.api.deps import AdaptersDep, CurrentUser, SessionDep, SettingsDep
 from app.api.v1.phrases import text_hash
 from app.core.errors import ApiError
 from app.core.jwt import create_token
@@ -395,6 +395,147 @@ async def create_phrasebook_sentence(
     await _upsert_variants(session, phrase_id, req.variants)
     await session.commit()
     return {"phrase_id": str(phrase_id)}
+
+
+# ── 社群句庫貢獻審核（T3.04、ADR-014 CC0） ────────────────────────────────────
+
+
+class ContributionReview(BaseModel):
+    action: Literal["approve", "reject"]
+    note: str | None = None
+
+
+def _contribution_out(r: Any) -> dict[str, Any]:
+    return {
+        "contribution_id": str(r.contribution_id),
+        "source_text": r.source_text,
+        "source_lang": r.source_lang,
+        "topic": r.topic,
+        "status": r.status,
+        "submitted_by": str(r.submitted_by),
+        "created_at": r.created_at.isoformat(),
+        "phrase_id": str(r.phrase_id) if r.phrase_id is not None else None,
+        "review_note": r.review_note,
+        "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at is not None else None,
+    }
+
+
+@router.get("/admin/community/contributions")
+async def admin_list_contributions(
+    user: CurrentUser, session: SessionDep, status: str = "pending"
+) -> list[dict[str, Any]]:
+    _require_content(user)
+    if status not in {"pending", "approved", "rejected"}:
+        raise ApiError(422, "validation_error", "status 須為 pending/approved/rejected。")
+    rows = (
+        (
+            await session.execute(
+                select(tables.community_contribution)
+                .where(tables.community_contribution.c.status == status)
+                .order_by(tables.community_contribution.c.created_at)
+            )
+        )
+        .all()
+    )
+    return [_contribution_out(r) for r in rows]
+
+
+@router.patch("/admin/community/contributions/{contribution_id}")
+async def admin_review_contribution(
+    contribution_id: UUID,
+    body: ContributionReview,
+    user: CurrentUser,
+    session: SessionDep,
+    adapters: AdaptersDep,
+) -> dict[str, Any]:
+    _require_content(user)
+    row = (
+        await session.execute(
+            select(tables.community_contribution).where(
+                tables.community_contribution.c.contribution_id == contribution_id
+            )
+        )
+    ).first()
+    if row is None:
+        raise ApiError(404, "not_found", "貢獻不存在。")
+    if row.status != "pending":
+        raise ApiError(409, "already_reviewed", "此貢獻已審核完畢。")
+
+    phrase_id: UUID | None = None
+    if body.action == "approve":
+        phrase_id = await _publish_community_phrase(session, adapters, row)
+    await session.execute(
+        update(tables.community_contribution)
+        .where(tables.community_contribution.c.contribution_id == contribution_id)
+        .values(
+            status="approved" if body.action == "approve" else "rejected",
+            reviewed_by=user["user_id"],
+            review_note=body.note,
+            reviewed_at=func.now(),
+            phrase_id=phrase_id,
+        )
+    )
+    await session.commit()
+    return {
+        "contribution_id": str(contribution_id),
+        "status": "approved" if body.action == "approve" else "rejected",
+        "phrase_id": str(phrase_id) if phrase_id is not None else None,
+    }
+
+
+async def _publish_community_phrase(
+    session: AsyncSession, adapters: AdaptersDep, row: Any
+) -> UUID:
+    """審核通過：建立 origin='community' 的句子，並以機器翻譯補齊六個目標語言
+    variants（best-effort——單一語言失敗只略過該語言，不阻擋上架；缺少的譯文
+    之後可由後台以人工校對補上，FR-23.AC-1 同流程）。"""
+    from app.api.deps import get_redis_singleton
+    from app.api.v1.phrases import TranslateRequest, _get_or_create_variant, _translate_one
+    from app.api.v1.settings import TARGET_LANGS
+
+    await session.execute(
+        pg_insert(tables.phrase)
+        .values(
+            phrase_id=uuid4(),
+            source_text=row.source_text,
+            source_lang=row.source_lang,
+            text_hash=row.text_hash,
+            origin="community",
+            topic=row.topic,
+            active=True,
+        )
+        .on_conflict_do_nothing(index_elements=["text_hash", "origin"])
+    )
+    pid: UUID = (
+        await session.execute(
+            select(tables.phrase.c.phrase_id).where(
+                tables.phrase.c.text_hash == row.text_hash,
+                tables.phrase.c.origin == "community",
+            )
+        )
+    ).scalar_one()
+
+    redis = get_redis_singleton()
+    for tgt in TARGET_LANGS:
+        req = TranslateRequest(text=row.source_text, source_lang=row.source_lang, targets=[tgt])
+        try:
+            variant = await _translate_one(
+                adapters, redis, req, row.source_lang, tgt, row.source_text
+            )
+            await _get_or_create_variant(
+                session,
+                pid,
+                tgt,
+                req.register_,
+                variant["text"],
+                variant["provider"],
+                is_source=variant["is_source"],
+                romanization=variant["romanization"],
+                ipa=variant["ipa"],
+            )
+        except Exception:  # 單一語言翻譯失敗：略過，不阻擋上架
+            continue
+    return pid
 
 
 @router.patch("/admin/phrasebook/{phrase_id}")

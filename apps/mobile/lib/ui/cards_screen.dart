@@ -236,6 +236,37 @@ class _PhrasebookListState extends ConsumerState<_PhrasebookList> {
         status: VariantStatus.done,
       );
 
+  /// T3.04（ADR-014）：貢獻句子到社群句庫——母語一句＋選填主題＋CC0 明確同意。
+  /// 對話框自持 TextEditingController（退場動畫完成後才 dispose，見 _ContributeDialog）。
+  Future<void> _showContributeDialog() async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<({String text, String? topic})>(
+      context: context,
+      builder: (context) => const _ContributeDialog(),
+    );
+    if (result == null) return;
+    try {
+      final api = ref.read(apiProvider);
+      final token = await ref.read(tokenProvider.future);
+      await api.contributeCommunity(text: result.text, topic: result.topic, token: token);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.communitySubmitted)));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      final msg = switch (e.statusCode) {
+        409 => l10n.communityDuplicate,
+        429 => l10n.communityRateLimited,
+        _ => l10n.communityFailed,
+      };
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } on Exception {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.communityFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -283,6 +314,17 @@ class _PhrasebookListState extends ConsumerState<_PhrasebookList> {
             ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.xs, Spacing.lg, 0),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.tonalIcon(
+              onPressed: _showContributeDialog,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.communityContribute),
+            ),
+          ),
+        ),
         if (entries == null)
           Padding(
             padding: const EdgeInsets.all(Spacing.lg),
@@ -306,6 +348,97 @@ class _PhrasebookListState extends ConsumerState<_PhrasebookList> {
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// T3.04 貢獻對話框：StatefulWidget 自持 controller——退場動畫完成後才 dispose
+///（showDialog 的 future 在 pop 當下就完成，動畫中的 TextField 仍需要 controller）。
+class _ContributeDialog extends StatefulWidget {
+  const _ContributeDialog();
+
+  @override
+  State<_ContributeDialog> createState() => _ContributeDialogState();
+}
+
+class _ContributeDialogState extends State<_ContributeDialog> {
+  final _controller = TextEditingController();
+  String _topic = 'daily'; // 預設日常；可改選「不指定」（null）
+  bool _topicNull = false;
+  bool _cc0 = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.communityContributeTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.communityContributeHint, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: Spacing.md),
+            TextField(
+              controller: _controller,
+              maxLength: 200,
+              minLines: 1,
+              maxLines: 3,
+              onChanged: (_) => setState(() {}), // 空白與否影響送出鈕
+              decoration: InputDecoration(labelText: l10n.communityContribute),
+            ),
+            const SizedBox(height: Spacing.sm),
+            Text(l10n.communityTopicLabel, style: Theme.of(context).textTheme.labelSmall),
+            Wrap(
+              spacing: Spacing.sm,
+              children: [
+                for (final (t, label) in [
+                  (null, l10n.communityTopicNone),
+                  ('travel', l10n.phrasebookTopicTravel),
+                  ('work', l10n.phrasebookTopicWork),
+                  ('daily', l10n.phrasebookTopicDaily),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _topicNull ? t == null : t == _topic,
+                    onSelected: (_) => setState(() {
+                      _topicNull = t == null;
+                      if (t != null) _topic = t;
+                    }),
+                  ),
+              ],
+            ),
+            CheckboxListTile(
+              value: _cc0,
+              onChanged: (v) => setState(() => _cc0 = v ?? false),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.communityCc0, style: Theme.of(context).textTheme.bodySmall),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: _cc0 && _controller.text.trim().isNotEmpty
+              ? () => Navigator.pop(
+                    context,
+                    (text: _controller.text.trim(), topic: _topicNull ? null : _topic),
+                  )
+              : null,
+          child: Text(l10n.communitySubmit),
+        ),
       ],
     );
   }
@@ -342,7 +475,15 @@ class _PhrasebookRow extends StatelessWidget {
         title: Text(entry.sourceText, style: theme.textTheme.bodyLarge),
         subtitle: Row(
           children: [
-            Text(entry.topic, style: theme.textTheme.labelSmall),
+            if (entry.topic != null) ...[
+              Text(entry.topic!, style: theme.textTheme.labelSmall),
+              const SizedBox(width: Spacing.sm),
+            ],
+            // FR-20.AC-2：官方句標示「已校對」；T3.04：社群句標示「社群貢獻」
+            Text(
+              entry.origin == 'community' ? l10n.communityBadge : l10n.reviewedBadge,
+              style: theme.textTheme.labelSmall,
+            ),
             const SizedBox(width: Spacing.sm),
             for (final v in entry.variants.take(4)) ...[
               LangBadge(style: langStyleOf(v.lang)),

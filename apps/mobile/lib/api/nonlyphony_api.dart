@@ -273,6 +273,23 @@ class NonlyphonyApi {
     return ServerInfo.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
   }
 
+  /// T3.04（ADR-014）：貢獻句子到社群句庫——CC0 明確同意後提交，待審。
+  /// 409＝已在句庫或已有人貢獻；429＝每日上限；422＝未勾 CC0。
+  Future<void> contributeCommunity({
+    required String text,
+    String? topic,
+    required String token,
+  }) async {
+    final resp = await _client.post(
+      Uri.parse('$baseUrl/community/contributions'),
+      headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+      body: jsonEncode({'source_text': text, 'topic': ?topic, 'cc0': true}),
+    );
+    if (resp.statusCode != 201) {
+      throw ApiException(resp.statusCode, 'contribute failed');
+    }
+  }
+
   /// FR-20：官方主題句庫（句子以母語呈現；variants 為使用者目標語言）
   Future<List<PhrasebookEntry>> getPhrasebook({
     String? topic,
@@ -510,12 +527,14 @@ class PhrasebookEntry {
     required this.sourceText,
     required this.topic,
     required this.variants,
+    this.origin = 'official',
   });
 
   factory PhrasebookEntry.fromJson(Map<String, dynamic> j) => PhrasebookEntry(
         phraseId: j['phrase_id'] as String,
         sourceText: j['source_text'] as String,
-        topic: j['topic'] as String,
+        topic: j['topic'] as String?,
+        origin: j['origin'] as String? ?? 'official',
         variants: (j['variants'] as List)
             .map((v) => PhrasebookVariant.fromJson(v as Map<String, dynamic>))
             .toList(),
@@ -523,7 +542,8 @@ class PhrasebookEntry {
 
   final String phraseId;
   final String sourceText;
-  final String topic; // travel | work | daily
+  final String? topic; // travel | work | daily；null＝不指定（社群貢獻可不選）
+  final String origin; // official＝已校對；community＝社群貢獻（T3.04）
   final List<PhrasebookVariant> variants;
 }
 

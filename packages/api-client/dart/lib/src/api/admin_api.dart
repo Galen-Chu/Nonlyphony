@@ -11,6 +11,8 @@ import 'package:dio/dio.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:nonlyphony_api/src/api_util.dart';
 import 'package:nonlyphony_api/src/model/admin_auth_token_post_request.dart';
+import 'package:nonlyphony_api/src/model/admin_community_contributions_contribution_id_patch200_response.dart';
+import 'package:nonlyphony_api/src/model/admin_community_contributions_contribution_id_patch_request.dart';
 import 'package:nonlyphony_api/src/model/admin_health_get200_response_inner.dart';
 import 'package:nonlyphony_api/src/model/admin_phrasebook_entry.dart';
 import 'package:nonlyphony_api/src/model/admin_phrasebook_phrase_id_patch_request.dart';
@@ -18,6 +20,7 @@ import 'package:nonlyphony_api/src/model/admin_phrasebook_post_request.dart';
 import 'package:nonlyphony_api/src/model/admin_report.dart';
 import 'package:nonlyphony_api/src/model/admin_reports_report_id_patch_request.dart';
 import 'package:nonlyphony_api/src/model/admin_settings.dart';
+import 'package:nonlyphony_api/src/model/community_contribution.dart';
 import 'package:nonlyphony_api/src/model/confusion_rule.dart';
 import 'package:nonlyphony_api/src/model/error.dart';
 import 'package:nonlyphony_api/src/model/token_response.dart';
@@ -114,6 +117,195 @@ class AdminApi {
     }
 
     return Response<TokenResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 審核社群貢獻（approve＝上架為 origin&#x3D;community 句並機器翻譯六語；reject＝駁回）
+  /// 
+  ///
+  /// Parameters:
+  /// * [contributionId] 
+  /// * [adminCommunityContributionsContributionIdPatchRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AdminCommunityContributionsContributionIdPatch200Response] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AdminCommunityContributionsContributionIdPatch200Response>> adminCommunityContributionsContributionIdPatch({ 
+    required String contributionId,
+    required AdminCommunityContributionsContributionIdPatchRequest adminCommunityContributionsContributionIdPatchRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/community/contributions/{contribution_id}'.replaceAll('{' r'contribution_id' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, contributionId, const FullType(String)).toString()),);
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(AdminCommunityContributionsContributionIdPatchRequest);
+      _bodyData = _serializers.serialize(adminCommunityContributionsContributionIdPatchRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AdminCommunityContributionsContributionIdPatch200Response? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(AdminCommunityContributionsContributionIdPatch200Response),
+      ) as AdminCommunityContributionsContributionIdPatch200Response;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AdminCommunityContributionsContributionIdPatch200Response>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 社群句庫貢獻清單（T3.04、ADR-014；content_admin）
+  /// 
+  ///
+  /// Parameters:
+  /// * [status] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<CommunityContribution>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<CommunityContribution>>> adminCommunityContributionsGet({ 
+    String? status = 'pending',
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/community/contributions';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (status != null) r'status': encodeQueryParameter(_serializers, status, const FullType(String)),
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<CommunityContribution>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(CommunityContribution)]),
+      ) as BuiltList<CommunityContribution>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<CommunityContribution>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

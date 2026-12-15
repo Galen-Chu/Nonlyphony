@@ -21,6 +21,18 @@ export interface PhrasebookGet200ResponseInner {
     'phrase_id'?: string;
     'source_text'?: string;
     'topic'?: string;
+    /**
+     * official＝已校對；community＝社群貢獻（T3.04、ADR-014）
+     */
+    'origin'?: PhrasebookGet200ResponseInnerOriginEnum;
     'variants'?: Array<PhraseVariant>;
 }
+
+export const PhrasebookGet200ResponseInnerOriginEnum = {
+    Official: 'official',
+    Community: 'community',
+} as const;
+
+export type PhrasebookGet200ResponseInnerOriginEnum = typeof PhrasebookGet200ResponseInnerOriginEnum[keyof typeof PhrasebookGet200ResponseInnerOriginEnum];
+
 

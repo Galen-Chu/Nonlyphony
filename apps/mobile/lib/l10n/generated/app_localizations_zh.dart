@@ -410,6 +410,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phrasebookEmpty => '這個主題目前沒有句子。';
 
   @override
+  String get communityContribute => '貢獻句子';
+
+  @override
+  String get communityContributeTitle => '貢獻到社群句庫';
+
+  @override
+  String get communityContributeHint =>
+      '用您的母語寫一句想學的話。審核通過後會出現在所有人的句庫，並自動翻譯成各目標語言。';
+
+  @override
+  String get communityTopicLabel => '主題（選填）';
+
+  @override
+  String get communityTopicNone => '不指定';
+
+  @override
+  String get communityCc0 => '我同意這句貢獻以 CC0 1.0 釋出到公眾領域（不保留著作權，任何人都能自由使用與修改）。';
+
+  @override
+  String get communitySubmit => '送出';
+
+  @override
+  String get communitySubmitted => '已送出，審核通過後上架。';
+
+  @override
+  String get communityDuplicate => '這句已在句庫中，或已有人貢獻過。';
+
+  @override
+  String get communityRateLimited => '今日的貢獻次數已達上限。';
+
+  @override
+  String get communityFailed => '送出失敗，請稍後再試。';
+
+  @override
+  String get communityBadge => '社群貢獻';
+
+  @override
   String get phrasebookLoading => '載入中…';
 
   @override

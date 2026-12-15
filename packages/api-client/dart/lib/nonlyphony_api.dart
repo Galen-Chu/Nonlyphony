@@ -12,6 +12,7 @@ export 'package:nonlyphony_api/src/model/date.dart';
 
 export 'package:nonlyphony_api/src/api/admin_api.dart';
 export 'package:nonlyphony_api/src/api/auth_api.dart';
+export 'package:nonlyphony_api/src/api/community_api.dart';
 export 'package:nonlyphony_api/src/api/experiments_api.dart';
 export 'package:nonlyphony_api/src/api/learning_api.dart';
 export 'package:nonlyphony_api/src/api/phrases_api.dart';
@@ -21,6 +22,8 @@ export 'package:nonlyphony_api/src/api/tutor_api.dart';
 export 'package:nonlyphony_api/src/api/voice_api.dart';
 
 export 'package:nonlyphony_api/src/model/admin_auth_token_post_request.dart';
+export 'package:nonlyphony_api/src/model/admin_community_contributions_contribution_id_patch200_response.dart';
+export 'package:nonlyphony_api/src/model/admin_community_contributions_contribution_id_patch_request.dart';
 export 'package:nonlyphony_api/src/model/admin_health_get200_response_inner.dart';
 export 'package:nonlyphony_api/src/model/admin_phrasebook_entry.dart';
 export 'package:nonlyphony_api/src/model/admin_phrasebook_entry_variants_inner.dart';
@@ -37,6 +40,9 @@ export 'package:nonlyphony_api/src/model/asr_post200_response.dart';
 export 'package:nonlyphony_api/src/model/auth_anonymous_post_request.dart';
 export 'package:nonlyphony_api/src/model/auth_login_post_request.dart';
 export 'package:nonlyphony_api/src/model/card.dart';
+export 'package:nonlyphony_api/src/model/community_contribution.dart';
+export 'package:nonlyphony_api/src/model/community_contributions_post201_response.dart';
+export 'package:nonlyphony_api/src/model/community_contributions_post_request.dart';
 export 'package:nonlyphony_api/src/model/confusion_hit.dart';
 export 'package:nonlyphony_api/src/model/confusion_rule.dart';
 export 'package:nonlyphony_api/src/model/confusion_rule_explanation.dart';
