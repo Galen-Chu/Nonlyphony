@@ -141,7 +141,7 @@ class TestReview:
             params={"status": "rejected"},
             headers=content_admin,
         ).json()
-        row = [c for c in rejected if c["contribution_id"] == cid][0]
+        row = next(c for c in rejected if c["contribution_id"] == cid)
         assert row["review_note"] == "不適合"
 
     def test_ac_非管理員_403(self, client: Any, auth_headers: dict[str, str], prefix: str) -> None:
