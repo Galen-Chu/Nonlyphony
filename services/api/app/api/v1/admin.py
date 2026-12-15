@@ -428,15 +428,12 @@ async def admin_list_contributions(
     if status not in {"pending", "approved", "rejected"}:
         raise ApiError(422, "validation_error", "status 須為 pending/approved/rejected。")
     rows = (
-        (
-            await session.execute(
-                select(tables.community_contribution)
-                .where(tables.community_contribution.c.status == status)
-                .order_by(tables.community_contribution.c.created_at)
-            )
+        await session.execute(
+            select(tables.community_contribution)
+            .where(tables.community_contribution.c.status == status)
+            .order_by(tables.community_contribution.c.created_at)
         )
-        .all()
-    )
+    ).all()
     return [_contribution_out(r) for r in rows]
 
 
@@ -483,9 +480,7 @@ async def admin_review_contribution(
     }
 
 
-async def _publish_community_phrase(
-    session: AsyncSession, adapters: AdaptersDep, row: Any
-) -> UUID:
+async def _publish_community_phrase(session: AsyncSession, adapters: AdaptersDep, row: Any) -> UUID:
     """審核通過：建立 origin='community' 的句子，並以機器翻譯補齊六個目標語言
     variants（best-effort——單一語言失敗只略過該語言，不阻擋上架；缺少的譯文
     之後可由後台以人工校對補上，FR-23.AC-1 同流程）。"""

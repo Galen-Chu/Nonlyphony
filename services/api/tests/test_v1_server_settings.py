@@ -67,7 +67,5 @@ def test_me_languages_rejects_duplicates(
 
 def test_me_consent_204(client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]) -> None:
     tc, _ = client
-    resp = tc.put(
-        "/v1/me/consent", json={"research": True}, headers=auth_headers
-    )
+    resp = tc.put("/v1/me/consent", json={"research": True}, headers=auth_headers)
     assert resp.status_code == 204

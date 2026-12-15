@@ -108,9 +108,7 @@ class TestReview:
         assert phrase_id is not None
 
         # 句庫可見（origin=community、帶六語機器譯文）
-        entries = tc.get(
-            "/v1/phrasebook", params={"langs": "ja,en"}, headers=auth_headers
-        ).json()
+        entries = tc.get("/v1/phrasebook", params={"langs": "ja,en"}, headers=auth_headers).json()
         mine = [e for e in entries if e["phrase_id"] == phrase_id]
         assert len(mine) == 1
         assert mine[0]["origin"] == "community"
@@ -146,13 +144,9 @@ class TestReview:
         row = [c for c in rejected if c["contribution_id"] == cid][0]
         assert row["review_note"] == "不適合"
 
-    def test_ac_非管理員_403(
-        self, client: Any, auth_headers: dict[str, str], prefix: str
-    ) -> None:
+    def test_ac_非管理員_403(self, client: Any, auth_headers: dict[str, str], prefix: str) -> None:
         tc, _ = client
-        assert (
-            tc.get("/v1/admin/community/contributions", headers=auth_headers).status_code == 403
-        )
+        assert tc.get("/v1/admin/community/contributions", headers=auth_headers).status_code == 403
         cid = _submit(tc, auth_headers, prefix).json()["contribution_id"]
         resp = tc.patch(
             f"/v1/admin/community/contributions/{cid}",
