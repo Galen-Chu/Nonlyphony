@@ -251,7 +251,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     value: playback.speed,
                     items: [
                       for (final s in kAllowedSpeeds)
-                        DropdownMenuItem(value: s, child: Text('${s}×')),
+                        DropdownMenuItem(value: s, child: Text('$s×')),
                     ],
                     onChanged: (v) {
                       if (v != null) ref.read(playbackProvider.notifier).setSpeed(v);

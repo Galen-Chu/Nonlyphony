@@ -248,7 +248,7 @@ class _ContrastSheetState extends ConsumerState<ContrastSheet> {
       context: context,
       builder: (_) => ReportDialog(variants: widget.variants),
     );
-    if (!mounted || reported == null) return;
+    if (!mounted || !context.mounted || reported == null) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(SnackBar(content: Text(reported ? l10n.reportSent : l10n.reportFailed)));
   }

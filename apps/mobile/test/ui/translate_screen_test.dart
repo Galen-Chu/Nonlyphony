@@ -152,7 +152,7 @@ Future<SharedPreferences> seededPrefs() async {
   return SharedPreferences.getInstance();
 }
 
-Widget app(SharedPreferences prefs, _FakeApi api, _FakeRecorder recorder,
+Widget _app(SharedPreferences prefs, _FakeApi api, _FakeRecorder recorder,
         {DeviceAsr? deviceAsr}) =>
     ProviderScope(
       overrides: [
@@ -188,7 +188,7 @@ void main() {
     final recorder = _FakeRecorder();
     final api = _FakeApi();
     final prefs = await seededPrefs();
-    await tester.pumpWidget(app(prefs, api, recorder));
+    await tester.pumpWidget(_app(prefs, api, recorder));
 
     await longPressMic(tester);
     expect(recorder.startCalls, 1);
@@ -205,7 +205,7 @@ void main() {
   testWidgets('FR-05.AC-2：偵測語言作為輸入語言預設值', (tester) async {
     final api = _FakeApi();
     final prefs = await seededPrefs();
-    await tester.pumpWidget(app(prefs, api, _FakeRecorder()));
+    await tester.pumpWidget(_app(prefs, api, _FakeRecorder()));
 
     await longPressMic(tester);
     expect(find.text('偵測輸入語言：EN'), findsOneWidget);
@@ -219,7 +219,7 @@ void main() {
     final recorder = _FakeRecorder()..granted = false;
     final api = _FakeApi();
     final prefs = await seededPrefs();
-    await tester.pumpWidget(app(prefs, api, recorder));
+    await tester.pumpWidget(_app(prefs, api, recorder));
 
     await longPressMic(tester);
     expect(recorder.startCalls, 0);
@@ -230,7 +230,7 @@ void main() {
   testWidgets('ASR 失敗 → 顯示失敗提示、輸入框不變', (tester) async {
     final api = _FakeApi()..transcribeError = () => ApiException(503, 'asr failed');
     final prefs = await seededPrefs();
-    await tester.pumpWidget(app(prefs, api, _FakeRecorder()));
+    await tester.pumpWidget(_app(prefs, api, _FakeRecorder()));
 
     await longPressMic(tester);
     expect(find.text('語音辨識失敗，請再試一次'), findsOneWidget);
@@ -242,7 +242,7 @@ void main() {
     final recorder = _FakeRecorder();
     final api = _FakeApi();
     final prefs = await seededPrefs();
-    await tester.pumpWidget(app(prefs, api, recorder, deviceAsr: asr));
+    await tester.pumpWidget(_app(prefs, api, recorder, deviceAsr: asr));
 
     final gesture = await tester.startGesture(tester.getCenter(find.byIcon(Icons.mic)));
     await tester.pump(const Duration(milliseconds: 700)); // 越過長按門檻
@@ -263,7 +263,7 @@ void main() {
     final recorder = _FakeRecorder();
     final api = _FakeApi();
     final prefs = await seededPrefs();
-    await tester.pumpWidget(app(prefs, api, recorder, deviceAsr: asr));
+    await tester.pumpWidget(_app(prefs, api, recorder, deviceAsr: asr));
 
     await longPressMic(tester);
     expect(asr.startCalls, 0);

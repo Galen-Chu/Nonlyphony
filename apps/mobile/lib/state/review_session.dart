@@ -127,7 +127,7 @@ class ReviewSessionController extends Notifier<List<QuizQuestion>> {
 
   /// 填空作答（大小寫與首尾空白不計）
   Future<void> answerCloze(QuizQuestion q, String answer) async {
-    final norm = (String s) => s.trim().toLowerCase();
+    String norm(String s) => s.trim().toLowerCase();
     final isCorrect = norm(answer) == norm(q.blankWord);
     await _finish(
       q,

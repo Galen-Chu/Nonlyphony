@@ -19,8 +19,8 @@ Widget wrap(Widget child) => MaterialApp.router(
       routerConfig: GoRouter(
         initialLocation: '/',
         routes: [
-          GoRoute(path: '/', builder: (_, __) => child),
-          GoRoute(path: '/translate', builder: (_, __) => const Scaffold()),
+          GoRoute(path: '/', builder: (_, _) => child),
+          GoRoute(path: '/translate', builder: (_, _) => const Scaffold()),
         ],
       ),
     );

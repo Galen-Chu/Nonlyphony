@@ -390,7 +390,7 @@ class NonlyphonyApi {
     final resp = await _client.post(
       Uri.parse('$baseUrl/variants/$variantId/reports'),
       headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-      body: jsonEncode({'category': category, if (note != null) 'note': note}),
+      body: jsonEncode({'category': category, 'note': ?note}),
     );
     if (resp.statusCode != 200 && resp.statusCode != 201) {
       throw ApiException(resp.statusCode, 'report failed');

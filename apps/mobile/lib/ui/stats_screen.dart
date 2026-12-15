@@ -67,7 +67,7 @@ class _LangStatsCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final accent = isDark ? style.dark : style.light;
     final rate = stats.recallRate30d;
-    final gradeLabel = (String g) => switch (g) {
+    String gradeLabel(String g) => switch (g) {
           'great' => l10n.gradeGreat,
           'good' => l10n.gradeGood,
           _ => l10n.gradeTryAgain,

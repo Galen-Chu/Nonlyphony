@@ -81,7 +81,7 @@ Future<SharedPreferences> seededPrefs() async {
   return SharedPreferences.getInstance();
 }
 
-Widget app(SharedPreferences prefs, _FakeApi api, appdb.AppDb db) => ProviderScope(
+Widget _app(SharedPreferences prefs, _FakeApi api, appdb.AppDb db) => ProviderScope(
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
         apiProvider.overrideWithValue(api),
@@ -104,7 +104,7 @@ void main() {
     final prefs = await seededPrefs();
     final db = appdb.AppDb(NativeDatabase.memory());
     addTearDown(db.close);
-    await tester.pumpWidget(app(prefs, api, db));
+    await tester.pumpWidget(_app(prefs, api, db));
     await tester.pumpAndSettle();
 
     // 預設「我的收藏」分頁（空狀態）→ 切到官方句庫
@@ -127,7 +127,7 @@ void main() {
     final prefs = await seededPrefs();
     final db = appdb.AppDb(NativeDatabase.memory());
     addTearDown(db.close);
-    await tester.pumpWidget(app(prefs, api, db));
+    await tester.pumpWidget(_app(prefs, api, db));
     await tester.pumpAndSettle();
     await tester.tap(find.text('官方句庫'));
     await tester.pumpAndSettle();
@@ -144,7 +144,7 @@ void main() {
     final prefs = await seededPrefs();
     final db = appdb.AppDb(NativeDatabase.memory());
     addTearDown(db.close);
-    await tester.pumpWidget(app(prefs, api, db));
+    await tester.pumpWidget(_app(prefs, api, db));
     await tester.pumpAndSettle();
     await tester.tap(find.text('官方句庫'));
     await tester.pumpAndSettle();

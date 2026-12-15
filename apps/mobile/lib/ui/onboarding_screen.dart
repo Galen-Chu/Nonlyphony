@@ -89,16 +89,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               state: _step > 0 ? StepState.complete : StepState.indexed,
               content: Column(
                 children: [
-                  for (final (code, label) in [
-                    ('zh-Hant', l10n.nativeLangZhHant),
-                    ('en', l10n.nativeLangEn),
-                  ])
-                    RadioListTile<String>(
-                      value: code,
-                      groupValue: _nativeLang,
-                      onChanged: (v) => setState(() => _nativeLang = v!),
-                      title: Text(label),
+                  RadioGroup<String>(
+                    groupValue: _nativeLang,
+                    onChanged: (v) => setState(() => _nativeLang = v!),
+                    child: Column(
+                      children: [
+                        for (final (code, label) in [
+                          ('zh-Hant', l10n.nativeLangZhHant),
+                          ('en', l10n.nativeLangEn),
+                        ])
+                          RadioListTile<String>(value: code, title: Text(label)),
+                      ],
                     ),
+                  ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton(onPressed: _next, child: const Text('→')),

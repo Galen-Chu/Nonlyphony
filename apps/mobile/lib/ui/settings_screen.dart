@@ -71,17 +71,20 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _switchServer(context, ref),
           ),
           _header(context, l10n.settingsAppearance),
-          for (final (mode, label) in [
-            (ThemeMode.system, l10n.darkModeSystem),
-            (ThemeMode.light, l10n.darkModeLight),
-            (ThemeMode.dark, l10n.darkModeDark),
-          ])
-            RadioListTile(
-              value: mode,
-              groupValue: settings.themeMode,
-              onChanged: (m) => notifier.setThemeMode(m!),
-              title: Text(label),
+          RadioGroup<ThemeMode>(
+            groupValue: settings.themeMode,
+            onChanged: (m) => notifier.setThemeMode(m!),
+            child: Column(
+              children: [
+                for (final (mode, label) in [
+                  (ThemeMode.system, l10n.darkModeSystem),
+                  (ThemeMode.light, l10n.darkModeLight),
+                  (ThemeMode.dark, l10n.darkModeDark),
+                ])
+                  RadioListTile(value: mode, title: Text(label)),
+              ],
             ),
+          ),
           _header(context, l10n.settingsPrivacy),
           SwitchListTile(
             title: Text(l10n.settingsKeepRecordings),
@@ -210,7 +213,7 @@ class _SwitchServerDialogState extends ConsumerState<_SwitchServerDialog> {
     try {
       final info = await ref.read(serverProbeProvider)(url);
       await ref.read(serverSwitchProvider).apply(url, info);
-      if (!mounted) return;
+      if (!mounted || !widget.scaffoldContext.mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(widget.scaffoldContext).showSnackBar(
         SnackBar(content: Text(l10n.serverSwitched(info.name ?? url))),
