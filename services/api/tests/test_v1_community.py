@@ -75,7 +75,7 @@ class TestSubmit:
         assert _submit(tc, auth_headers, prefix, i=0).status_code == 201
         resp = _submit(tc, auth_headers, prefix, i=0)
         assert resp.status_code == 409
-        assert resp.json()["error"]["code"] == "duplicate_contribution"
+        assert resp.json()["code"] == "duplicate_contribution"
 
     def test_ac_每日上限_429(self, client: Any, auth_headers: dict[str, str], prefix: str) -> None:
         tc, _ = client
@@ -83,7 +83,7 @@ class TestSubmit:
             assert _submit(tc, auth_headers, prefix, i=i).status_code == 201
         resp = _submit(tc, auth_headers, prefix, i=20)
         assert resp.status_code == 429
-        assert resp.json()["error"]["code"] == "daily_limit"
+        assert resp.json()["code"] == "daily_limit"
 
 
 class TestReview:
