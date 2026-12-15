@@ -1,7 +1,7 @@
 /// 主題：淺色／深色，色彩值來自 design tokens（docs/design/design-tokens.json）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
 

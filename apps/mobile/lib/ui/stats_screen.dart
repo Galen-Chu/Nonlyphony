@@ -2,7 +2,7 @@
 /// 發音等級分布、混淆錯誤次數——只以本機資料計算（AC-2）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/tokens.dart';

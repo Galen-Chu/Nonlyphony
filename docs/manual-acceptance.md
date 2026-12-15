@@ -41,7 +41,7 @@
 
 ## 5. 已知延後項
 
-- **App material_ui 遷移（部分完成，2026-12-15）**：Radio API 遷移至 `RadioGroup`（onboarding／settings）與 11 項一般 lint 已清零，flutter analyze 由 48 降至 33 個 info；剩餘 33 項全為 `flutter/material.dart` → `material_ui` 的 import 替換（31 檔＋`GlobalMaterialLocalizations`），**需新增 `material_ui` 相依**（Flutter 官方後繼套件），待核准後一次完成（授權須記入 `THIRD_PARTY_LICENSES.md`）。
+- ~~**App material_ui 遷移**~~ **已完成（2026-12-15）**：Radio API 遷移 `RadioGroup`、11 項一般 lint、33 項 `flutter/material.dart` → `material_ui` import 替換（32 檔，l10n 生成檔隨 gen-l10n 再生一致）全部落地，flutter analyze **0 issue**；`material_ui` ^1.14.0（BSD-3-Clause）已記入 `THIRD_PARTY_LICENSES.md`。
 - **效能 NFR（NFR-01～03）**：需 GPU 模型模式實測（依賴 T0.14）。
 
 ## 6. 環境備忘

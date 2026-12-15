@@ -1,7 +1,7 @@
 /// 路由（go_router）：首次啟動先進 S01 設定流程，完成後進四頁分頁（ui-spec 導覽結構）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

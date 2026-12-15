@@ -1,7 +1,7 @@
 /// 語言代碼徽章（NFR-12：顏色不可單獨承載意義，須同時顯示代碼文字）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
 

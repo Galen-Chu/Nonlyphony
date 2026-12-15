@@ -54,6 +54,7 @@ mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相�
 | intl | BSD-3-Clause | l10n 訊息（由 Flutter SDK 帶入） |
 | flutter_tts | MIT | 裝置端 TTS 合成（FR-27 離線後備，T3.03） |
 | speech_to_text | BSD-3-Clause | 裝置端語音辨識（FR-27 離線後備，T3.03） |
+| material_ui | BSD-3-Clause | Material 元件庫官方後繼套件（flutter/material.dart 3.47 起凍結；import 遷移 2026-12-15） |
 
 ## apps/admin（React 管理後台）
 

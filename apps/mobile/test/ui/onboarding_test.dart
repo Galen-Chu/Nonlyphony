@@ -1,7 +1,7 @@
 /// S01 首次設定：流程、徽章（NFR-12）、最少語言數（FR-02.AC-3）、A/B 界限（FR-24）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

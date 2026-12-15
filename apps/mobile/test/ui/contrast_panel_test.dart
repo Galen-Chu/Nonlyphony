@@ -1,7 +1,7 @@
 /// T1.08：對比解說面板（FR-09 AC-1/4/5；FR-08 App 端回報）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nonlyphony/api/nonlyphony_api.dart';

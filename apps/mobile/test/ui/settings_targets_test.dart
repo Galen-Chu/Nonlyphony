@@ -1,7 +1,7 @@
 /// T2.03：設定頁調整目標語言（FR-02.AC-4）＋FR-03 提示於設定流程亦可見。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nonlyphony/l10n/generated/app_localizations.dart';

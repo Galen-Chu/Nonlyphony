@@ -1,7 +1,7 @@
 /// S06 複習（T1.14 到期佇列；T1.15 題型作答；T1.18 延遲測驗入口）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../db/app_db.dart' as db;

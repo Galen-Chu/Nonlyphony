@@ -3,7 +3,7 @@
 /// 首次設定（onboarding）與設定頁調整共用。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';

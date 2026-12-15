@@ -3,7 +3,7 @@
 /// 顏色不可作為辨識語言的唯一依據：卡片必須同時顯示語言代碼徽章（NFR-12）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @immutable
 class LangStyle {

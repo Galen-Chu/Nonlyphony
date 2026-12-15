@@ -2,7 +2,7 @@
 /// 詞對齊（T2.07、FR-10）：點一個詞 → 其他語言對應詞同步高亮。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/nonlyphony_api.dart';

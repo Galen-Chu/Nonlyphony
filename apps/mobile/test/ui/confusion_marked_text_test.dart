@@ -1,7 +1,7 @@
 /// T2.08：混淆點標記文字（FR-11.AC-1 詞下虛線＋點擊展開說明）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nonlyphony/api/nonlyphony_api.dart';
 import 'package:nonlyphony/ui/language_card.dart';

@@ -1,7 +1,7 @@
 /// S01 首次設定：母語 → 研究參與 → 目標語言（順序依 ui-spec.md；FR-02、FR-24）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
