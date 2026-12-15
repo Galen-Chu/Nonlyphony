@@ -26,6 +26,7 @@
 - **T0.14**：GPU 選型與實測——**已降級為未來選項（ADR-013，2026-12-15）**，CPU 自架結案。
 - **T2.08 🧑 母語者複審**：`data/seed/confusion-rules.json` 的 78 條規則與說明文案（zh-Hant/en）。比對邏輯已移植並以 `confusion-rules.tests.json` 案例全數自動驗證；規則內容本身的語言學正確性需人工複審（新增/修訂規則日後經管理後台維護，T2.12）。
 - **T3.04 🧑 CC0 文案法律確認**：App 貢獻對話框與後台的 CC0 同意文字（zh-Hant/en，`lib/l10n/*.arb` 的 `communityCc0`）——措辭是否足以構成明確同意，建議由具法律背景者過目；流程與時間戳記錄已自動化（ADR-014）。
+- **T2.16 🧑 上架執行**：規劃與隱私政策草稿已備妥（`docs/launch/`：README 步驟＋費用、雙語隱私政策，🧑 標記處待填）。需本人辦理：商標查名、Apple Developer Program（US$99／年）與 Google Play（US$25 一次性）帳號、政策上線與提審。
 
 ## 3. 需要金鑰／帳號的外部服務（CLAUDE.md §7：不得自行申請）
 
