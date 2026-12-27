@@ -1,6 +1,6 @@
 # 人工與實機驗收清單（結案歸檔）
 
-階段 1（T1.01–T1.18）開發完成：所有可自動化驗收的項目由 GitHub Actions CI 七個 job 把關（API pytest/ruff/mypy、混淆點規則、推論服務、openapi-check、App analyze/test、容器建置、全棧冒煙），全數綠燈。以下項目**無法以 CI 自動驗收**，集結於此供收尾時逐一處理。（階段 2 起新完成任務的人工項持續累積於各節。）
+可自動化驗收的項目由 GitHub Actions 的 11 個 job 把關（見 `.github/workflows/ci.yml`，含 Android 打包與 iOS 建置）。以下項目**無法以 CI 自動驗收**，或還缺少外部條件。專案於 2026-12-27 暫停開發，接續順序見 §7。
 
 ## 0. 真實模型缺口（2026-12-27 盤點，🧑 以外的開發項）
 
@@ -65,3 +65,22 @@ CI 全綠只代表 mock 模式正確；下列能力在 `INFERENCE_PROFILE=cpu`�
 - 本機 Docker 非必要：CI 已涵蓋全棧冒煙（compose-smoke job）。
 - 本機跑 DB 整合測試：`docker compose -f docker-compose.dev.yml up -d postgres redis` 後
   `DATABASE_URL_TEST=postgresql+psycopg://nonlyphony:nonlyphony@localhost:55433/nonlyphony`。
+
+## 7. 暫停時的狀態與接續順序（2026-12-27）
+
+2026-12-27 完成五批修正（PR #1–#5），內容見各 PR 說明與 ADR-018～022。不需要外部條件的開發項已做完，恢復時依序進行：
+
+| 順序 | 項目 | 需要先備妥 |
+| --- | --- | --- |
+| 1 | 實測翻譯（MADLAD）與 ASR（Whisper）；修正翻譯備援 | 開發環境可連 `huggingface.co` |
+| 2 | 實作 TTS、發音評分 | 同上；確認 `wav2vec2-lv-60-espeak-cv-ft` 授權（`THIRD_PARTY_LICENSES.md`） |
+| 3 | 實作對比解說與 AI 家教 | 🧑 選定開源 LLM |
+| 4 | 登入與跨裝置同步（T2.01、T2.02） | 🧑 SMTP 與 Google／Apple 登入憑證 |
+| 5 | 實機驗收（§1） | 🧑 Android、iOS 手機 |
+| 6 | 上架（T2.16） | 🧑 App 圖示、商標與法務、開發者帳號、簽署金鑰 |
+
+恢復時留意：
+
+- CI 的 Flutter 用 stable 最新版、App 的 `pubspec.lock` 未納入版控，隔一段時間後 App 相關 job 可能因新版而失敗，先跑一次 CI 再動工。
+- `flutter_tts` 尚未支援 iOS 的 Swift Package Manager，未來的 Flutter 版本會視為錯誤，屆時須更新或更換。
+- 對外公開伺服器前，依 `deploy/README.md` §5 啟用新訪客限流（預設關閉）。

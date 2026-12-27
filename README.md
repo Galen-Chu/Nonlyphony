@@ -4,6 +4,8 @@
 
 輸入任何語言的一句話，系統同時產生英、日、韓、西、法、德等目標語言的翻譯、拼音或音標、對比解說與標準發音，並以跟讀錄音回饋訓練發音；以「控制語言干擾」的學習設計，讓多語並排成為對比學習。
 
+> **目前狀態（2026-12-27）**：開發暫停。功能可用模擬模型（mock）完整試用，真實 AI 模型尚未接好，不適合正式使用。進度與接續順序見 [`docs/manual-acceptance.md`](docs/manual-acceptance.md) §7。
+
 - 需求與規格：[`docs/`](docs/)（系統分析 `docs/00-SA-v1.0.md`、驗收條件 `docs/01-requirements-acceptance.md`、任務清單 `docs/08-roadmap-and-tasks.md`）
 - 開發守則：[`CLAUDE.md`](CLAUDE.md)
 - 貢獻指南：[`CONTRIBUTING.md`](CONTRIBUTING.md)
@@ -13,7 +15,7 @@
 ```
 apps/
   mobile/          # Flutter App（iOS、Android）
-  admin/           # React 管理後台（Vite + TypeScript，階段 2）
+  admin/           # React 管理後台（Vite + TypeScript）
 services/
   api/             # Python 3.12+ FastAPI：業務邏輯、模型轉接層
   inference/       # 推論服務（每個能力一個容器：translate/tts/asr/pronounce/llm）
@@ -35,7 +37,7 @@ scripts/eval/      # 階段 0 模型實測腳本
 # 後端（services/api）
 cd services/api
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install --require-hashes -r requirements-dev.lock && pip install --no-deps -e .
 
 # 本機一鍵環境（mock 推論模式，不需 GPU）
 make dev
