@@ -47,6 +47,7 @@ async def apply_persisted_admin_settings(app: FastAPI) -> None:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    settings.ensure_safe_secrets()
 
     from collections.abc import AsyncIterator
     from contextlib import asynccontextmanager

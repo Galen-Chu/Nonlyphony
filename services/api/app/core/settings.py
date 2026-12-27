@@ -10,6 +10,10 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+DEV_JWT_SECRET = "dev-secret"
+# 公開在 repo 內的佔位值：拿來簽 Token 等於任何人都能偽造管理員身分
+PLACEHOLDER_JWT_SECRETS = frozenset({"", "change-me"})
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
@@ -19,7 +23,7 @@ class Settings(BaseSettings):
     server_name: str = "Nonlyphony Dev"
 
     # 認證（訪客 JWT；端點於階段 1 T1.01 實作）
-    jwt_secret: str = "dev-secret"  # 生產環境必須以環境變數覆寫
+    jwt_secret: str = DEV_JWT_SECRET  # 正式環境必須覆寫（ensure_safe_secrets 把關）
     jwt_algorithm: str = "HS256"
     jwt_expire_seconds: int = 60 * 60 * 24 * 30  # 30 天
 
@@ -51,6 +55,17 @@ class Settings(BaseSettings):
     tts_timeout_s: float = 5.0
     pronounce_timeout_s: float = 6.0
     llm_first_token_timeout_s: float = 3.0
+
+    def ensure_safe_secrets(self) -> None:
+        """啟動前檢查 JWT_SECRET；佔位值一律拒絕，開發預設值只准用於 mock 模式。"""
+        secret = self.jwt_secret.strip()
+        if secret in PLACEHOLDER_JWT_SECRETS or (
+            secret == DEV_JWT_SECRET and self.inference_profile != "mock"
+        ):
+            raise RuntimeError(
+                "JWT_SECRET 未設定或仍是範本值，拒絕啟動。"
+                "請以 `openssl rand -hex 32` 產生後填入 .env。"
+            )
 
 
 @lru_cache

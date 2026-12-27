@@ -15,9 +15,34 @@ def test_server_info_shape(client: tuple[TestClient, FakeRedis]) -> None:
     assert sorted(body["target_languages"]) == ["de", "en", "es", "fr", "ja", "ko"]
     assert set(body["native_languages"]) == {"zh-Hant", "en"}
     assert body["features"]["contrast"] is True
-    assert body["features"]["tutor"] is False
+    # 評估模式（mock）：端點可試用，如實宣告
+    assert body["features"]["tutor"] is True
+    assert body["features"]["asr"] is True
     assert "en" in body["features"]["pronunciation"]
     assert body["daily_limits"] is None  # 自架／開發預設不設限
+
+
+def test_server_info_正式模式只宣告真實模型(client: tuple[TestClient, FakeRedis]) -> None:
+    from app.adapters.router import build_routers
+    from app.core.settings import Settings
+
+    tc, _ = client
+    app = tc.app
+    original = (app.state.settings, app.state.adapters)  # type: ignore[attr-defined]
+    try:
+        for llm_model, expect_tutor in (("", False), ("some-llm", True)):
+            settings = Settings(
+                inference_profile="cpu",
+                llm_model=llm_model,
+                _env_file=None,  # type: ignore[call-arg]
+            )
+            app.state.settings = settings  # type: ignore[attr-defined]
+            app.state.adapters = build_routers(settings)  # type: ignore[attr-defined]
+            features = tc.get("/v1/server/info").json()["features"]
+            assert features["tutor"] is expect_tutor
+            assert features["asr"] is False  # API 尚未接上真實語音辨識
+    finally:
+        app.state.settings, app.state.adapters = original  # type: ignore[attr-defined]
 
 
 def test_languages_list(client: tuple[TestClient, FakeRedis]) -> None:

@@ -18,6 +18,8 @@ services:
     build: ../services/api
     restart: unless-stopped
     env_file: .env
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?請在 .env 設定 JWT_SECRET（openssl rand -hex 32）}
     ports:
       - "${API_PORT:-8000}:8000"
     # 首次啟動自動遷移＋種子（冪等，可重啟）
