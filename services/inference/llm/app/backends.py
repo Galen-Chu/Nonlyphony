@@ -119,7 +119,6 @@ class ModelBackend:
         return self._model
 
     async def complete_json(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
-        self._load()  # pragma: no cover - 需 GPU 環境
         raise NotImplementedError("guided decoding 於 T0.12 實測環境定案")
 
     def stream(self, system: str, user: str) -> AsyncIterator[str]:
@@ -129,11 +128,7 @@ class ModelBackend:
         raise NotImplementedError("串流於 T0.12 實測環境定案")
 
     async def healthcheck(self) -> bool:
-        try:
-            self._load()
-            return True
-        except Exception:
-            return False
+        return False  # 推論尚未實作
 
 
 def get_backend() -> LLMBackend:

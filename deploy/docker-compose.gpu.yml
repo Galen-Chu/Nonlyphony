@@ -17,6 +17,14 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+  tts-fallback:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
   asr:
     deploy:
       resources:

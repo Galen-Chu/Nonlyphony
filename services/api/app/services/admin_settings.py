@@ -107,7 +107,8 @@ def apply_implementations(
     """把後台設定的實作順序套用到 Router（啟用＝列入、停用＝移除）。"""
     for capability, names in impls_by_capability.items():
         router = adapters.get(capability)
-        if router is None:
+        # 保存的實作可能在升級後已不存在：略過該能力，不影響其他能力
+        if router is None or not set(names) & set(router.all_names()):
             continue
         router.reorder(names)
 
@@ -117,6 +118,8 @@ def parse_env_impls(settings: Any) -> dict[str, list[str]]:
     available = {
         "translate": settings.translate_impls,
         "tts": settings.tts_impls,
+        "asr": settings.asr_impls,
+        "pronounce": settings.pronounce_impls,
         "llm": settings.llm_model,
     }
     return {

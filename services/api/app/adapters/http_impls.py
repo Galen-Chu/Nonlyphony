@@ -74,7 +74,9 @@ class HttpASR(_HttpClientMixin):
         resp = await self.client().post("/infer", json={"audio_b64": audio_b64})
         resp.raise_for_status()
         data = resp.json()
-        return data["text"], data["lang"], data["confidence"]
+        # Whisper 不分繁簡，一律回 zh；本系統只用 zh-Hant
+        lang = "zh-Hant" if data["lang"] == "zh" else data["lang"]
+        return data["text"], lang, data["confidence"]
 
 
 class HttpPronunciationScorer(_HttpClientMixin):

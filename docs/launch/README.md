@@ -38,6 +38,29 @@
 - 訪客模式不需帳號（FR-01 選用）→ 不觸發「帳號註冊」相關審核要求（如 Apple 刪帳號規定
   仍建議保留——FR-01.AC-4 已實作 30 天刪除）。
 
+## Android 正式簽章
+
+金鑰由你保管，**遺失就無法更新已散布的 App**；請備份在 repo 以外的安全位置。
+
+1. 建立金鑰（依提示設定密碼）：
+
+   ```bash
+   keytool -genkeypair -v -keystore ~/nonlyphony-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. 新增 `apps/mobile/android/key.properties`（已列入 `.gitignore`，不可提交）：
+
+   ```properties
+   storeFile=/你的路徑/nonlyphony-upload.jks
+   storePassword=你的密碼
+   keyAlias=upload
+   keyPassword=你的密碼
+   ```
+
+3. 在 `apps/mobile` 打包：上架 Google Play 用 `flutter build appbundle --release`；直接散布用 `flutter build apk --release`。
+
+沒有 `key.properties` 時會使用測試簽章，這種成品只能自己試用，不能上架。
+
 ## 免費替代路徑（不上商店）
 
 - **Android**：`flutter build apk` 直接散布（GitHub Releases），零成本；須在 README 說明

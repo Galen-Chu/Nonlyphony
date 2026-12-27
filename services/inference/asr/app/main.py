@@ -6,12 +6,15 @@ GET  /health → {service, impl, healthy}
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from app.backends import ASRBackend, get_backend
+from app.backends import ASRBackend, ModelBackend, get_backend
 
 logger = logging.getLogger("nonlyphony.inference.asr")
 
@@ -27,8 +30,17 @@ class InferResponse(BaseModel):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Nonlyphony asr 服務")
     backend: ASRBackend = get_backend()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        # 保留參照，避免背景工作被回收
+        task = asyncio.create_task(backend.warm_up()) if isinstance(backend, ModelBackend) else None
+        yield
+        if task is not None:
+            task.cancel()
+
+    app = FastAPI(title="Nonlyphony asr 服務", lifespan=lifespan)
 
     @app.post("/infer")
     async def infer(req: InferRequest) -> InferResponse:

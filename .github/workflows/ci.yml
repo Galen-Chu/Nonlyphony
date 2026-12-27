@@ -126,6 +126,12 @@ jobs:
         run: |
           flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs
+      - name: 產生一次性測試金鑰（驗證簽章設定）
+        working-directory: apps/mobile/android
+        run: |
+          keytool -genkeypair -keystore ci.jks -alias ci -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass ci-throwaway -keypass ci-throwaway -dname "CN=nonlyphony-ci"
+          printf 'storeFile=ci.jks\nstorePassword=ci-throwaway\nkeyAlias=ci\nkeyPassword=ci-throwaway\n' > key.properties
       - name: 打包 release APK
         working-directory: apps/mobile
         run: flutter build apk --release
@@ -136,6 +142,18 @@ jobs:
           "$AAPT" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee perms.txt
           grep -q "android.permission.INTERNET" perms.txt
           grep -q "android.permission.RECORD_AUDIO" perms.txt
+      - name: 驗證成品簽章使用 key.properties
+        working-directory: apps/mobile
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
+          grep -q "CN=nonlyphony-ci" certs.txt
+      - name: 驗證沒有 key.properties 時退回測試簽章
+        working-directory: apps/mobile/android
+        run: |
+          rm key.properties
+          ./gradlew -q :app:signingReport > report.txt
+          grep -A1 "^Variant: release$" report.txt | tee /dev/stderr | grep -q "Config: debug"
 
   admin:
     name: 管理後台（tsc、vitest、build）

@@ -90,14 +90,18 @@ class AudioResolver {
     if (text == null || lang == null || text.isEmpty) return null;
     final store = _ref.read(localAudioProvider);
     if (!store.isEnabled) return null;
+    // 與伺服器音檔分開存放，否則伺服器恢復後仍會一直播裝置合成音
+    final key = 'dev-$variantId';
+    final cached = store.uriFor(key);
+    if (cached != null) return cached;
     final tts = _ref.read(deviceTtsProvider);
     try {
       if (!await tts.isLanguageAvailable(lang)) return null;
-      await tts.synthesizeToFile(text, lang, store.fileFor(variantId).path);
+      await tts.synthesizeToFile(text, lang, store.fileFor(key).path);
     } on Exception {
       return null;
     }
-    return store.uriFor(variantId);
+    return store.uriFor(key);
   }
 
   /// FR-13.AC-2（ADR-012）：交錯模式的母語段——輸入語言非目標語言時原文

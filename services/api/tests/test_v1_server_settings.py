@@ -40,7 +40,9 @@ def test_server_info_正式模式只宣告真實模型(client: tuple[TestClient,
             app.state.adapters = build_routers(settings)  # type: ignore[attr-defined]
             features = tc.get("/v1/server/info").json()["features"]
             assert features["tutor"] is expect_tutor
-            assert features["asr"] is False  # API 尚未接上真實語音辨識
+            assert features["contrast"] is expect_tutor
+            assert features["asr"] is True  # 預設接 Whisper 服務
+            assert features["pronunciation"] == []  # 評分模型未設定：不給假分數
     finally:
         app.state.settings, app.state.adapters = original  # type: ignore[attr-defined]
 
