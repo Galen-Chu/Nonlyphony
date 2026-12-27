@@ -37,11 +37,19 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   bool _usingDeviceAsr = false;
   String _deviceWords = '';
 
-  RecorderSink get _sink => ref.read(recorderSinkProvider);
+  /// 用過才有值；dispose 時不能再用 ref
+  RecorderSink? _usedSink;
+
+  RecorderSink get _sink {
+    final sink = ref.read(recorderSinkProvider);
+    _usedSink = sink;
+    return sink;
+  }
 
   @override
   void dispose() {
     _timer?.cancel();
+    unawaited(_usedSink?.discard()); // 錄音途中離開：停止麥克風並刪除錄音檔
     _controller.dispose();
     super.dispose();
   }
@@ -118,6 +126,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
       return;
     }
     final recording = await _sink.stop();
+    await _sink.discard(); // 內容已讀入記憶體，不留檔案
     if (!mounted) return;
     if (recording == null) {
       setState(() => _recording = false);
@@ -153,7 +162,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
       ref.read(deviceAsrProvider).stop();
       _usingDeviceAsr = false;
     } else {
-      _sink.stop(); // 取消：丟棄錄音不上傳
+      _sink.discard(); // 取消：丟棄錄音不上傳
     }
     setState(() => _recording = false);
   }

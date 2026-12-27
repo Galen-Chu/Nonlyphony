@@ -24,6 +24,22 @@ void main() {
     expect(seen.followRedirects, isFalse);
   });
 
+  test('相對 Location → 以伺服器網址補全（API 串流音檔）', () async {
+    final client = MockClient(
+      (request) async => http.Response('', 302, headers: {
+        'location': 'audio/stream?speed=1.0&expires=9&signature=abc',
+      }),
+    );
+    final api = NonlyphonyApi(baseUrl: 'https://my.test/sub/v1', client: client);
+
+    final url = await api.audioUrl('v-123', speed: 1, token: 'tok');
+
+    expect(
+      url.toString(),
+      'https://my.test/sub/v1/variants/v-123/audio/stream?speed=1.0&expires=9&signature=abc',
+    );
+  });
+
   test('非 302 → ApiException', () async {
     final client = MockClient((request) async => http.Response('{}', 200));
     final api = NonlyphonyApi(baseUrl: 'http://localhost:55800/v1', client: client);

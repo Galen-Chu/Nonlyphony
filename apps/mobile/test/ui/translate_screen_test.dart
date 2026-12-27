@@ -19,6 +19,11 @@ import 'package:nonlyphony/ui/translate_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeRecorder implements RecorderSink {
+  int discardCalls = 0;
+
+  @override
+  Future<void> discard() async => discardCalls += 1;
+
   bool granted = true;
   int startCalls = 0;
   int stopCalls = 0;
@@ -194,6 +199,7 @@ void main() {
     expect(recorder.startCalls, 1);
     expect(api.transcribeCalls, [Uint8List.fromList([1, 2, 3, 4])]);
     expect(find.text('Hello world'), findsOneWidget); // 填入輸入框
+    expect(recorder.discardCalls, 1); // 讀入後不留錄音檔（ADR-011）
 
     // 可修改後送出（翻譯鈕已啟用）
     await tester.enterText(find.byType(TextField), 'Hello world edited');

@@ -37,12 +37,20 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
   double _amplitude = 0;
   StreamSubscription<double>? _amp;
 
-  RecorderSink get _sink => ref.read(recorderSinkProvider);
+  // dispose 時不能再用 ref，先取出
+  late final RecorderSink _sink;
+
+  @override
+  void initState() {
+    super.initState();
+    _sink = ref.read(recorderSinkProvider);
+  }
 
   @override
   void dispose() {
     _timer?.cancel();
     _amp?.cancel();
+    unawaited(_sink.discard()); // 離開畫面：停止錄音並刪除錄音檔
     super.dispose();
   }
 
@@ -57,6 +65,7 @@ class _ShadowScreenState extends ConsumerState<ShadowScreen> {
       return;
     }
     _result = null;
+    _recordingPath = null; // 舊錄音會被刪除
     await _sink.start();
     _amp?.cancel();
     _amp = _sink.amplitude().listen((a) {
