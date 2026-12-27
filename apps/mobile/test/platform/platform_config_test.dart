@@ -4,8 +4,16 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nonlyphony/app_info.dart';
 
 void main() {
+  test('設定頁顯示的版本與 pubspec.yaml 一致', () {
+    final version = RegExp(r'^version: ([^+\s]+)', multiLine: true)
+        .firstMatch(File('pubspec.yaml').readAsStringSync())!
+        .group(1);
+    expect(kAppVersion, version);
+  });
+
   test('Android 正式版 manifest 宣告必要權限與語音服務查詢', () {
     final manifest =
         File('android/app/src/main/AndroidManifest.xml').readAsStringSync();

@@ -38,6 +38,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nativeLangEn => 'English';
 
   @override
+  String get onboardingServerTitle => 'Connect to a server';
+
+  @override
+  String get onboardingServerBody =>
+      'Nonlyphony needs a self-hosted server to translate. Enter the URL from your server admin.';
+
+  @override
+  String get onboardingServerConnect => 'Validate & continue';
+
+  @override
+  String get onboardingServerFailed =>
+      'Cannot connect. Check the URL and that the server is running.';
+
+  @override
+  String get onboardingServerLater => 'Set up later';
+
+  @override
+  String get serverNotSet => 'Not set';
+
+  @override
+  String get serverMissing =>
+      'No server set up yet, so translation is unavailable.';
+
+  @override
+  String get serverSetUp => 'Set up';
+
+  @override
   String get onboardingConsentTitle => 'Learning research (optional)';
 
   @override
@@ -114,6 +141,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteLocalData => 'Delete local data';
+
+  @override
+  String get settingsDeleteServerData => 'Delete data on server';
+
+  @override
+  String get deleteLocalSubtitle => 'Cards, review records and offline audio';
+
+  @override
+  String get deleteLocalConfirm =>
+      'All cards, review records and offline audio on this device will be deleted. This can\'t be undone. Your learning settings are kept, and data already uploaded to the server is not affected.';
+
+  @override
+  String get deleteLocalDone => 'Local data deleted';
+
+  @override
+  String get deleteLocalFailed => 'Deletion didn\'t finish. Please try again.';
+
+  @override
+  String get deleteServerConfirm =>
+      'Everything linked to you on the current server (guest identity, language settings, pronunciation scores, uploaded review records, translation reports and contribution records) will be deleted immediately. This can\'t be undone, and you will leave the learning research.\n\nPublished community sentences are kept but no longer linked to you. Cards on this device are not affected.';
+
+  @override
+  String get deleteServerDone => 'Server data deleted';
+
+  @override
+  String get deleteServerFailed =>
+      'Couldn\'t delete. Check your connection to the server and try again.';
+
+  @override
+  String get deleteConfirmButton => 'Delete';
 
   @override
   String get settingsAbout => 'About';
