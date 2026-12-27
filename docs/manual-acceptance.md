@@ -13,7 +13,6 @@ CI 全綠只代表 mock 模式正確；下列能力在 `INFERENCE_PROFILE=cpu`�
 | LLM（對比解說、家教） | 未實作（`NotImplementedError`） | 已接；`LLM_MODEL` 留空時用 mock |
 | 發音評分 | 未實作（`NotImplementedError`） | 固定 mock，**分數為假** |
 | ASR | Whisper 已實作、未實測 | 固定 mock |
-| 語言偵測（文字） | — | 固定用簡單規則；西、法、德語常誤判 |
 
 ## 1. 實機驗收（需 Android/iOS 實機或模擬器）
 

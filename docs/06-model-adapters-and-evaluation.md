@@ -38,7 +38,7 @@ class PronunciationScorer(Protocol):
 | 能力 | 主要 | 備援 | 授權 | 備註 |
 | --- | --- | --- | --- | --- |
 | 機器翻譯 | MADLAD-400-MT（3B，視品質升 7B） | OPUS-MT（逐語言對） | Apache 2.0；OPUS-MT CC-BY 4.0 | OPUS-MT 需在 App「關於」頁標示出處 |
-| 語言偵測（文字） | 開源文字 LID 函式庫（選 MIT／Apache） | LLM 判斷 | — | 短句信心不足時請使用者確認 |
+| 語言偵測（文字） | py3langid（BSD-3-Clause，ADR-015） | 內建字元規則 | — | 短句信心不足時請使用者確認 |
 | 對比解說、AI 家教 | Apache 2.0 開源 LLM（如 Qwen 系列） | 同系列較小模型 | 依模型確認 | 需支援 JSON 輸出與繁中 |
 | TTS | Qwen3-TTS（0.6B／1.7B） | Kokoro-82M（僅 en、ja、es、fr） | Apache 2.0 | ko、de 無備援時，退回「暫無朗讀」並記錄 |
 | ASR、語音語言偵測 | Whisper | — | MIT | |

@@ -10,7 +10,7 @@
 | CPU 正式 | `cpu` | 4C8G 以上；首次啟動下載模型（數 GB，存於 `models` volume） | 小型自架、無 GPU |
 | GPU 正式 | `gpu` | NVIDIA GPU＋`nvidia-container-toolkit` | 完整效能 |
 
-> **現況（2026-12-27）**：`cpu`／`gpu` 模式尚不完整——translate 可接真實模型但未經實測；tts、llm 的推論實作未完成，呼叫會失敗；asr／pronounce／語言偵測仍為內建 mock（發音分數為假）。目前請以 `mock` 模式評估，缺口清單見 `docs/manual-acceptance.md` §0。`.env` 的 `*_IMPLS` 清單留空時，該能力自動退回 mock。
+> **現況（2026-12-27）**：`cpu`／`gpu` 模式尚不完整——translate 可接真實模型但未經實測；tts、llm 的推論實作未完成，呼叫會失敗；asr／pronounce 仍為內建 mock（發音分數為假）。目前請以 `mock` 模式評估，缺口清單見 `docs/manual-acceptance.md` §0。`.env` 的 `*_IMPLS` 清單留空時，該能力自動退回 mock。
 
 ## 2. 快速開始
 
