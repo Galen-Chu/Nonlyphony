@@ -18,5 +18,6 @@ export interface AdminSettingsDailyLimits {
     'translations'?: number;
     'pronunciation_checks'?: number;
     'tutor_questions'?: number;
+    'voice_inputs'?: number;
 }
 

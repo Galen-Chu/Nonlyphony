@@ -19,9 +19,7 @@ from app.db import tables
 
 router = APIRouter(tags=["tutor"])
 
-TutorLimit = Annotated[
-    None, Depends(daily_limit_dependency("tutor_questions", "daily_limit_tutor"))
-]
+TutorLimit = Annotated[None, Depends(daily_limit_dependency("tutor_questions"))]
 
 # FR-21.AC-1（以母語回答）＋AC-2（離題婉拒並引導回學習）
 TUTOR_SYSTEM = (

@@ -231,7 +231,7 @@ describe("SystemPanel", () => {
   function routes() {
     return {
       settings: {
-        daily_limits: { translations: 10, pronunciation_checks: null, tutor_questions: null },
+        daily_limits: { translations: 10, pronunciation_checks: null, tutor_questions: null, voice_inputs: null },
         implementations: { translate: ["madlad400-3b", "opus-mt"] },
       },
       health: [
@@ -270,7 +270,7 @@ describe("SystemPanel", () => {
     await waitFor(() => {
       const put = calls.find((c) => c.method === "PUT");
       expect(put?.body).toEqual({
-        daily_limits: { translations: 5, pronunciation_checks: null, tutor_questions: null },
+        daily_limits: { translations: 5, pronunciation_checks: null, tutor_questions: null, voice_inputs: null },
       });
     });
   });

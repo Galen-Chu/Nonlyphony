@@ -14,6 +14,7 @@ part 'server_info_get200_response_daily_limits.g.dart';
 /// * [translations] 
 /// * [pronunciationChecks] 
 /// * [tutorQuestions] 
+/// * [voiceInputs] 
 @BuiltValue()
 abstract class ServerInfoGet200ResponseDailyLimits implements Built<ServerInfoGet200ResponseDailyLimits, ServerInfoGet200ResponseDailyLimitsBuilder> {
   @BuiltValueField(wireName: r'translations')
@@ -24,6 +25,9 @@ abstract class ServerInfoGet200ResponseDailyLimits implements Built<ServerInfoGe
 
   @BuiltValueField(wireName: r'tutor_questions')
   int? get tutorQuestions;
+
+  @BuiltValueField(wireName: r'voice_inputs')
+  int? get voiceInputs;
 
   ServerInfoGet200ResponseDailyLimits._();
 
@@ -66,6 +70,13 @@ class _$ServerInfoGet200ResponseDailyLimitsSerializer implements PrimitiveSerial
       yield r'tutor_questions';
       yield serializers.serialize(
         object.tutorQuestions,
+        specifiedType: const FullType(int),
+      );
+    }
+    if (object.voiceInputs != null) {
+      yield r'voice_inputs';
+      yield serializers.serialize(
+        object.voiceInputs,
         specifiedType: const FullType(int),
       );
     }
@@ -115,6 +126,14 @@ class _$ServerInfoGet200ResponseDailyLimitsSerializer implements PrimitiveSerial
           ) as int?;
           if (valueDes == null) continue;
           result.tutorQuestions = valueDes;
+          break;
+        case r'voice_inputs':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.voiceInputs = valueDes;
           break;
         default:
           unhandled.add(key);

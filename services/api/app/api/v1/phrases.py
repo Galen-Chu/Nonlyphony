@@ -29,9 +29,7 @@ from app.services import romanize as romanize_svc
 
 router = APIRouter(tags=["phrases"])
 
-TranslateLimit = Annotated[
-    None, Depends(daily_limit_dependency("translations", "daily_limit_translations"))
-]
+TranslateLimit = Annotated[None, Depends(daily_limit_dependency("translations"))]
 
 
 class TranslateRequest(BaseModel):

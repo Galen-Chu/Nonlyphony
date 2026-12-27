@@ -91,13 +91,13 @@ def get_adapters(request: Request) -> dict[str, AdapterRouter[Any]]:
 AdaptersDep = Annotated[dict[str, AdapterRouter[Any]], Depends(get_adapters)]
 
 
-def _seconds_until_midnight_utc(now: datetime) -> int:
+def seconds_until_midnight_utc(now: datetime) -> int:
     tomorrow = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     return max(1, int((tomorrow - now).total_seconds()))
 
 
 def daily_limit_dependency(
-    capability: str, limit_attr: str
+    capability: str,
 ) -> collections.abc.Callable[..., collections.abc.Awaitable[None]]:
     """FR-26：每日用量限流（Redis 計數；自架上限為 NULL 時不設限）。
 
@@ -109,21 +109,21 @@ def daily_limit_dependency(
         from app.services import admin_settings
 
         settings: Settings = request.app.state.settings
-        limit: int | None = await admin_settings.effective_limit(session, settings, limit_attr)
+        limit = (await admin_settings.effective_limits(session, settings))[capability]
         if limit is None:
             return
         redis = request.app.state.redis
         key = f"rl:{user['user_id']}:{capability}:{datetime.now(UTC):%Y%m%d}"
         count = await redis.incr(key)
         if count == 1:
-            await redis.expire(key, _seconds_until_midnight_utc(datetime.now(UTC)))
+            await redis.expire(key, seconds_until_midnight_utc(datetime.now(UTC)))
         if count > limit:
             raise ApiError(
                 429,
                 "daily_limit_exceeded",
                 f"已達今日 {capability} 用量上限。",
                 {"limit": limit},
-                headers={"Retry-After": str(_seconds_until_midnight_utc(datetime.now(UTC)))},
+                headers={"Retry-After": str(seconds_until_midnight_utc(datetime.now(UTC)))},
             )
 
     return _check

@@ -45,7 +45,15 @@ curl -fsS http://localhost:8000/v1/server/info   # 名稱、支援語言、功�
 
 ## 5. 用量上限與管理後台（可選）
 
-`DAILY_LIMIT_TRANSLATIONS`／`DAILY_LIMIT_PRONUNCIATION`／`DAILY_LIMIT_TUTOR` 留空＝不設限（自架預設）。超限時 API 回 429＋`Retry-After`。
+`DAILY_LIMIT_TRANSLATIONS`／`DAILY_LIMIT_PRONUNCIATION`／`DAILY_LIMIT_TUTOR`／`DAILY_LIMIT_VOICE` 留空＝不設限（自架預設）。超限時 API 回 429＋`Retry-After`。
+
+上限以訪客計算，換一個裝置 ID 就會取得新額度。公開的伺服器請一併設定 `DAILY_LIMIT_NEW_GUESTS_PER_IP`（例如 20）：同一個 IP 每天只能建立這麼多新訪客，已使用過的裝置不受影響。
+
+- 反向代理後方**必須先設定** `FORWARDED_ALLOW_IPS`，填 API 看到的代理位址（可從 `docker compose logs api` 的連線來源查得），否則所有使用者會共用一個 IP 的額度。
+- 不要填 `*`，除非 API 的連接埠只有代理連得到；否則任何人都能偽造來源 IP。
+- 學校或公司共用一個對外 IP 時，請調高數值。
+
+單一請求超過 `MAX_REQUEST_MB`（預設 10 MB）時回 413。
 
 **管理後台**（T2.12、FR-23）：在 `.env` 設定 `ADMIN_CODE`（建議 `openssl rand -hex 16`；留空＝停用管理碼登入）後，本機跑起來：
 

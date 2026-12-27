@@ -38,6 +38,7 @@ export function SystemPanel({ t }: { t: T }): JSX.Element {
     translations: null,
     pronunciation_checks: null,
     tutor_questions: null,
+    voice_inputs: null,
   };
   const impls = settings.implementations ?? {};
 
@@ -93,13 +94,14 @@ function LimitsForm({
   saved,
 }: {
   t: T;
-  initial: { translations: number | null; pronunciation_checks: number | null; tutor_questions: number | null };
+  initial: { translations: number | null; pronunciation_checks: number | null; tutor_questions: number | null; voice_inputs: number | null };
   onSaved: (body: { daily_limits: Record<string, number | null> }) => Promise<void>;
   saved: boolean;
 }) {
   const [translations, setTranslations] = useState(String(initial.translations ?? ""));
   const [pronunciation, setPronunciation] = useState(String(initial.pronunciation_checks ?? ""));
   const [tutor, setTutor] = useState(String(initial.tutor_questions ?? ""));
+  const [voice, setVoice] = useState(String(initial.voice_inputs ?? ""));
 
   const parse = (v: string): number | null => (v === "" ? null : Number(v));
 
@@ -112,6 +114,7 @@ function LimitsForm({
             translations: parse(translations),
             pronunciation_checks: parse(pronunciation),
             tutor_questions: parse(tutor),
+            voice_inputs: parse(voice),
           },
         });
       }}
@@ -144,6 +147,15 @@ function LimitsForm({
             min={0}
             value={tutor}
             onChange={(e) => setTutor(e.target.value)}
+          />
+        </label>{" "}
+        <label>
+          {t("voiceInputs")}{" "}
+          <input
+            type="number"
+            min={0}
+            value={voice}
+            onChange={(e) => setVoice(e.target.value)}
           />
         </label>{" "}
         <button type="submit">{t("save")}</button>

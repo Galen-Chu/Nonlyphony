@@ -444,6 +444,7 @@ class TestSettingsAndHealth:
             "translations",
             "pronunciation_checks",
             "tutor_questions",
+            "voice_inputs",
         }
         assert "translate" in body["implementations"]
 

@@ -48,6 +48,7 @@ paths:
                 native_lang: { $ref: '#/components/schemas/NativeLang' }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
+        '429': { $ref: '#/components/responses/Error' }
 
   /auth/login:
     post:
@@ -86,6 +87,7 @@ paths:
       summary: 讀取母語與目標語言
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LanguageSettings' } } } }
+        '404': { $ref: '#/components/responses/Error' }
     put:
       tags: [settings]
       summary: 更新母語與目標語言（FR-02）
@@ -143,6 +145,7 @@ paths:
                       translations: { type: integer }
                       pronunciation_checks: { type: integer }
                       tutor_questions: { type: integer }
+                      voice_inputs: { type: integer }
 
   /languages:
     get:
@@ -335,6 +338,7 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PronunciationResult' } } } }
         '409': { description: 此語言不支援評分（App 改為錄音回放對照） }
+        '413': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/Error' }
 
   /variants/{variant_id}/reports:
@@ -381,6 +385,8 @@ paths:
                   text: { type: string }
                   detected_lang: { type: string }
                   confidence: { type: number }
+        '413': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
 
   /sync:
     post:
@@ -996,6 +1002,7 @@ components:
             translations: { type: integer }
             pronunciation_checks: { type: integer }
             tutor_questions: { type: integer }
+            voice_inputs: { type: integer }
         implementations:
           type: object
           description: 每個能力的實作清單與啟用順序，例如 {"translate":["madlad400-3b","opus-mt"]}

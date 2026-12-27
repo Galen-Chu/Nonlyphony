@@ -14,6 +14,7 @@ part 'admin_settings_daily_limits.g.dart';
 /// * [translations] 
 /// * [pronunciationChecks] 
 /// * [tutorQuestions] 
+/// * [voiceInputs] 
 @BuiltValue()
 abstract class AdminSettingsDailyLimits implements Built<AdminSettingsDailyLimits, AdminSettingsDailyLimitsBuilder> {
   @BuiltValueField(wireName: r'translations')
@@ -24,6 +25,9 @@ abstract class AdminSettingsDailyLimits implements Built<AdminSettingsDailyLimit
 
   @BuiltValueField(wireName: r'tutor_questions')
   int? get tutorQuestions;
+
+  @BuiltValueField(wireName: r'voice_inputs')
+  int? get voiceInputs;
 
   AdminSettingsDailyLimits._();
 
@@ -66,6 +70,13 @@ class _$AdminSettingsDailyLimitsSerializer implements PrimitiveSerializer<AdminS
       yield r'tutor_questions';
       yield serializers.serialize(
         object.tutorQuestions,
+        specifiedType: const FullType(int),
+      );
+    }
+    if (object.voiceInputs != null) {
+      yield r'voice_inputs';
+      yield serializers.serialize(
+        object.voiceInputs,
         specifiedType: const FullType(int),
       );
     }
@@ -115,6 +126,14 @@ class _$AdminSettingsDailyLimitsSerializer implements PrimitiveSerializer<AdminS
           ) as int?;
           if (valueDes == null) continue;
           result.tutorQuestions = valueDes;
+          break;
+        case r'voice_inputs':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.voiceInputs = valueDes;
           break;
         default:
           unhandled.add(key);

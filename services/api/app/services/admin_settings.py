@@ -24,6 +24,7 @@ LIMIT_ATTRS = {
     "translations": "daily_limit_translations",
     "pronunciation_checks": "daily_limit_pronunciation",
     "tutor_questions": "daily_limit_tutor",
+    "voice_inputs": "daily_limit_voice",
 }
 
 
@@ -47,11 +48,11 @@ async def _write(session: AsyncSession, key: str, value: Any) -> None:
 
 
 async def get_daily_limits(session: AsyncSession) -> dict[str, int | None] | None:
-    """後台覆寫的上限（None = 未覆寫，沿用環境設定）。"""
+    """後台覆寫的上限（None = 未覆寫）；升級前保存的資料可能缺少新增的項目。"""
     value = await _read(session, KEY_DAILY_LIMITS)
     if value is None:
         return None
-    return {cap: value.get(cap) for cap in LIMIT_ATTRS}
+    return {cap: value[cap] for cap in LIMIT_ATTRS if cap in value}
 
 
 async def put_daily_limits(session: AsyncSession, limits: dict[str, int | None]) -> None:
@@ -69,16 +70,13 @@ async def clear_daily_limits(session: AsyncSession) -> None:
     await session.commit()
 
 
-async def effective_limit(session: AsyncSession, settings: Any, limit_attr: str) -> int | None:
-    """DB 覆寫優先，其次環境設定；None = 不設限。"""
-    overrides = await get_daily_limits(session)
-    if overrides is not None:
-        for cap, attr in LIMIT_ATTRS.items():
-            if attr == limit_attr:
-                limit = overrides[cap]
-                return int(limit) if limit is not None else None
-    value: int | None = getattr(settings, limit_attr)
-    return value
+async def effective_limits(session: AsyncSession, settings: Any) -> dict[str, int | None]:
+    """各項有效上限：DB 覆寫優先，其次環境設定；None = 不設限。"""
+    overrides = await get_daily_limits(session) or {}
+    return {
+        cap: overrides[cap] if cap in overrides else getattr(settings, attr)
+        for cap, attr in LIMIT_ATTRS.items()
+    }
 
 
 async def get_implementations(session: AsyncSession) -> dict[str, list[str]] | None:

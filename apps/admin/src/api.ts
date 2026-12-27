@@ -108,6 +108,7 @@ export interface AdminSettings {
     translations: number | null;
     pronunciation_checks: number | null;
     tutor_questions: number | null;
+    voice_inputs: number | null;
   } | null;
   implementations: Record<string, string[]>;
 }
