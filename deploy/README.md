@@ -10,7 +10,7 @@
 | CPU 正式 | `cpu` | 4C8G 以上；首次啟動下載模型（數 GB，存於 `models` volume） | 小型自架、無 GPU |
 | GPU 正式 | `gpu` | NVIDIA GPU＋`nvidia-container-toolkit` | 完整效能 |
 
-> 現況（階段 2）：translate／tts／llm 連接真實模型容器；asr／pronounce／語言偵測仍為內建 mock（模型選型見 `docs/06`）。`.env` 的 `*_IMPLS` 清單留空時，該能力自動退回 mock。
+> **現況（2026-12-27）**：`cpu`／`gpu` 模式尚不完整——translate 可接真實模型但未經實測；tts、llm 的推論實作未完成，呼叫會失敗；asr／pronounce／語言偵測仍為內建 mock（發音分數為假）。目前請以 `mock` 模式評估，缺口清單見 `docs/manual-acceptance.md` §0。`.env` 的 `*_IMPLS` 清單留空時，該能力自動退回 mock。
 
 ## 2. 快速開始
 
@@ -38,7 +38,7 @@ App「設定 → 伺服器 → 切換伺服器」輸入 `https://你的網域/v1
 
 ## 4. 必填秘密（`.env`）
 
-- `JWT_SECRET`：請以 `openssl rand -hex 32` 產生
+- `JWT_SECRET`：請以 `openssl rand -hex 32` 產生（未設定或保留範本值 `change-me` 時，api 會拒絕啟動）
 - `POSTGRES_PASSWORD`：資料庫密碼（同步更新 `DATABASE_URL` 內的同一段）
 - `S3_ACCESS_KEY`／`S3_SECRET_KEY`：物件儲存憑證（自訂任意字串，兩處一致即可）
 - 對外提供服務時務必以反向代理加上 TLS（例如 Caddy／nginx），不要裸露 `http://`

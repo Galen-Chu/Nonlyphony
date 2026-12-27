@@ -2,6 +2,19 @@
 
 階段 1（T1.01–T1.18）開發完成：所有可自動化驗收的項目由 GitHub Actions CI 七個 job 把關（API pytest/ruff/mypy、混淆點規則、推論服務、openapi-check、App analyze/test、容器建置、全棧冒煙），全數綠燈。以下項目**無法以 CI 自動驗收**，集結於此供收尾時逐一處理。（階段 2 起新完成任務的人工項持續累積於各節。）
 
+## 0. 真實模型缺口（2026-12-27 盤點，🧑 以外的開發項）
+
+CI 全綠只代表 mock 模式正確；下列能力在 `INFERENCE_PROFILE=cpu`／`gpu` 下**尚不可用或未經實測**，上架前必須補齊：
+
+| 能力 | 推論服務（`services/inference/`） | API 轉接（`adapters/router.py`） |
+| --- | --- | --- |
+| 翻譯 | MADLAD 已實作、未實測；OPUS-MT 未實作 | 已接 |
+| TTS | 未實作（`NotImplementedError`） | 已接，但主要與備援指向同一服務，備援無效 |
+| LLM（對比解說、家教） | 未實作（`NotImplementedError`） | 已接；`LLM_MODEL` 留空時用 mock |
+| 發音評分 | 未實作（`NotImplementedError`） | 固定 mock，**分數為假** |
+| ASR | Whisper 已實作、未實測 | 固定 mock |
+| 語言偵測（文字） | — | 固定用簡單規則；西、法、德語常誤判 |
+
 ## 1. 實機驗收（需 Android/iOS 實機或模擬器）
 
 | 項目 | 對照 | 驗收方式 |
