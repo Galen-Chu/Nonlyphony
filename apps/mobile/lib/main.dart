@@ -9,6 +9,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'router.dart';
 import 'state/collection.dart';
 import 'state/settings.dart';
+import 'ui/reminder_host.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -24,7 +25,7 @@ Future<void> main() async {
         appDbProvider.overrideWithValue(db),
         localAudioProvider.overrideWithValue(LocalAudioStore(supportDir)),
       ],
-      child: const NonlyphonyApp(),
+      child: const ReminderHost(child: NonlyphonyApp()),
     ),
   );
 }
@@ -37,15 +38,7 @@ class NonlyphonyApp extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      localeResolutionCallback: (locale, supported) {
-        if (locale == null) return const Locale('en');
-        // zh-*（含 zh-Hant）→ zh；其餘退回 en（介面語言僅 zh-Hant 與 en）
-        if (locale.languageCode == 'zh') return const Locale('zh');
-        for (final supportedLocale in supported) {
-          if (supportedLocale.languageCode == locale.languageCode) return supportedLocale;
-        }
-        return const Locale('en');
-      },
+      localeResolutionCallback: (locale, _) => resolveAppLocale(locale),
       supportedLocales: const [Locale('en'), Locale('zh')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildLightTheme(),

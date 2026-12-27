@@ -145,6 +145,14 @@ jobs:
           "$AAPT" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee perms.txt
           grep -q "android.permission.INTERNET" perms.txt
           grep -q "android.permission.RECORD_AUDIO" perms.txt
+          grep -q "android.permission.POST_NOTIFICATIONS" perms.txt
+          ! grep -q "EXACT_ALARM" perms.txt
+      - name: 驗證通知圖示未被資源縮減移除
+        working-directory: apps/mobile
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$AAPT" dump resources build/app/outputs/flutter-apk/app-release.apk > res.txt
+          grep "drawable/ic_stat_reminder" res.txt
       - name: 驗證成品簽章使用 key.properties
         working-directory: apps/mobile
         run: |
@@ -157,6 +165,31 @@ jobs:
           rm key.properties
           ./gradlew -q :app:signingReport > report.txt
           grep -A1 "^Variant: release$" report.txt | tee /dev/stderr | grep -q "Config: debug"
+
+  mobile-ios-release:
+    name: App（iOS 正式版建置，不簽章）
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 產生 l10n 與 drift 程式碼
+        working-directory: apps/mobile
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+      - name: 建置 release（不簽章）
+        working-directory: apps/mobile
+        run: flutter build ios --release --no-codesign
+      - name: 驗證成品的識別碼與權限說明
+        working-directory: apps/mobile
+        run: |
+          PLIST=build/ios/iphoneos/Runner.app/Info.plist
+          test "$(plutil -extract CFBundleIdentifier raw "$PLIST")" = dev.nonlyphony.nonlyphony
+          plutil -extract NSMicrophoneUsageDescription raw "$PLIST"
+          plutil -extract NSSpeechRecognitionUsageDescription raw "$PLIST"
 
   admin:
     name: 管理後台（tsc、vitest、build）

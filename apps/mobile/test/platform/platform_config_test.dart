@@ -20,6 +20,10 @@ void main() {
     for (final name in [
       'android.permission.INTERNET',
       'android.permission.RECORD_AUDIO',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+      'com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver',
+      'com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver',
       'android.intent.action.TTS_SERVICE',
       'android.speech.RecognitionService',
     ]) {

@@ -135,6 +135,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsResearch => '參與學習研究';
 
   @override
+  String get settingsReminder => '複習提醒';
+
+  @override
+  String get reminderHint => '有句卡到期時，每天提醒一次';
+
+  @override
+  String get reminderTime => '提醒時間';
+
+  @override
+  String get reminderDenied => '尚未允許通知。請到系統設定開啟 Nonlyphony 的通知。';
+
+  @override
+  String get reminderTitle => '該複習了';
+
+  @override
+  String get reminderBody => '有句卡到期，花幾分鐘複習一下吧。';
+
+  @override
+  String get reminderTestTitle => '學習測驗開放了';
+
+  @override
+  String get reminderTestBody => '請到複習頁完成這次測驗。';
+
+  @override
   String get settingsDeleteLocalData => '刪除本機資料';
 
   @override

@@ -85,6 +85,8 @@ void main() {
     await tester.tap(find.byTooltip('目標語言'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text('切換伺服器'), 200,
+        scrollable: find.byType(Scrollable).last);
     expect(find.text('切換伺服器'), findsOneWidget);
   });
 
