@@ -125,15 +125,10 @@ class ModelBackend:
         return self._model
 
     async def score(self, audio: bytes, reference_text: str, lang: str) -> PronunciationResult:
-        self._load()  # pragma: no cover - 需 GPU 環境
         raise NotImplementedError("GOP 評分管線於 T0.12 實測環境定案")
 
     async def healthcheck(self) -> bool:
-        try:
-            self._load()
-            return True
-        except Exception:
-            return False
+        return False  # 推論尚未實作
 
 
 def get_backend() -> PronounceBackend:

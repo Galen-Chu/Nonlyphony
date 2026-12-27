@@ -307,6 +307,30 @@ def test_pronunciation_unsupported_lang_409(
     assert resp.status_code == 409
 
 
+def test_正式模式未設定評分模型_409_且不寫入假分數(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    from app.adapters.router import build_routers
+    from app.core.settings import Settings
+
+    tc, _ = client
+    variant_id = make_variant(tc, auth_headers, f"評分測試 {uuid.uuid4()}", "ja")
+    app = tc.app
+    original = app.state.adapters  # type: ignore[attr-defined]
+    try:
+        app.state.adapters = build_routers(  # type: ignore[attr-defined]
+            Settings(inference_profile="cpu", _env_file=None)  # type: ignore[call-arg]
+        )
+        resp = tc.post(
+            f"/v1/variants/{variant_id}/pronunciation",
+            files={"audio": ("a.wav", io.BytesIO(b"x" * 100), "audio/wav")},
+            headers=auth_headers,
+        )
+    finally:
+        app.state.adapters = original  # type: ignore[attr-defined]
+    assert resp.status_code == 409
+
+
 def _insert_es_variant(tc: TestClient, text: str) -> str:
     """直插 es variant（mock 詞分由文字雜湊決定，需可控文字）。"""
     import sqlalchemy as sa

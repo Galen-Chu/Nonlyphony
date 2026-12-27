@@ -92,11 +92,24 @@ void main() {
             lang: 'ja',
           );
 
-      expect(resolved, store.uriFor('v-ja')); // 快取命中
+      expect(resolved, store.uriFor('dev-v-ja'));
+      // 不佔用伺服器音檔的位置：伺服器恢復後應改播伺服器音檔
+      expect(store.uriFor('v-ja'), isNull);
       expect(resolved!.scheme, 'file');
-      expect(tts.synthesizeCalls, [('ja', store.fileFor('v-ja').path)]);
+      expect(tts.synthesizeCalls, [('ja', store.fileFor('dev-v-ja').path)]);
       expect(await File.fromUri(resolved).readAsBytes(), [1, 2, 3]);
       expect(api.audioCalls, ['v-ja']); // 先試伺服器、失敗才退裝置端
+
+      // 再播一次：仍先試伺服器，失敗則重用已合成的檔案
+      final again = await container.read(audioResolverProvider).resolve(
+            'v-ja',
+            speed: 1.0,
+            text: 'こんにちは',
+            lang: 'ja',
+          );
+      expect(again, resolved);
+      expect(api.audioCalls, ['v-ja', 'v-ja']);
+      expect(tts.synthesizeCalls, hasLength(1));
     });
 
     test('AC-2：裝置不支援該語言 → null（維持伺服器為主的行為）', () async {

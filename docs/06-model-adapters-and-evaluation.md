@@ -31,7 +31,7 @@ class PronunciationScorer(Protocol):
 
 - 每個實作附 `healthcheck()`，`/v1/admin/health` 彙整。
 - 每個推論服務為獨立 HTTP 服務（`POST /infer`），轉接層的實作只是 HTTP 客戶端；開發環境提供 `mock` 實作，回傳固定結果，讓前端與測試不依賴 GPU。
-- 逾時預設：translate 8 秒、tts 5 秒、pronounce 6 秒、llm 首字 3 秒。
+- 逾時預設：translate 8 秒、tts 5 秒、pronounce 6 秒、asr 30 秒、llm 首字 3 秒。
 
 ## 2. 模型清單（權重授權皆可商用）
 

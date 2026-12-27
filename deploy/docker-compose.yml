@@ -8,7 +8,7 @@ name: nonlyphony
 
 x-inference: &inference
   restart: unless-stopped
-  networks: [internal]
+  networks: [internal, egress]
   env_file: .env
   volumes:
     - models:/models
@@ -77,6 +77,15 @@ services:
   tts:
     <<: *inference
     build: ../services/inference/tts
+    environment:
+      MODEL_IMPL: qwen3-tts-0.6b
+
+  # TTS 備援：獨立容器，主要服務故障時仍可用
+  tts-fallback:
+    <<: *inference
+    build: ../services/inference/tts
+    environment:
+      MODEL_IMPL: kokoro-82m
 
   asr:
     <<: *inference
@@ -94,6 +103,7 @@ networks:
   public: {}
   internal:
     internal: true   # 推論服務與資料庫不對外（NFR-08）；僅 api 發佈 ${API_PORT}
+  egress: {}         # 推論服務下載模型用；未發佈任何連接埠
 
 volumes:
   pgdata: {}

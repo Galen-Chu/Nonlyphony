@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
+import threading
 from typing import Protocol, runtime_checkable
+
+logger = logging.getLogger("nonlyphony.inference.asr")
 
 
 @runtime_checkable
@@ -26,37 +31,49 @@ class MockBackend:
 
 
 class ModelBackend:
-    """faster-whisper（CTranslate2）；模型大小與裝置於 T0.12 實測定案。"""
+    """faster-whisper（CTranslate2）；模型大小由 WHISPER_MODEL 指定。
+
+    載入與辨識都在執行緒中進行，期間 /health 仍可回應。"""
 
     def __init__(self, impl: str = "whisper") -> None:
         self.name = impl
         self.models_dir = os.environ.get("MODELS_DIR", "/models")
         self._model: object | None = None
+        self._load_lock = threading.Lock()
 
     def _load(self) -> object:
-        if self._model is not None:
+        with self._load_lock:
+            if self._model is None:
+                try:
+                    from faster_whisper import WhisperModel
+                except ImportError as exc:  # pragma: no cover - 需 model extra
+                    raise RuntimeError(
+                        "模型模式需要 pip install .[model]（faster-whisper）"
+                    ) from exc
+                size = os.environ.get("WHISPER_MODEL") or "large-v3"
+                self._model = WhisperModel(size, download_root=self.models_dir)
             return self._model
-        try:
-            from faster_whisper import WhisperModel
-        except ImportError as exc:  # pragma: no cover - 需 model extra
-            raise RuntimeError("模型模式需要 pip install .[model]（faster-whisper）") from exc
-        self._model = WhisperModel("large-v3", download_root=self.models_dir)
-        return self._model
 
-    async def transcribe(self, audio: bytes) -> tuple[str, str, float]:
+    async def warm_up(self) -> None:
+        """啟動時先載入模型，避免第一個請求等待下載而逾時；失敗時留待下次請求重試。"""
+        try:
+            await asyncio.to_thread(self._load)
+        except Exception:
+            logger.exception("Whisper 載入失敗")
+
+    def _transcribe(self, audio: bytes) -> tuple[str, str, float]:
         import io
 
-        model = self._load()  # pragma: no cover - 需 GPU 環境
+        model = self._load()
         segments, info = model.transcribe(io.BytesIO(audio))  # type: ignore[attr-defined]
-        text = " ".join(s.text for s in segments).strip()
+        text = " ".join(s.text.strip() for s in segments)
         return text, info.language, float(info.language_probability)
 
+    async def transcribe(self, audio: bytes) -> tuple[str, str, float]:
+        return await asyncio.to_thread(self._transcribe, audio)
+
     async def healthcheck(self) -> bool:
-        try:
-            self._load()
-            return True
-        except Exception:
-            return False
+        return self._model is not None
 
 
 def get_backend() -> ASRBackend:

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+from typing import Any
 
 import pytest
 
@@ -95,3 +97,54 @@ async def test_build_routers_mock_profile() -> None:
     result, used = await tr.execute(lambda i: i.translate("hi", "zh-Hant", "en"))
     assert used == "mock-translator"
     assert result
+
+
+def _real_mode_routers(**overrides: str) -> dict[str, AdapterRouter[Any]]:
+    from app.adapters.router import build_routers
+    from app.core.settings import Settings
+
+    settings = Settings(inference_profile="cpu", _env_file=None, **overrides)  # type: ignore[call-arg, arg-type]
+    return build_routers(settings)
+
+
+async def test_正式模式不使用_mock() -> None:
+    routers = _real_mode_routers(translate_impls="", tts_impls="", asr_impls="")
+    for capability in ("translate", "llm", "tts", "asr", "pronounce"):
+        router = routers[capability]
+        assert router.all_names() == ["unavailable"]
+        assert not router.is_real()
+        assert not (await router.health())[0].healthy
+    with pytest.raises(AllImplementationsFailedError):
+        await routers["pronounce"].execute(lambda i: i.score(b"x", "hi", "en"))
+    with pytest.raises(RuntimeError):
+        async for _ in routers["llm"].impls[0].stream("s", "u"):
+            pass
+
+
+def test_tts_主要與備援是不同服務() -> None:
+    urls = [impl.base_url for impl in _real_mode_routers()["tts"].impls]
+    assert urls == ["http://tts:8000", "http://tts-fallback:8000"]
+
+
+async def test_asr_接到推論服務並轉換語言代碼() -> None:
+    import httpx
+
+    impl = _real_mode_routers()["asr"].impls[0]
+    assert (impl.name, impl.base_url) == ("whisper", "http://asr:8000")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/infer"
+        assert json.loads(request.content) == {"audio_b64": "YWJj"}
+        return httpx.Response(200, json={"text": "你好", "lang": "zh", "confidence": 0.8})
+
+    impl._client = httpx.AsyncClient(base_url=impl.base_url, transport=httpx.MockTransport(handler))
+    assert await impl.transcribe(b"abc") == ("你好", "zh-Hant", 0.8)
+
+
+def test_後台保存的實作已不存在時略過() -> None:
+    from app.services.admin_settings import apply_implementations
+
+    routers = _real_mode_routers()
+    apply_implementations(routers, {"pronounce": ["mock-pronounce"], "tts": ["kokoro-82m"]})
+    assert [i.name for i in routers["pronounce"].impls] == ["unavailable"]
+    assert [i.name for i in routers["tts"].impls] == ["kokoro-82m"]

@@ -69,17 +69,11 @@ class ModelBackend:
         return self._model
 
     async def synthesize(self, text: str, lang: str, voice: str, speed: float) -> bytes:
-        model = self._load()  # pragma: no cover - 需 GPU 環境
-        raise NotImplementedError(
-            f"{self.name} 的合成管線於 T0.12 實測環境定案（model={type(model).__name__}）"
-        )
+        # 先失敗再談載入：避免下載數 GB 權重後才回報未實作
+        raise NotImplementedError(f"{self.name} 的合成管線尚未實作")
 
     async def healthcheck(self) -> bool:
-        try:
-            self._load()
-            return True
-        except Exception:
-            return False
+        return False  # 推論尚未實作
 
 
 def get_backend() -> TTSBackend:

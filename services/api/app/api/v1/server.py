@@ -96,10 +96,12 @@ async def server_info(
         target_languages=targets,
         native_languages=natives,
         features={
-            "contrast": True,  # P0（T1.07）
+            "contrast": offered("llm"),  # P0（T1.07）
             "tutor": offered("llm"),  # P1（T2.10）
             "asr": offered("asr"),  # P1（T2.04）
-            "pronunciation": [r["lang_code"] for r in rows if r["pronounce_supported"]],
+            "pronunciation": [
+                r["lang_code"] for r in rows if r["pronounce_supported"] and offered("pronounce")
+            ],
         },
         daily_limits=limits,
     )

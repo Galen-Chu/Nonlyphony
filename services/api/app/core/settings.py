@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     inference_profile: str = "mock"  # mock | cpu | gpu
     translate_impls: str = "madlad400-3b,opus-mt"
     tts_impls: str = "qwen3-tts-0.6b,kokoro-82m"
+    asr_impls: str = "whisper"
+    pronounce_impls: str = ""  # 評分模型尚未完成；留空＝不評分，App 改為錄音回放對照
     llm_model: str = ""
     models_dir: str = "/models"
 
@@ -50,9 +52,10 @@ class Settings(BaseSettings):
     # 管理後台登入碼（FR-23；未設定＝停用管理碼登入）
     admin_code: str | None = None
 
-    # 逾時（docs/06 §1：translate 8 秒、tts 5 秒、pronounce 6 秒、llm 首字 3 秒）
+    # 逾時（docs/06 §1：translate 8 秒、tts 5 秒、pronounce 6 秒、asr 30 秒、llm 首字 3 秒）
     translate_timeout_s: float = 8.0
     tts_timeout_s: float = 5.0
+    asr_timeout_s: float = 30.0  # CPU 上辨識 15 秒錄音需要較久
     pronounce_timeout_s: float = 6.0
     llm_first_token_timeout_s: float = 3.0
 

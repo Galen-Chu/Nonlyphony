@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections import deque
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, TypeVar
 
@@ -34,6 +34,27 @@ class ImplHealth:
     implementation: str
     healthy: bool
     p95_ms: int | None
+
+
+class UnavailableImpl:
+    """正式模式下未設定模型的能力：一律失敗，不以假結果頂替（ADR-019）。"""
+
+    name = "unavailable"
+
+    def supports(self, *_langs: str) -> bool:
+        return False
+
+    async def _fail(self, *_args: Any, **_kwargs: Any) -> Any:
+        raise RuntimeError("此能力未設定模型")
+
+    translate = complete_json = synthesize = transcribe = score = _fail
+
+    async def stream(self, _system: str, _user: str) -> AsyncIterator[str]:
+        raise RuntimeError("此能力未設定模型")
+        yield ""  # 使本方法成為非同步產生器
+
+    async def healthcheck(self) -> bool:
+        return False
 
 
 class AdapterRouter[ImplT]:
@@ -89,8 +110,12 @@ class AdapterRouter[ImplT]:
         return [getattr(i, "name", str(i)) for i in self._all_impls]
 
     def is_real(self) -> bool:
-        """目前啟用的實作中是否有真實模型（名稱非 ``mock-`` 開頭）。"""
-        return any(not getattr(i, "name", str(i)).startswith("mock-") for i in self.impls)
+        """目前啟用的實作中是否有真實模型（排除 mock 與未設定的佔位）。"""
+        return any(
+            not isinstance(i, UnavailableImpl)
+            and not getattr(i, "name", str(i)).startswith("mock-")
+            for i in self.impls
+        )
 
     def reorder(self, impl_names: Sequence[str]) -> None:
         """FR-23.AC-3：以名稱清單重排並啟用實作（未列入＝停用）。
@@ -127,10 +152,14 @@ class AdapterRouter[ImplT]:
         return results
 
 
+# 主要與備援模型各跑一個容器，其中一個故障時另一個才接得上
+_TTS_URLS = {"kokoro-82m": "http://tts-fallback:8000"}
+
+
 def build_routers(settings: Any) -> dict[str, AdapterRouter[Any]]:
     """依設定組立各能力的 Router（實作清單 → mock 或 HTTP 實作）。
 
-    階段 0：mock 設定檔優先；HTTP 實作對接推論服務容器（T0.06–T0.10）。
+    只有 mock 模式使用假實作；正式模式未設定模型的能力回報無法使用（ADR-019）。
     """
     from app.adapters import http_impls, lid_impls, mock_impls
 
@@ -143,7 +172,7 @@ def build_routers(settings: Any) -> dict[str, AdapterRouter[Any]]:
         out: list[Any] = []
         for n in filter(None, (s.strip() for s in names.split(","))):
             out.append(http_factory(n))
-        return out or [mock_factory()]
+        return out or [UnavailableImpl()]
 
     return {
         "translate": AdapterRouter(
@@ -175,18 +204,26 @@ def build_routers(settings: Any) -> dict[str, AdapterRouter[Any]]:
             impls_for(
                 "tts_impls",
                 mock_impls.MockTTS,
-                lambda n: http_impls.HttpTTS(n, "http://tts:8000"),
+                lambda n: http_impls.HttpTTS(n, _TTS_URLS.get(n, "http://tts:8000")),
             ),
             timeout_s=settings.tts_timeout_s,
         ),
         "asr": AdapterRouter(
             "asr",
-            [mock_impls.MockASR()],
-            timeout_s=settings.tts_timeout_s,
+            impls_for(
+                "asr_impls",
+                mock_impls.MockASR,
+                lambda n: http_impls.HttpASR(n, "http://asr:8000"),
+            ),
+            timeout_s=settings.asr_timeout_s,
         ),
         "pronounce": AdapterRouter(
             "pronounce",
-            [mock_impls.MockPronunciationScorer()],
+            impls_for(
+                "pronounce_impls",
+                mock_impls.MockPronunciationScorer,
+                lambda n: http_impls.HttpPronunciationScorer(n, "http://pronounce:8000"),
+            ),
             timeout_s=settings.pronounce_timeout_s,
         ),
     }

@@ -8,11 +8,11 @@ CI 全綠只代表 mock 模式正確；下列能力在 `INFERENCE_PROFILE=cpu`�
 
 | 能力 | 推論服務（`services/inference/`） | API 轉接（`adapters/router.py`） |
 | --- | --- | --- |
-| 翻譯 | MADLAD 已實作、未實測；OPUS-MT 未實作 | 已接 |
-| TTS | 未實作（`NotImplementedError`） | 已接，但主要與備援指向同一服務，備援無效 |
-| LLM（對比解說、家教） | 未實作（`NotImplementedError`） | 已接；`LLM_MODEL` 留空時用 mock |
-| 發音評分 | 未實作（`NotImplementedError`） | 固定 mock，**分數為假** |
-| ASR | Whisper 已實作、未實測 | 固定 mock |
+| 翻譯 | MADLAD 已實作、未實測；OPUS-MT 未實作 | 已接，但主要與備援指向同一服務，備援無效 |
+| TTS | 未實作（`NotImplementedError`） | 已接；主要與備援為不同容器，皆失敗時 App 改用手機內建語音 |
+| LLM（對比解說、家教） | 未實作（`NotImplementedError`） | 已接；`LLM_MODEL` 留空時停用 |
+| 發音評分 | 未實作（`NotImplementedError`） | 已接；`PRONOUNCE_IMPLS` 預設留空＝不評分，App 改為錄音回放對照 |
+| ASR | Whisper 已實作、未實測（需確認 CPU 延遲在 30 秒內，以及中文輸出是否為繁體） | 已接 |
 
 ## 1. 實機驗收（需 Android/iOS 實機或模擬器）
 
