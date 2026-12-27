@@ -108,6 +108,35 @@ jobs:
         working-directory: apps/mobile
         run: flutter test
 
+  mobile-android-release:
+    name: App（Android 正式版打包與權限）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 產生 l10n 與 drift 程式碼
+        working-directory: apps/mobile
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+      - name: 打包 release APK
+        working-directory: apps/mobile
+        run: flutter build apk --release
+      - name: 驗證成品權限
+        working-directory: apps/mobile
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$AAPT" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee perms.txt
+          grep -q "android.permission.INTERNET" perms.txt
+          grep -q "android.permission.RECORD_AUDIO" perms.txt
+
   admin:
     name: 管理後台（tsc、vitest、build）
     runs-on: ubuntu-latest

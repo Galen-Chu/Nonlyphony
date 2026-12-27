@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>用於跟讀錄音與語音輸入；伺服器處理後不保存錄音。Used for shadowing practice and voice input; the server does not keep your recordings.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>用於把您說的話轉成文字。Used to turn your speech into text.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

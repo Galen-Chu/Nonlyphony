@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 正式版也要宣告：debug／profile 的 manifest 只在開發時生效 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 跟讀錄音（FR-14）與語音輸入（FR-05、FR-27） -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="nonlyphony"
         android:name="${applicationName}"
@@ -40,6 +44,13 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- 裝置端 TTS／ASR（FR-27）：Android 11 起須宣告才查得到系統語音服務 -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>
