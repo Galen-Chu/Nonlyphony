@@ -51,6 +51,8 @@ Future<void> _goToTargets(WidgetTester tester, Widget app) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('→'));
   await tester.pumpAndSettle();
+  await tester.tap(find.text('Set up later'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -70,6 +72,8 @@ void main() {
 
     await tester.tap(find.text('→'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Set up later'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Learning research'), findsOneWidget);
   });
 
@@ -85,6 +89,8 @@ void main() {
     await tester.pumpAndSettle();
     // 母語 → 略過研究
     await tester.tap(find.text('→'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set up later'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
@@ -124,11 +130,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('→'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Set up later'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Japanese'));
     await tester.tap(find.text('Korean'));
     await tester.pump();
+    await tester.ensureVisible(find.text('Start learning'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start learning'));
     await tester.pumpAndSettle();
 
@@ -291,5 +301,49 @@ void main() {
       find.ancestor(of: find.text('Start learning'), matching: find.byType(FilledButton)),
     );
     expect(btn4.onPressed, isNull);
+  });
+
+  testWidgets('FR-26.AC-4：首次設定輸入伺服器網址，驗證成功才前進', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final probed = <String>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPrefsProvider.overrideWithValue(prefs),
+          serverProbeProvider.overrideWithValue((url) async {
+            probed.add(url);
+            if (url.contains('bad')) throw ApiException(503, 'down');
+            return const ServerInfo(
+              name: 'Home',
+              apiVersion: '1.0.0',
+              targetLanguages: ['ja', 'es'],
+              features: ServerFeatures(),
+            );
+          }),
+        ],
+        child: wrap(const OnboardingScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('→'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'bad.example.com');
+    await tester.tap(find.text('Validate & continue'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cannot connect'), findsOneWidget);
+    expect(prefs.getString('server_base_url'), isNull);
+
+    await tester.enterText(find.byType(TextField), '192.168.1.5:8000');
+    await tester.tap(find.text('Validate & continue'));
+    await tester.pumpAndSettle();
+    expect(probed.last, 'http://192.168.1.5:8000/v1');
+    expect(prefs.getString('server_base_url'), 'http://192.168.1.5:8000/v1');
+
+    // 已前進到研究步驟；目標語言依伺服器能力停用不支援者
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not supported by this server'), findsNWidgets(3)); // ko、fr、de
   });
 }

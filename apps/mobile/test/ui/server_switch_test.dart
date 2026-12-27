@@ -160,6 +160,38 @@ void main() {
     expect(prefs.getString('last_sync_at:http://old.example.com/v1'), isNotNull);
   });
 
+  testWidgets('回應不是 Nonlyphony 伺服器（TypeError）→ 顯示錯誤而非卡住', (tester) async {
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(settingsApp(prefs, probe: (url) async => throw TypeError()));
+    await tester.pumpAndSettle();
+    expect(find.text('目前: 尚未設定'), findsOneWidget);
+
+    await tester.tap(find.text('切換伺服器'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'example.com');
+    await tester.tap(find.text('驗證並切換'));
+    await tester.pumpAndSettle();
+    expect(find.text('無法連線或驗證失敗，已保留原本伺服器。'), findsOneWidget);
+    expect(find.text('驗證並切換'), findsOneWidget);
+  });
+
+  test('normalizeServerUrl：補通訊協定與 /v1', () {
+    for (final (input, expected) in [
+      ('https://a.com', 'https://a.com/v1'),
+      (' https://a.com/v1/ ', 'https://a.com/v1'),
+      ('https://a.com/sub/', 'https://a.com/sub/v1'),
+      ('a.com', 'https://a.com/v1'),
+      ('a.com:8443', 'https://a.com:8443/v1'),
+      ('192.168.1.5:8000', 'http://192.168.1.5:8000/v1'),
+      ('localhost:55800', 'http://localhost:55800/v1'),
+      ('', null),
+      ('https://', null),
+      ('ftp://a.com', null),
+    ]) {
+      expect(normalizeServerUrl(input), expected, reason: input);
+    }
+  });
+
   test('unsupportedOf：未記錄能力＝空集合（全部支援）', () {
     expect(unsupportedOf(null), isEmpty);
     expect(unsupportedOf({'ja'}), containsAll(['en', 'ko', 'es', 'fr', 'de']));

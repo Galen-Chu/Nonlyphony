@@ -221,6 +221,19 @@ void main() {
     expect(api.translateRequests.single.sourceLang, 'en'); // sourceLang 預設＝ASR 偵測
   });
 
+  testWidgets('FR-26.AC-4：未設定伺服器 → 顯示提示；設定後消失', (tester) async {
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(_app(prefs, _FakeApi(), _FakeRecorder()));
+    await tester.pumpAndSettle();
+    expect(find.text('尚未設定伺服器，無法翻譯。'), findsOneWidget);
+
+    await prefs.setString('server_base_url', 'https://a.com/v1');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(prefs, _FakeApi(), _FakeRecorder()));
+    await tester.pumpAndSettle();
+    expect(find.text('尚未設定伺服器，無法翻譯。'), findsNothing);
+  });
+
   testWidgets('麥克風未授權 → 提示且不開始錄音', (tester) async {
     final recorder = _FakeRecorder()..granted = false;
     final api = _FakeApi();

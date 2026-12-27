@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/nonlyphony_api.dart';
 import 'settings.dart';
 
+/// 只供本機開發；正式版由使用者在首次設定時輸入（FR-26.AC-4、ADR-018）
 const kDefaultServerBaseUrl = 'http://localhost:55800/v1';
 const kServerBaseUrlKey = 'server_base_url';
 const kServerTargetsKey = 'server_target_languages';
@@ -16,6 +17,30 @@ final apiBaseUrlProvider = Provider<String>((ref) {
   final prefs = ref.watch(sharedPrefsProvider);
   return prefs.getString(kServerBaseUrlKey) ?? kDefaultServerBaseUrl;
 });
+
+/// 使用者是否已設定伺服器（FR-26.AC-4）
+final serverConfiguredProvider = Provider<bool>(
+  (ref) => ref.watch(sharedPrefsProvider).containsKey(kServerBaseUrlKey),
+);
+
+/// 使用者輸入 → API 基底網址；無法解析時回 null。
+///
+/// 補上 `/v1`；沒寫通訊協定時，網域用 https，IP 與 localhost 用 http（區網自架）。
+String? normalizeServerUrl(String input) {
+  var text = input.trim();
+  if (text.isEmpty) return null;
+  if (!text.contains('://')) {
+    final host = Uri.tryParse('http://$text')?.host ?? '';
+    final isLocal = host == 'localhost' || RegExp(r'^\d+(\.\d+){3}$').hasMatch(host);
+    text = '${isLocal ? 'http' : 'https'}://$text';
+  }
+  final uri = Uri.tryParse(text);
+  if (uri == null || uri.host.isEmpty) return null;
+  if (!uri.isScheme('http') && !uri.isScheme('https')) return null;
+  final path = uri.path.replaceFirst(RegExp(r'/+$'), '');
+  final apiPath = path.endsWith('/v1') ? path : '$path/v1';
+  return '${uri.scheme}://${uri.authority}$apiPath';
+}
 
 final apiProvider = Provider<NonlyphonyApi>((ref) {
   return NonlyphonyApi(baseUrl: ref.watch(apiBaseUrlProvider));
@@ -40,6 +65,7 @@ class ServerSwitchController {
     // sharedPrefsProvider 不會因寫入而通知： invalidate 兩個根，
     // apiProvider→tokenProvider 依 watch 關係自動級聯失效
     _ref.invalidate(apiBaseUrlProvider);
+    _ref.invalidate(serverConfiguredProvider);
     _ref.invalidate(serverTargetLanguagesProvider);
   }
 }
