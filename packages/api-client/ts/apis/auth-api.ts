@@ -104,7 +104,7 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 刪除帳號（30 天內完全刪除伺服器端個人資料）
+         * @summary 刪除伺服器端個人資料（FR-01.AC-4，訪客也適用；立即刪除，ADR-020）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -125,6 +125,7 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -172,7 +173,7 @@ export const AuthApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 刪除帳號（30 天內完全刪除伺服器端個人資料）
+         * @summary 刪除伺服器端個人資料（FR-01.AC-4，訪客也適用；立即刪除，ADR-020）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -213,7 +214,7 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 刪除帳號（30 天內完全刪除伺服器端個人資料）
+         * @summary 刪除伺服器端個人資料（FR-01.AC-4，訪客也適用；立即刪除，ADR-020）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -251,7 +252,7 @@ export class AuthApi extends BaseAPI {
 
     /**
      * 
-     * @summary 刪除帳號（30 天內完全刪除伺服器端個人資料）
+     * @summary 刪除伺服器端個人資料（FR-01.AC-4，訪客也適用；立即刪除，ADR-020）
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */

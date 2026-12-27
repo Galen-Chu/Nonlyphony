@@ -68,7 +68,7 @@ Class | Method | HTTP request | Description
 *AdminApi* | [**adminSettingsPut**](docs/AdminApi.md#adminsettingsput) | **PUT** /admin/settings | 更新用量上限、啟用或停用模型實作
 *AuthApi* | [**authAnonymousPost**](docs/AuthApi.md#authanonymouspost) | **POST** /auth/anonymous | 以裝置匿名 ID 取得訪客 Token
 *AuthApi* | [**authLoginPost**](docs/AuthApi.md#authloginpost) | **POST** /auth/login | 登入（FR-01，選用）。訪客 Token 一併送出時，伺服器合併訪客資料
-*AuthApi* | [**meDelete**](docs/AuthApi.md#medelete) | **DELETE** /me | 刪除帳號（30 天內完全刪除伺服器端個人資料）
+*AuthApi* | [**meDelete**](docs/AuthApi.md#medelete) | **DELETE** /me | 刪除伺服器端個人資料（FR-01.AC-4，訪客也適用；立即刪除，ADR-020）
 *CommunityApi* | [**communityContributionsPost**](docs/CommunityApi.md#communitycontributionspost) | **POST** /community/contributions | 貢獻句子到社群句庫（T3.04；CC0——貢獻即以 CC0 1.0 釋出，ADR-014）
 *ExperimentsApi* | [**experimentsAssignmentGet**](docs/ExperimentsApi.md#experimentsassignmentget) | **GET** /experiments/assignment | 取得 A/B 分組（FR-24）。未同意研究參與回傳 204
 *LearningApi* | [**syncPost**](docs/LearningApi.md#syncpost) | **POST** /sync | 同步句卡與複習紀錄（FR-01 登入者；FR-24 A/B 參與者上傳假名化紀錄）

@@ -75,9 +75,10 @@ paths:
   /me:
     delete:
       tags: [auth]
-      summary: 刪除帳號（30 天內完全刪除伺服器端個人資料）
+      summary: 刪除伺服器端個人資料（FR-01.AC-4，訪客也適用；立即刪除，ADR-020）
       responses:
-        '204': { description: 已排程刪除 }
+        '204': { description: 已刪除，原 Token 隨即失效 }
+        '401': { $ref: '#/components/responses/Error' }
 
   /me/languages:
     get:

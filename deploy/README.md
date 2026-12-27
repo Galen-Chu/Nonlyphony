@@ -67,6 +67,8 @@ VITE_API_BASE=https://你的網域/v1 npm run dev   # 或明確指定後端
 
 備份：`docker compose exec postgres pg_dump -U nonlyphony nonlyphony > backup.sql`；還原後重啟即可。
 
+使用者可在 App 刪除自己的伺服器資料（立即生效），但備份檔不會跟著更新：請只保留 30 天內的備份，並避免用舊備份還原已刪除的資料。
+
 ## 7. 更新
 
 ```bash

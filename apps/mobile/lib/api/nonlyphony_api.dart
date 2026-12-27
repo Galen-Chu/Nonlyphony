@@ -360,6 +360,17 @@ class NonlyphonyApi {
     }
   }
 
+  /// FR-01.AC-4：刪除伺服器端個人資料；原 Token 隨即失效
+  Future<void> deleteMe({required String token}) async {
+    final resp = await _client.delete(
+      Uri.parse('$baseUrl/me'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (resp.statusCode != 204) {
+      throw ApiException(resp.statusCode, 'delete account failed');
+    }
+  }
+
   /// FR-24.AC-1：A/B 分組；未同意（204）→ null
   Future<Assignment?> getAssignment({required String token}) async {
     final resp = await _client.get(

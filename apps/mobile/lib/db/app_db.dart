@@ -90,6 +90,12 @@ class AppDb extends _$AppDb {
             ..limit(limit))
           .get();
 
+  /// 永久刪除全部句卡與複習紀錄（設定頁「刪除本機資料」）
+  Future<void> wipe() => transaction(() async {
+        await delete(reviewLogs).go();
+        await delete(cards).go();
+      });
+
   /// 未刪除卡片（S07 句卡庫），依更新時間排序
   Stream<List<Card>> watchActiveCards() =>
       (select(cards)
