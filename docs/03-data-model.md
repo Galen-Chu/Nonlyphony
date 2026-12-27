@@ -56,6 +56,7 @@ erDiagram
 
 ## 刪除與保存期限
 
-- 帳號刪除：伺服器端 `app_user` 標記 `deleted_at`，30 天內實際刪除並串聯刪除個人資料（card、review_log、attempt、report 的 user 關聯）。
+- 刪除伺服器端資料（`DELETE /v1/me`，訪客也適用；ADR-020）：立即刪除 `app_user`，並串聯刪除 user_language、card、review_log、attempt、report、contribution、assignment 與用量。翻譯快取與已公開的 CC0 社群句不連結身分，予以保留。
+- 刪除本機資料：App 設定頁清除句卡、複習紀錄與離線音檔，保留學習設定。
 - 錄音：未同意保存者評分後立即刪除；暫存最長 10 分鐘。
 - A/B 匯出資料只含假名化 ID 與統計欄位。

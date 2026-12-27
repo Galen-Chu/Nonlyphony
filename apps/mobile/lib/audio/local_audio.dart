@@ -44,7 +44,7 @@ class LocalAudioStore {
     await f.writeAsBytes(bytes, flush: true);
   }
 
-  /// 測試輔助：清除全部快取
+  /// 清除全部離線音檔
   Future<void> clear() async {
     final dir = _dir;
     if (dir == null) return;

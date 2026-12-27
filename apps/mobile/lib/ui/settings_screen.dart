@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../state/data_deletion.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
 import 'lang_badge.dart';
@@ -93,6 +94,33 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.researchConsent,
             onChanged: notifier.setResearchConsent,
           ),
+          ListTile(
+            title: Text(l10n.settingsDeleteLocalData),
+            subtitle: Text(l10n.deleteLocalSubtitle),
+            trailing: const Icon(Icons.delete_outline),
+            onTap: () => _confirmDelete(
+              context,
+              title: l10n.settingsDeleteLocalData,
+              body: l10n.deleteLocalConfirm,
+              done: l10n.deleteLocalDone,
+              failed: l10n.deleteLocalFailed,
+              action: ref.read(dataDeletionProvider).clearLocal,
+            ),
+          ),
+          if (ref.watch(serverConfiguredProvider))
+            ListTile(
+              title: Text(l10n.settingsDeleteServerData),
+              subtitle: Text(currentServerLabel(l10n, ref)),
+              trailing: const Icon(Icons.cloud_off_outlined),
+              onTap: () => _confirmDelete(
+                context,
+                title: l10n.settingsDeleteServerData,
+                body: l10n.deleteServerConfirm,
+                done: l10n.deleteServerDone,
+                failed: l10n.deleteServerFailed,
+                action: ref.read(dataDeletionProvider).deleteFromServer,
+              ),
+            ),
           _header(context, l10n.settingsAbout),
           const ListTile(title: Text('Nonlyphony 不只譯'), subtitle: Text('v0.1.0 (phase 0)')),
           ListTile(
@@ -113,6 +141,50 @@ class SettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.xl, Spacing.lg, Spacing.xs),
         child: Text(text, style: Theme.of(context).textTheme.titleMedium),
       );
+
+  /// 刪除無法復原：先確認，再以 SnackBar 告知結果
+  Future<void> _confirmDelete(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required String done,
+    required String failed,
+    required Future<void> Function() action,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(body)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.error,
+              foregroundColor: colors.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.deleteConfirmButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    String message;
+    try {
+      await action();
+      message = done;
+    } on Exception {
+      message = failed;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
 
   /// FR-02.AC-4：底部面板重選目標語言（2–6）；儲存後立即套用於之後的翻譯
   Future<void> _editTargets(

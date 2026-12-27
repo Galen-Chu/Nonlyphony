@@ -1,4 +1,5 @@
-"""POST /v1/auth/anonymous：以裝置匿名 ID 取得訪客 Token（T1.01、FR-01 匿名部分）。"""
+"""POST /v1/auth/anonymous：以裝置匿名 ID 取得訪客 Token（T1.01、FR-01 匿名部分）；
+DELETE /v1/me：刪除伺服器端個人資料（FR-01.AC-4）。"""
 
 from __future__ import annotations
 
@@ -6,11 +7,12 @@ import hashlib
 from typing import Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response, status
 from pydantic import BaseModel, Field
+from sqlalchemy import delete, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from app.api.deps import SessionDep, SettingsDep
+from app.api.deps import CurrentUser, SessionDep, SettingsDep
 from app.core.jwt import create_token
 from app.db import tables
 
@@ -67,3 +69,25 @@ async def anonymous_auth(
         user_id=str(user_id),
         is_guest=True,
     )
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_me(user: CurrentUser, session: SessionDep) -> Response:
+    """立即刪除（ADR-020）；個人資料由外鍵 ON DELETE CASCADE 一併移除。
+
+    翻譯快取與已公開的 CC0 社群句不連結身分，不在刪除範圍。"""
+    user_id = user["user_id"]
+    # 管理員審核過的資料保留，只移除審核者關聯
+    await session.execute(
+        update(tables.community_contribution)
+        .where(tables.community_contribution.c.reviewed_by == user_id)
+        .values(reviewed_by=None)
+    )
+    await session.execute(
+        update(tables.translation_report)
+        .where(tables.translation_report.c.resolved_by == user_id)
+        .values(resolved_by=None)
+    )
+    await session.execute(delete(tables.app_user).where(tables.app_user.c.user_id == user_id))
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

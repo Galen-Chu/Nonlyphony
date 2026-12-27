@@ -17,7 +17,8 @@ and **we never keep your voice recordings**.
 
 | Data | Purpose | Retention |
 | --- | --- | --- |
-| Anonymous device ID (hashed) | Guest identity (no account required) | Removed with account deletion |
+| Anonymous device ID (hashed) | Guest identity (no account required) | Removed when you delete your server data |
+| Pronunciation scores, translation reports, contribution records, daily usage | Running those features and preventing abuse | Linked to the anonymous ID above; removed when you delete your server data |
 | Sentences you type | Translation, romanization, contrast notes, TTS | Results cached on the server, keyed by content hash, not linked to identity |
 | Read-aloud recordings | Pronunciation scoring and pitch comparison | **Deleted immediately after scoring** — we offer no recording storage (decided 2026-12) |
 | Learning records (review schedule, answers) | Spaced repetition | Stored **on your device**; uploaded under a pseudonymous ID only after you opt in to research |
@@ -32,15 +33,17 @@ and **we never keep your voice recordings**.
 
 ## Third parties and transport
 
-- All traffic is TLS-encrypted.
+- Traffic to `https://` servers is TLS-encrypted. The app also allows self-hosted `http://` servers
+  on a local network; that traffic is **not encrypted**, so use it only on networks you trust.
 - Translation / speech synthesis / scoring run on open-source models at the server you
   connect to (official or self-hosted) — no other third-party cloud is involved.
 
 ## Your rights
 
-- **Deletion**: clear local data in the app (cards, review records, offline audio);
-  logged-in accounts can request deletion — server-side personal data is fully removed
-  within 30 days.
+- **Delete local data**: Settings → Privacy → Delete local data (cards, review records, offline audio).
+- **Delete server data**: Settings → Privacy → Delete data on server. Available to guests and
+  effective immediately. Published CC0 community sentences are kept but no longer linked to you;
+  copies in server backups are removed within 30 days.
 - **Access and correction**: view and change your learning settings in the app.
 - **Withdraw research consent**: Settings → Privacy, anytime; no new records are uploaded
   after you opt out.
