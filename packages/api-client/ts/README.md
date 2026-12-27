@@ -84,7 +84,8 @@ Class | Method | HTTP request | Description
 *SettingsApi* | [**meLanguagesPut**](docs/SettingsApi.md#melanguagesput) | **PUT** /me/languages | 更新母語與目標語言（FR-02）
 *TutorApi* | [**tutorAskPost**](docs/TutorApi.md#tutoraskpost) | **POST** /tutor/ask | AI 家教追問（FR-21），以 SSE 串流回答
 *VoiceApi* | [**asrPost**](docs/VoiceApi.md#asrpost) | **POST** /asr | 語音輸入轉文字（FR-05）
-*VoiceApi* | [**variantsVariantIdAudioGet**](docs/VoiceApi.md#variantsvariantidaudioget) | **GET** /variants/{variant_id}/audio | 取得 TTS 音檔（FR-12）。回傳 302 轉址到物件儲存的簽名網址
+*VoiceApi* | [**variantsVariantIdAudioGet**](docs/VoiceApi.md#variantsvariantidaudioget) | **GET** /variants/{variant_id}/audio | 取得 TTS 音檔（FR-12）。回傳 302 轉址到限時簽名的串流網址（Location 為相對路徑）
+*VoiceApi* | [**variantsVariantIdAudioStreamGet**](docs/VoiceApi.md#variantsvariantidaudiostreamget) | **GET** /variants/{variant_id}/audio/stream | 以簽名網址取得 TTS 音檔內容（FR-12）。網址由上一個端點產生，一小時內有效
 *VoiceApi* | [**variantsVariantIdPronunciationPost**](docs/VoiceApi.md#variantsvariantidpronunciationpost) | **POST** /variants/{variant_id}/pronunciation | 跟讀評分（FR-14、FR-15）
 
 

@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     # 儲存
     database_url: str = "postgresql+asyncpg://nonlyphony:nonlyphony@localhost:55433/nonlyphony"
     redis_url: str = "redis://localhost:6379/0"
-    s3_endpoint: str = "http://localhost:9000"
+    s3_endpoint: str = ""  # 留空＝音檔只存記憶體（重啟後重新合成）
     s3_bucket: str = "nonlyphony-audio"
     s3_access_key: str = "minioadmin"
     s3_secret_key: str = "minioadmin"

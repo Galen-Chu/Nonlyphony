@@ -280,7 +280,7 @@ paths:
   /variants/{variant_id}/audio:
     get:
       tags: [voice]
-      summary: 取得 TTS 音檔（FR-12）。回傳 302 轉址到物件儲存的簽名網址
+      summary: 取得 TTS 音檔（FR-12）。回傳 302 轉址到限時簽名的串流網址（Location 為相對路徑）
       parameters:
         - $ref: '#/components/parameters/VariantId'
         - name: speed
@@ -288,6 +288,31 @@ paths:
           schema: { type: number, enum: [0.5, 0.75, 1.0, 1.25, 1.5], default: 1.0 }
       responses:
         '302': { description: 轉址到音檔（audio/mpeg） }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /variants/{variant_id}/audio/stream:
+    get:
+      tags: [voice]
+      summary: 以簽名網址取得 TTS 音檔內容（FR-12）。網址由上一個端點產生，一小時內有效
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/VariantId'
+        - name: speed
+          in: query
+          required: true
+          schema: { type: number, enum: [0.5, 0.75, 1.0, 1.25, 1.5] }
+        - name: expires
+          in: query
+          required: true
+          schema: { type: integer }
+          description: 到期時間（Unix 秒）
+        - name: signature
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: 音檔內容, content: { audio/mpeg: { schema: { type: string, format: binary } } } }
+        '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
 
   /variants/{variant_id}/pronunciation:

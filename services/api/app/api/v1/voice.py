@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 from typing import Annotated, Any
 from uuid import UUID, uuid4
 
@@ -15,10 +17,15 @@ from app.api.deps import (
     AdaptersDep,
     CurrentUser,
     SessionDep,
+    SettingsDep,
     daily_limit_dependency,
 )
 from app.core.errors import ApiError
 from app.db import tables
+from app.services import audio_links
+from app.services.audio_store import AudioStore, AudioStoreError
+
+logger = logging.getLogger("nonlyphony.api")
 
 router = APIRouter(tags=["voice"])
 
@@ -28,6 +35,7 @@ PronounceLimit = Annotated[
 
 ALLOWED_SPEEDS = {0.5, 0.75, 1.0, 1.25, 1.5}
 DEFAULT_VOICE = "default"
+MOCK_KEY_PREFIX = "mock/audio/"
 
 
 class WordScoreOut(BaseModel):
@@ -90,9 +98,10 @@ async def variant_audio(
     user: CurrentUser,
     session: SessionDep,
     adapters: AdaptersDep,
+    settings: SettingsDep,
     speed: float = 1.0,
 ) -> Response:
-    """FR-12：TTS 音檔（302 → 物件儲存簽名網址；同 variant+speed 由快取回傳）。"""
+    """FR-12：TTS 音檔（302 → 限時簽名的串流網址；同 variant+speed 由快取回傳）。"""
     if speed not in ALLOWED_SPEEDS:
         raise ApiError(422, "validation_error", "speed 須為 0.5/0.75/1.0/1.25/1.5。")
     variant = (
@@ -102,34 +111,86 @@ async def variant_audio(
     ).first()
     if variant is None:
         raise ApiError(404, "not_found", "variant 不存在。")
-    store = request.app.state.audio_store
-    audio_row = (
-        await session.execute(
-            select(tables.variant_audio).where(
-                tables.variant_audio.c.variant_id == variant_id,
-                tables.variant_audio.c.speed == speed,
-                tables.variant_audio.c.voice == DEFAULT_VOICE,
-            )
+    store: AudioStore = request.app.state.audio_store
+    object_key = await _audio_object_key(session, variant_id, speed)
+    try:
+        # mock 靜音檔不可在換上真實 TTS 後繼續沿用；物件遺失（換儲存、重啟）也要重新合成
+        reusable = object_key is not None and not (
+            object_key.startswith(MOCK_KEY_PREFIX) and adapters["tts"].is_real()
         )
-    ).first()
-    if audio_row is None:
-        try:
-            audio_bytes, _impl = await adapters["tts"].execute(
-                lambda impl: impl.synthesize(variant.text, variant.lang_code, DEFAULT_VOICE, speed)
-            )
-        except AllImplementationsFailedError as exc:
-            raise ApiError(503, "tts_unavailable", "語音合成暫時無法使用。") from exc
-        object_key = f"audio/{variant_id}/{DEFAULT_VOICE}/{speed}.mp3"
-        store.put(object_key, audio_bytes)
-        await session.execute(
-            pg_insert(tables.variant_audio)
-            .values(variant_id=variant_id, speed=speed, voice=DEFAULT_VOICE, object_key=object_key)
-            .on_conflict_do_nothing()
+        if (
+            object_key is None
+            or not reusable
+            or not await asyncio.to_thread(store.exists, object_key)
+        ):
+            await _synthesize_audio(session, adapters, store, variant, speed)
+    except AudioStoreError as exc:
+        logger.warning("音檔儲存失敗：%s", exc)
+        raise ApiError(503, "audio_storage_unavailable", "音檔暫時無法使用。") from exc
+    location = audio_links.stream_location(variant_id, speed, settings.jwt_secret)
+    return Response(status_code=302, headers={"Location": location})
+
+
+async def _audio_object_key(session: SessionDep, variant_id: UUID, speed: float) -> str | None:
+    key: str | None = await session.scalar(
+        select(tables.variant_audio.c.object_key).where(
+            tables.variant_audio.c.variant_id == variant_id,
+            tables.variant_audio.c.speed == speed,
+            tables.variant_audio.c.voice == DEFAULT_VOICE,
         )
-        await session.commit()
-    else:
-        object_key = audio_row.object_key
-    return Response(status_code=302, headers={"Location": store.presigned_url(object_key)})
+    )
+    return key
+
+
+async def _synthesize_audio(
+    session: SessionDep, adapters: AdaptersDep, store: AudioStore, variant: Any, speed: float
+) -> None:
+    try:
+        audio_bytes, impl = await adapters["tts"].execute(
+            lambda impl: impl.synthesize(variant.text, variant.lang_code, DEFAULT_VOICE, speed)
+        )
+    except AllImplementationsFailedError as exc:
+        raise ApiError(503, "tts_unavailable", "語音合成暫時無法使用。") from exc
+    prefix = MOCK_KEY_PREFIX if impl.startswith("mock-") else "audio/"
+    object_key = f"{prefix}{variant.variant_id}/{DEFAULT_VOICE}/{speed}.mp3"
+    await asyncio.to_thread(store.put, object_key, audio_bytes)
+    await session.execute(
+        pg_insert(tables.variant_audio)
+        .values(
+            variant_id=variant.variant_id, speed=speed, voice=DEFAULT_VOICE, object_key=object_key
+        )
+        .on_conflict_do_update(
+            index_elements=["variant_id", "speed", "voice"], set_={"object_key": object_key}
+        )
+    )
+    await session.commit()
+
+
+@router.get("/variants/{variant_id}/audio/stream")
+async def variant_audio_stream(
+    variant_id: UUID,
+    request: Request,
+    session: SessionDep,
+    settings: SettingsDep,
+    speed: float,
+    expires: int,
+    signature: str,
+) -> Response:
+    """FR-12：以簽名網址取得音檔內容（不需登入標頭；簽名逾時或不符回 403）。"""
+    if not audio_links.is_valid(variant_id, speed, expires, signature, settings.jwt_secret):
+        raise ApiError(403, "invalid_signature", "音檔網址無效或已過期。")
+    object_key = await _audio_object_key(session, variant_id, speed)
+    store: AudioStore = request.app.state.audio_store
+    try:
+        data = await asyncio.to_thread(store.get, object_key) if object_key else None
+    except AudioStoreError as exc:
+        logger.warning("音檔讀取失敗：%s", exc)
+        raise ApiError(503, "audio_storage_unavailable", "音檔暫時無法使用。") from exc
+    if data is None:
+        raise ApiError(404, "not_found", "音檔不存在。")
+    return Response(
+        data, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"}
+    )
 
 
 @router.post("/variants/{variant_id}/pronunciation", response_model=PronunciationResultOut)

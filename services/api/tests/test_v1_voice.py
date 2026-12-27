@@ -107,8 +107,12 @@ def test_tts_302_and_cache(
     )
     assert resp1.status_code == 302
     location = resp1.headers["Location"]
-    assert location.startswith("memory://audio/")
-    assert f"/{variant_id}/" in location
+    assert location.startswith("audio/stream?")  # 相對路徑：反向代理後面也正確
+    stream_url = f"/v1/variants/{variant_id}/{location}"
+    audio = tc.get(stream_url)  # 播放器不帶登入標頭
+    assert audio.status_code == 200
+    assert audio.headers["content-type"] == "audio/mpeg"
+    assert audio.content in store.objects.values()
     keys_after_first = dict(store.objects)
 
     resp2 = tc.get(
@@ -118,7 +122,6 @@ def test_tts_302_and_cache(
         follow_redirects=False,
     )
     assert resp2.status_code == 302
-    assert resp2.headers["Location"] == location
     assert store.objects.keys() == keys_after_first.keys()  # 未重新合成（AC-3）
 
     resp3 = tc.get(
@@ -129,6 +132,82 @@ def test_tts_302_and_cache(
     )
     assert resp3.status_code == 302
     assert store.objects.keys() > keys_after_first.keys()
+
+
+def test_音檔網址簽名不符或過期_403(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    from app.services import audio_links
+
+    tc, _ = client
+    variant_id = make_variant(tc, auth_headers, f"おやすみ {uuid.uuid4().hex[:8]}", "ja")
+    location = tc.get(
+        f"/v1/variants/{variant_id}/audio", headers=auth_headers, follow_redirects=False
+    ).headers["Location"]
+    base = f"/v1/variants/{variant_id}/"
+    assert tc.get(base + location).status_code == 200
+    assert tc.get(base + location.replace("speed=1.0", "speed=0.5")).status_code == 403
+    assert tc.get(base + location + "x").status_code == 403
+
+    secret = tc.app.state.settings.jwt_secret  # type: ignore[attr-defined]
+    vid = uuid.UUID(variant_id)
+    signature = audio_links._signature(vid, 1.0, 1, secret)
+    expired = f"{base}audio/stream?speed=1.0&expires=1&signature={signature}"
+    assert tc.get(expired).status_code == 403
+
+
+def test_物件遺失或換上真實_tts_時重新合成(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    from app.adapters.router import AdapterRouter
+
+    class RealTts:
+        name = "real-tts"
+
+        async def synthesize(self, text: str, lang: str, voice: str, speed: float) -> bytes:
+            return b"real-audio"
+
+    tc, _ = client
+    variant_id = make_variant(tc, auth_headers, f"こんばんは {uuid.uuid4().hex[:8]}", "ja")
+    store = tc.app.state.audio_store  # type: ignore[attr-defined]
+
+    def fetch() -> bytes:
+        resp = tc.get(f"/v1/variants/{variant_id}/audio", headers=auth_headers)  # 跟隨轉址
+        assert resp.status_code == 200
+        return resp.content
+
+    silent = fetch()
+    store.objects.clear()  # 例如記憶體儲存重啟
+    assert fetch() == silent
+
+    adapters = tc.app.state.adapters  # type: ignore[attr-defined]
+    original = adapters["tts"]
+    try:
+        adapters["tts"] = AdapterRouter("tts", [RealTts()], timeout_s=1)
+        assert fetch() == b"real-audio"
+    finally:
+        adapters["tts"] = original
+
+
+def test_音檔儲存故障_503(
+    client: tuple[TestClient, FakeRedis], auth_headers: dict[str, str]
+) -> None:
+    from app.services.audio_store import AudioStoreError, MemoryAudioStore
+
+    class BrokenStore(MemoryAudioStore):
+        def put(self, key: str, data: bytes, content_type: str = "audio/mpeg") -> None:
+            raise AudioStoreError("down")
+
+    tc, _ = client
+    variant_id = make_variant(tc, auth_headers, f"もしもし {uuid.uuid4().hex[:8]}", "ja")
+    original = tc.app.state.audio_store  # type: ignore[attr-defined]
+    try:
+        tc.app.state.audio_store = BrokenStore()  # type: ignore[attr-defined]
+        resp = tc.get(f"/v1/variants/{variant_id}/audio", headers=auth_headers)
+    finally:
+        tc.app.state.audio_store = original  # type: ignore[attr-defined]
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "audio_storage_unavailable"
 
 
 def test_tts_bad_speed_and_404(

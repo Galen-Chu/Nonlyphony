@@ -202,6 +202,15 @@ jobs:
             | python3 -c 'import json,sys; print(json.loads(sys.stdin.read()[5:])["phrase_id"])')
           curl -fsS "http://localhost:55800/v1/phrases/$PHRASE/contrast?langs=ja,en" \
             -H "Authorization: Bearer $TOKEN" | grep -q 'machine_generated'
+          # FR-12：音檔經 S3 儲存並由 API 串流（302 → 簽名網址）
+          VARIANT=$(echo "$SSE" | grep '^data:.*"variant_id"' | sed -n 1p \
+            | python3 -c 'import json,sys; print(json.loads(sys.stdin.read()[5:])["variant_id"])')
+          curl -fsS -L -o audio.mp3 -H "Authorization: Bearer $TOKEN" \
+            "http://localhost:55800/v1/variants/$VARIANT/audio?speed=1.0"
+          test -s audio.mp3
+          IMPL=$(docker compose -f docker-compose.dev.yml exec -T api python -c \
+            'from app.core.settings import get_settings as g; from app.services.audio_store import build_audio_store as b; s=b(g()); print(type(s).__name__, s.exists("mock/audio/'"$VARIANT"'/default/1.0.mp3"))')
+          [ "$IMPL" = "S3AudioStore True" ] || { echo "音檔未寫入 S3：$IMPL"; exit 1; }
       - name: 五個推論服務（mock）健康
         run: |
           for port in 55810 55811 55812 55813 55814; do
@@ -246,6 +255,7 @@ jobs:
           curl -fsS http://localhost:8000/readyz
           curl -fsS http://localhost:8000/v1/server/info | grep -q 'CI Deploy Smoke'
       - name: 訪客 Token → 翻譯 SSE（種子語言與 mock 推論就緒）
+        working-directory: deploy
         run: |
           TOKEN=$(curl -fsS -X POST http://localhost:8000/v1/auth/anonymous \
             -H 'Content-Type: application/json' \
@@ -256,6 +266,15 @@ jobs:
             -d '{"text":"今天天氣很好","targets":["ja","en"]}')
           echo "$SSE" | grep -q 'event: detected'
           echo "$SSE" | grep -q 'event: done'
+          # FR-12：音檔經 S3 儲存並由 API 串流（302 → 簽名網址）
+          VARIANT=$(echo "$SSE" | grep '^data:.*"variant_id"' | sed -n 1p \
+            | python3 -c 'import json,sys; print(json.loads(sys.stdin.read()[5:])["variant_id"])')
+          curl -fsS -L -o audio.mp3 -H "Authorization: Bearer $TOKEN" \
+            "http://localhost:8000/v1/variants/$VARIANT/audio?speed=1.0"
+          test -s audio.mp3
+          IMPL=$(docker compose exec -T api python -c \
+            'from app.core.settings import get_settings as g; from app.services.audio_store import build_audio_store as b; s=b(g()); print(type(s).__name__, s.exists("mock/audio/'"$VARIANT"'/default/1.0.mp3"))')
+          [ "$IMPL" = "S3AudioStore True" ] || { echo "音檔未寫入 S3：$IMPL"; exit 1; }
       - name: 管理碼登入與後台 API 實測（FR-23）
         run: |
           set -e
