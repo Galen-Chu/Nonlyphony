@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const targetLangOrderable = ['en', 'ja', 'ko', 'es', 'fr', 'de'];
 const kMinTargets = 2; // FR-02.AC-3（A/B A 組例外於階段 1 T1.16 處理）
 const kMaxTargets = 6;
+const kDefaultReminderMinute = 20 * 60;
 
 class AppSettings {
   const AppSettings({
@@ -18,6 +19,8 @@ class AppSettings {
     this.showIpa = false,
     this.researchConsent = false,
     this.themeMode = ThemeMode.system,
+    this.reminderEnabled = false,
+    this.reminderMinute = kDefaultReminderMinute,
   });
 
   final bool onboardingComplete;
@@ -28,6 +31,10 @@ class AppSettings {
   final bool showIpa;
   final bool researchConsent;
   final ThemeMode themeMode;
+  final bool reminderEnabled;
+
+  /// 每日提醒時間：當地時間，自午夜起的分鐘數
+  final int reminderMinute;
 
   AppSettings copyWith({
     bool? onboardingComplete,
@@ -36,6 +43,8 @@ class AppSettings {
     bool? showIpa,
     bool? researchConsent,
     ThemeMode? themeMode,
+    bool? reminderEnabled,
+    int? reminderMinute,
   }) =>
       AppSettings(
         onboardingComplete: onboardingComplete ?? this.onboardingComplete,
@@ -44,6 +53,8 @@ class AppSettings {
         showIpa: showIpa ?? this.showIpa,
         researchConsent: researchConsent ?? this.researchConsent,
         themeMode: themeMode ?? this.themeMode,
+        reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+        reminderMinute: reminderMinute ?? this.reminderMinute,
       );
 
   /// FR-02.AC-2：母語為 en 時，en 不出現在目標語言選項
@@ -60,6 +71,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _keyIpa = 'showIpa';
   static const _keyResearch = 'researchConsent';
   static const _keyTheme = 'themeMode';
+  static const _keyReminder = 'reminderEnabled';
+  static const _keyReminderMinute = 'reminderMinute';
 
   SharedPreferences get _prefs => ref.read(sharedPrefsProvider);
 
@@ -73,6 +86,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       showIpa: p.getBool(_keyIpa) ?? false,
       researchConsent: p.getBool(_keyResearch) ?? false,
       themeMode: ThemeMode.values.asNameMap()[p.getString(_keyTheme)] ?? ThemeMode.system,
+      reminderEnabled: p.getBool(_keyReminder) ?? false,
+      reminderMinute: p.getInt(_keyReminderMinute) ?? kDefaultReminderMinute,
     );
   }
 
@@ -118,6 +133,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setThemeMode(ThemeMode mode) async {
     state = state.copyWith(themeMode: mode);
     await _persist((p) => p.setString(_keyTheme, mode.name));
+  }
+
+  Future<void> setReminderEnabled(bool value) async {
+    state = state.copyWith(reminderEnabled: value);
+    await _persist((p) => p.setBool(_keyReminder, value));
+  }
+
+  Future<void> setReminderMinute(int value) async {
+    state = state.copyWith(reminderMinute: value);
+    await _persist((p) => p.setInt(_keyReminderMinute, value));
   }
 }
 

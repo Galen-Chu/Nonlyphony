@@ -140,6 +140,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResearch => 'Participate in learning research';
 
   @override
+  String get settingsReminder => 'Review reminders';
+
+  @override
+  String get reminderHint => 'Once a day, only when cards are due';
+
+  @override
+  String get reminderTime => 'Reminder time';
+
+  @override
+  String get reminderDenied =>
+      'Notifications are off. Turn them on for Nonlyphony in system settings.';
+
+  @override
+  String get reminderTitle => 'Time to review';
+
+  @override
+  String get reminderBody => 'You have cards due. A few minutes is enough.';
+
+  @override
+  String get reminderTestTitle => 'Your learning test is ready';
+
+  @override
+  String get reminderTestBody => 'Open the Review tab to take it.';
+
+  @override
   String get settingsDeleteLocalData => 'Delete local data';
 
   @override

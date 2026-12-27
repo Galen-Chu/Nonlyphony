@@ -9,6 +9,7 @@ import '../app_info.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/data_deletion.dart';
+import '../state/reminders.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
 import '../state/sync.dart';
@@ -66,6 +67,26 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.showIpa,
             onChanged: notifier.setShowIpa,
           ),
+          SwitchListTile(
+            title: Text(l10n.settingsReminder),
+            subtitle: Text(l10n.reminderHint),
+            value: settings.reminderEnabled,
+            onChanged: (value) => _setReminder(context, ref, value),
+          ),
+          if (settings.reminderEnabled)
+            ListTile(
+              title: Text(l10n.reminderTime),
+              trailing: Text(_timeOf(settings.reminderMinute).format(context)),
+              onTap: () async {
+                final picked = await showTimePicker(
+                  context: context,
+                  initialTime: _timeOf(settings.reminderMinute),
+                );
+                if (picked != null) {
+                  await notifier.setReminderMinute(picked.hour * 60 + picked.minute);
+                }
+              },
+            ),
           _header(context, l10n.settingsServer),
           // FR-26.AC-1：輸入自架網址 → 驗證 → 切換（本機句卡保留，AC-3）
           ListTile(
@@ -141,6 +162,28 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  TimeOfDay _timeOf(int minute) => TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+
+  /// 系統未允許通知時維持關閉，並告知去哪裡開啟
+  Future<void> _setReminder(BuildContext context, WidgetRef ref, bool value) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final denied = AppLocalizations.of(context).reminderDenied;
+    final notifier = ref.read(settingsProvider.notifier);
+    if (value) {
+      var granted = false;
+      try {
+        granted = await ref.read(reminderNotificationsProvider).requestPermission();
+      } on Exception {
+        // 平台不支援：與未允許相同處理
+      }
+      if (!granted) {
+        messenger.showSnackBar(SnackBar(content: Text(denied)));
+        return;
+      }
+    }
+    await notifier.setReminderEnabled(value);
   }
 
   Widget _header(BuildContext context, String text) => Padding(

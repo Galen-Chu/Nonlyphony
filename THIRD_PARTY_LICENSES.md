@@ -55,6 +55,9 @@ mock 模式僅使用 fastapi、uvicorn、pydantic。模型模式（GPU）的相�
 | path_provider | BSD-3-Clause | 本機檔案路徑 |
 | intl | BSD-3-Clause | l10n 訊息（由 Flutter SDK 帶入） |
 | flutter_tts | MIT | 裝置端 TTS 合成（FR-27 離線後備，T3.03） |
+| flutter_local_notifications | BSD-3-Clause | 複習提醒（ADR-022） |
+| timezone | BSD-2-Clause | 提醒排程的時間型別（ADR-022） |
+| desugar_jdk_libs | GPL-2.0 with Classpath Exception | Android 建置時的 Java API 相容（flutter_local_notifications 需要） |
 | speech_to_text | BSD-3-Clause | 裝置端語音辨識（FR-27 離線後備，T3.03） |
 | material_ui | BSD-3-Clause | Material 元件庫官方後繼套件（flutter/material.dart 3.47 起凍結；import 遷移 2026-12-15） |
 

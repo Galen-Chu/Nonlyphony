@@ -3,6 +3,7 @@ library;
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../db/app_db.dart';
@@ -35,6 +36,24 @@ class ReviewEngine {
             ..where((c) => c.deleted.equals(false))
             ..orderBy([(c) => OrderingTerm.asc(c.updatedAt)]))
           .get();
+
+  /// 最早到期的時間；沒有句卡時為 null
+  Future<DateTime?> nextDueAt() async {
+    final row = await (_db.select(_db.cards)
+          ..where((c) => c.deleted.equals(false))
+          ..orderBy([(c) => OrderingTerm.asc(c.dueAt)])
+          ..limit(1))
+        .getSingleOrNull();
+    return row?.dueAt;
+  }
+
+  /// T1.18：延遲測驗開放的時間；不是受試者或還沒有句卡時為 null。
+  /// learnedCards 依 updatedAt 升冪；首次學習滿 [days] 天即符合資格（docs/07）
+  Future<DateTime?> delayedTestAt(int days) async {
+    if (days <= 0) return null;
+    final learned = await learnedCards();
+    return learned.isEmpty ? null : learned.first.updatedAt.add(Duration(days: days));
+  }
 
   /// FR-18.AC-1：答題結果更新 stability／difficulty／due_at（＋reps/lapses/state）
   Future<void> grade(String cardId, int rating) async {
@@ -142,3 +161,7 @@ class ReviewEngine {
 final reviewEngineProvider = Provider<ReviewEngine>(
   (ref) => ReviewEngine(ref.watch(appDbProvider)),
 );
+
+/// 伺服器分組時下發的延遲測驗天數；0 = 不是受試者
+int delayedTestDays(SharedPreferences prefs) =>
+    int.tryParse(prefs.getString('delayed_test_days') ?? '') ?? 0;

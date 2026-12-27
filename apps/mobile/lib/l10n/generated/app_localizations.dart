@@ -329,6 +329,54 @@ abstract class AppLocalizations {
   /// **'Participate in learning research'**
   String get settingsResearch;
 
+  /// No description provided for @settingsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Review reminders'**
+  String get settingsReminder;
+
+  /// No description provided for @reminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, only when cards are due'**
+  String get reminderHint;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get reminderTime;
+
+  /// No description provided for @reminderDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. Turn them on for Nonlyphony in system settings.'**
+  String get reminderDenied;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to review'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have cards due. A few minutes is enough.'**
+  String get reminderBody;
+
+  /// No description provided for @reminderTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your learning test is ready'**
+  String get reminderTestTitle;
+
+  /// No description provided for @reminderTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Review tab to take it.'**
+  String get reminderTestBody;
+
   /// No description provided for @settingsDeleteLocalData.
   ///
   /// In en, this message translates to:

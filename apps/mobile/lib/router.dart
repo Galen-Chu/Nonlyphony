@@ -14,13 +14,14 @@ import 'ui/settings_screen.dart';
 import 'ui/translate_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final settings = ref.watch(settingsProvider);
+  // 只看這一項：其他設定變動時重建路由，會把使用者帶回首頁
+  final onboarded = ref.watch(settingsProvider.select((s) => s.onboardingComplete));
   return GoRouter(
     initialLocation: '/onboarding',
     redirect: (context, state) {
       final onOnboarding = state.matchedLocation == '/onboarding';
-      if (!settings.onboardingComplete && !onOnboarding) return '/onboarding';
-      if (settings.onboardingComplete && onOnboarding) return '/translate';
+      if (!onboarded && !onOnboarding) return '/onboarding';
+      if (onboarded && onOnboarding) return '/translate';
       return null;
     },
     routes: [

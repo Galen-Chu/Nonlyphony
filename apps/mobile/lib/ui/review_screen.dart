@@ -9,31 +9,27 @@ import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/review.dart';
 import '../state/settings.dart';
+import 'cards_screen.dart';
 import 'lang_badge.dart';
 import 'review_session_screen.dart';
 
-class _ScreenData {
-  const _ScreenData(this.queue, this.delayedDue);
+class ReviewOverview {
+  const ReviewOverview(this.queue, this.delayedDue);
 
   final List<db.Card> queue;
   final bool delayedDue;
 }
 
-Future<_ScreenData> _load(WidgetRef ref) async {
+/// 句卡有變動（複習、收藏、刪除）時重新計算；跨日由 ReminderHost 在回到前景時更新
+final reviewOverviewProvider = FutureProvider.autoDispose<ReviewOverview>((ref) async {
+  await ref.watch(cardsListProvider.future);
   final engine = ref.read(reviewEngineProvider);
-  final queue = await engine.todayQueue();
-  final prefs = ref.read(sharedPrefsProvider);
-  final days = int.tryParse(prefs.getString('delayed_test_days') ?? '') ?? 0;
-  var delayedDue = false;
-  if (days > 0) {
-    final learned = await engine.learnedCards();
-    if (learned.isNotEmpty) {
-      // learnedCards 依 updatedAt 升冪；首次學習滿 N 天即符合資格（docs/07）
-      delayedDue = DateTime.now().isAfter(learned.first.updatedAt.add(Duration(days: days)));
-    }
-  }
-  return _ScreenData(queue, delayedDue);
-}
+  final delayedAt = await engine.delayedTestAt(delayedTestDays(ref.read(sharedPrefsProvider)));
+  return ReviewOverview(
+    await engine.todayQueue(),
+    delayedAt != null && DateTime.now().isAfter(delayedAt),
+  );
+});
 
 class ReviewScreen extends ConsumerWidget {
   const ReviewScreen({super.key});
@@ -43,13 +39,10 @@ class ReviewScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabReview)),
-      body: FutureBuilder<_ScreenData>(
-        future: _load(ref),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const SizedBox.shrink();
-          }
-          final data = snapshot.data!;
+      body: Builder(
+        builder: (context) {
+          final data = ref.watch(reviewOverviewProvider).value;
+          if (data == null) return const SizedBox.shrink();
           if (data.queue.isEmpty && !data.delayedDue) {
             return Center(child: Text(l10n.reviewEmpty));
           }
