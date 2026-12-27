@@ -18,6 +18,11 @@ import 'package:nonlyphony/ui/results_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeRecorder implements RecorderSink {
+  int discardCalls = 0;
+
+  @override
+  Future<void> discard() async => discardCalls += 1;
+
   bool permission = true;
   int startCalls = 0;
   Recording? next = Recording(path: 'rec.m4a', bytes: Uint8List.fromList([1, 2, 3]));
@@ -209,6 +214,11 @@ void main() {
     await tester.tap(find.text('回放我的錄音'));
     await tester.pumpAndSettle();
     expect(rec.playedFiles, ['rec.m4a']);
+
+    // 離開畫面 → 停止錄音並刪除檔案（ADR-011）
+    expect(rec.discardCalls, 0);
+    await tester.pumpWidget(const SizedBox());
+    expect(rec.discardCalls, 1);
   });
 
   testWidgets('FR-14.AC-5：麥克風未授權 → 引導＋可略過', (tester) async {

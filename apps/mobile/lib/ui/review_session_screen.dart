@@ -1,6 +1,8 @@
 /// 複習作答畫面（T1.15、FR-19）：看母語說目標語、聽音選句、填空。
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,6 +34,9 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   bool? _lastCorrect;
   final _clozeCtrl = TextEditingController();
 
+  /// 用過才有值；dispose 時不能再用 ref
+  RecorderSink? _usedSink;
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +48,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
 
   @override
   void dispose() {
+    unawaited(_usedSink?.discard()); // 錄音途中離開：停止麥克風並刪除錄音檔
     _clozeCtrl.dispose();
     super.dispose();
   }
@@ -83,8 +89,10 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   /// 看母語說目標語：錄音 → 評分（不支援則略過）→ 自評
   Future<void> _recordForSpeak() async {
     final sink = ref.read(recorderSinkProvider);
+    _usedSink = sink;
     if (_recording) {
       final rec = await sink.stop();
+      await sink.discard(); // 內容已讀入記憶體，不留檔案
       if (rec == null) {
         setState(() => _recording = false);
         return;

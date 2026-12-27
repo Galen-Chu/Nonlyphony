@@ -34,7 +34,7 @@ class MockTranslator:
 
 
 class MockLanguageIdentifier:
-    """確定性的文字 LID 啟發法（正式實作於階段 1 選定開源函式庫）。"""
+    """確定性的文字 LID 啟發法（正式實作見 lid_impls，此處為備援）。"""
 
     name = "mock-lid"
 

@@ -19,6 +19,11 @@ import 'package:nonlyphony/ui/translate_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeRecorder implements RecorderSink {
+  int discardCalls = 0;
+
+  @override
+  Future<void> discard() async => discardCalls += 1;
+
   bool granted = true;
   int startCalls = 0;
   int stopCalls = 0;
@@ -194,6 +199,7 @@ void main() {
     expect(recorder.startCalls, 1);
     expect(api.transcribeCalls, [Uint8List.fromList([1, 2, 3, 4])]);
     expect(find.text('Hello world'), findsOneWidget); // 填入輸入框
+    expect(recorder.discardCalls, 1); // 讀入後不留錄音檔（ADR-011）
 
     // 可修改後送出（翻譯鈕已啟用）
     await tester.enterText(find.byType(TextField), 'Hello world edited');
@@ -213,6 +219,19 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '翻譯'));
     await tester.pumpAndSettle();
     expect(api.translateRequests.single.sourceLang, 'en'); // sourceLang 預設＝ASR 偵測
+  });
+
+  testWidgets('FR-26.AC-4：未設定伺服器 → 顯示提示；設定後消失', (tester) async {
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(_app(prefs, _FakeApi(), _FakeRecorder()));
+    await tester.pumpAndSettle();
+    expect(find.text('尚未設定伺服器，無法翻譯。'), findsOneWidget);
+
+    await prefs.setString('server_base_url', 'https://a.com/v1');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(prefs, _FakeApi(), _FakeRecorder()));
+    await tester.pumpAndSettle();
+    expect(find.text('尚未設定伺服器，無法翻譯。'), findsNothing);
   });
 
   testWidgets('麥克風未授權 → 提示且不開始錄音', (tester) async {

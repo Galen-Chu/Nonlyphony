@@ -413,7 +413,7 @@ class NonlyphonyApi {
     }
   }
 
-  /// FR-12：取得 TTS 音檔網址（API 回 302 → 物件儲存簽名網址）
+  /// FR-12：取得 TTS 音檔網址（API 回 302 → 限時簽名網址，可為相對路徑）
   Future<Uri> audioUrl(String variantId, {required double speed, required String token}) async {
     final request = http.Request(
       'GET',
@@ -429,7 +429,7 @@ class NonlyphonyApi {
     if (location == null || location.isEmpty) {
       throw ApiException(resp.statusCode, 'audio url missing location');
     }
-    return Uri.parse(location);
+    return request.url.resolve(location);
   }
 
   /// T2.15（FR-17.AC-3）：下載音檔位元組存本機（離線複習快取）

@@ -11,8 +11,10 @@
 - 首批目標語言：`en` `ja` `ko` `es` `fr` `de`；介面語言：`zh-Hant` `en`。
 - 核心假設需由 A/B 測試驗證（`docs/07-ab-test-plan.md`），埋點與分組是 P0。
 
-**現況（2026-12-15）**：SA 13 節的階段 0–3 全部完成，CI 九 job 全綠
-（`3ef81a8` 結案）。剩餘全為 🧑 人工項（見 `docs/manual-acceptance.md`）：
+**現況（2026-12-27 更正）**：SA 13 節階段 0–3 的 App、API、管理後台與模型轉接層已完成，
+但**真實模型多數尚未接上**：TTS、LLM、發音評分的推論實作未完成，ASR、發音評分
+在 API 端固定用 mock；CI 只驗證 mock 模式。缺口清單見
+`docs/manual-acceptance.md` §0。其餘為 🧑 人工項（同檔）：
 T2.16 上架（規劃在 `docs/launch/`）、T0.11 母語者校對、T2.08 規則複審、
 T3.04 CC0 文案法律確認、實機人工驗收。
 

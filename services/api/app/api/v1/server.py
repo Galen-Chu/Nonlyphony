@@ -8,7 +8,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from app.api.deps import SessionDep, SettingsDep
+from app.api.deps import AdaptersDep, SessionDep, SettingsDep
 from app.db import tables
 
 router = APIRouter(tags=["server"])
@@ -51,7 +51,9 @@ async def _language_rows(session: SessionDep) -> list[Any]:
 
 
 @router.get("/server/info", response_model=ServerInfo)
-async def server_info(session: SessionDep, settings: SettingsDep) -> ServerInfo:
+async def server_info(
+    session: SessionDep, settings: SettingsDep, adapters: AdaptersDep
+) -> ServerInfo:
     from app.services import admin_settings
 
     rows = await _language_rows(session)
@@ -83,6 +85,11 @@ async def server_info(session: SessionDep, settings: SettingsDep) -> ServerInfo:
         if any(v is not None for v in effective.values())
         else None
     )
+
+    def offered(capability: str) -> bool:
+        # 評估模式（mock）全功能可試用；正式模式只宣告已接上真實模型的能力
+        return settings.inference_profile == "mock" or adapters[capability].is_real()
+
     return ServerInfo(
         name=settings.server_name,
         api_version=settings.api_version,
@@ -90,8 +97,8 @@ async def server_info(session: SessionDep, settings: SettingsDep) -> ServerInfo:
         native_languages=natives,
         features={
             "contrast": True,  # P0（T1.07）
-            "tutor": False,  # P1（T2.10）
-            "asr": False,  # P1（T2.04）
+            "tutor": offered("llm"),  # P1（T2.10）
+            "asr": offered("asr"),  # P1（T2.04）
             "pronunciation": [r["lang_code"] for r in rows if r["pronounce_supported"]],
         },
         daily_limits=limits,

@@ -1,6 +1,8 @@
-/// S01 首次設定：母語 → 研究參與 → 目標語言（順序依 ui-spec.md；FR-02、FR-24）。
+/// S01 首次設定：母語 → 伺服器 → 研究參與 → 目標語言
+/// （順序依 ui-spec.md；FR-02、FR-24、FR-26.AC-4）。
 library;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
+import 'server_setup.dart';
 import 'target_picker.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -110,9 +113,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
             Step(
-              title: Text(l10n.onboardingConsentTitle),
+              title: Text(l10n.onboardingServerTitle),
               isActive: _step >= 1,
               state: _step > 1 ? StepState.complete : StepState.indexed,
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.onboardingServerBody),
+                  const SizedBox(height: Spacing.md),
+                  ServerUrlForm(
+                    initialUrl: kDebugMode ? kDefaultServerBaseUrl : '',
+                    submitLabel: l10n.onboardingServerConnect,
+                    failedMessage: l10n.onboardingServerFailed,
+                    dismissLabel: l10n.onboardingServerLater,
+                    onDismiss: _next,
+                    onConnected: (_, _) => _next(),
+                  ),
+                ],
+              ),
+            ),
+            Step(
+              title: Text(l10n.onboardingConsentTitle),
+              isActive: _step >= 2,
+              state: _step > 2 ? StepState.complete : StepState.indexed,
               content: Column(
                 children: [
                   Text(l10n.onboardingConsentBody),
@@ -136,7 +159,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             Step(
               title: Text(l10n.onboardingTargetsTitle),
-              isActive: _step >= 2,
+              isActive: _step >= 3,
               content: TargetPicker(
                 nativeLang: _nativeLang,
                 minLangs: _assignment?.minLangs ?? kMinTargets,

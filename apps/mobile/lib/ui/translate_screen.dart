@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../audio/device_speech.dart';
 import '../audio/recorder.dart';
@@ -15,6 +16,7 @@ import '../state/session.dart';
 import '../state/settings.dart';
 import 'lang_badge.dart';
 import 'results_screen.dart';
+import 'server_setup.dart';
 
 class TranslateScreen extends ConsumerStatefulWidget {
   const TranslateScreen({super.key});
@@ -37,11 +39,19 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   bool _usingDeviceAsr = false;
   String _deviceWords = '';
 
-  RecorderSink get _sink => ref.read(recorderSinkProvider);
+  /// 用過才有值；dispose 時不能再用 ref
+  RecorderSink? _usedSink;
+
+  RecorderSink get _sink {
+    final sink = ref.read(recorderSinkProvider);
+    _usedSink = sink;
+    return sink;
+  }
 
   @override
   void dispose() {
     _timer?.cancel();
+    unawaited(_usedSink?.discard()); // 錄音途中離開：停止麥克風並刪除錄音檔
     _controller.dispose();
     super.dispose();
   }
@@ -118,6 +128,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
       return;
     }
     final recording = await _sink.stop();
+    await _sink.discard(); // 內容已讀入記憶體，不留檔案
     if (!mounted) return;
     if (recording == null) {
       setState(() => _recording = false);
@@ -153,7 +164,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
       ref.read(deviceAsrProvider).stop();
       _usingDeviceAsr = false;
     } else {
-      _sink.stop(); // 取消：丟棄錄音不上傳
+      _sink.discard(); // 取消：丟棄錄音不上傳
     }
     setState(() => _recording = false);
   }
@@ -170,7 +181,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
           // 右上：目前目標語言縮圖（點擊進設定）
           IconButton(
             tooltip: l10n.settingsTargets,
-            onPressed: () => Navigator.of(context).pushNamed('/settings'),
+            onPressed: () => context.go('/settings'),
             icon: Row(children: [for (final code in settings.targets.take(3)) LangBadge(style: langStyleOf(code))]),
           ),
         ],
@@ -180,6 +191,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const ServerMissingBanner(),
             TextField(
               controller: _controller,
               maxLength: maxLength,

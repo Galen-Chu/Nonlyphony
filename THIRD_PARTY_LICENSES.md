@@ -20,6 +20,8 @@
 | jsonschema | MIT | 對比解說 JSON Schema 驗證（FR-09.AC-4） |
 | boto3 | Apache-2.0 | S3 相容物件儲存（TTS 音檔，FR-12） |
 | python-multipart | Apache-2.0 | 跟讀評分 multipart 上傳（FR-14） |
+| py3langid | BSD-3-Clause | 文字語言偵測（FR-04，含內建模型） |
+| numpy | BSD-3-Clause（內含 0BSD、MIT、Zlib、CC0-1.0 元件） | py3langid 的相依套件 |
 
 開發相依：pytest（MIT）、pytest-asyncio（Apache-2.0）、ruff（MIT）、mypy（MIT）、fakeredis（BSD-3-Clause）、types-jsonschema（Apache-2.0）。
 

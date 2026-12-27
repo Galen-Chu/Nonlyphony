@@ -88,6 +88,10 @@ class AdapterRouter[ImplT]:
         """完整實作清單（含被後台停用者，供重新啟用與後台驗證）。"""
         return [getattr(i, "name", str(i)) for i in self._all_impls]
 
+    def is_real(self) -> bool:
+        """目前啟用的實作中是否有真實模型（名稱非 ``mock-`` 開頭）。"""
+        return any(not getattr(i, "name", str(i)).startswith("mock-") for i in self.impls)
+
     def reorder(self, impl_names: Sequence[str]) -> None:
         """FR-23.AC-3：以名稱清單重排並啟用實作（未列入＝停用）。
 
@@ -128,7 +132,7 @@ def build_routers(settings: Any) -> dict[str, AdapterRouter[Any]]:
 
     階段 0：mock 設定檔優先；HTTP 實作對接推論服務容器（T0.06–T0.10）。
     """
-    from app.adapters import http_impls, mock_impls
+    from app.adapters import http_impls, lid_impls, mock_impls
 
     profile = settings.inference_profile
 
@@ -153,7 +157,8 @@ def build_routers(settings: Any) -> dict[str, AdapterRouter[Any]]:
         ),
         "lid": AdapterRouter(
             "lid",
-            [mock_impls.MockLanguageIdentifier()],
+            # 行程內函式庫、不需推論服務，所有模式都用正式實作；規則法為備援
+            [lid_impls.Py3LangIdentifier(), mock_impls.MockLanguageIdentifier()],
             timeout_s=settings.translate_timeout_s,
         ),
         "llm": AdapterRouter(

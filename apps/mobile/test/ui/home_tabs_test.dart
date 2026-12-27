@@ -77,6 +77,17 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
+  testWidgets('翻譯頁右上角語言按鈕 → 設定頁', (tester) async {
+    final prefs = await seededPrefs();
+    await tester.pumpWidget(app(prefs, const Locale('zh')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('目標語言'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('切換伺服器'), findsOneWidget);
+  });
+
   test('深淺主題皆可建構（色碼來自 tokens）', () {
     expect(buildLightTheme().colorScheme.primary, const Color(0xFF3B4CCA));
     expect(buildDarkTheme().colorScheme.primary, const Color(0xFF8C9EFF));

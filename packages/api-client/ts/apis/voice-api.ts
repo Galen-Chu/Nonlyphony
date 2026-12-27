@@ -76,7 +76,7 @@ export const VoiceApiAxiosParamCreator = function (configuration?: Configuration
         },
         /**
          * 
-         * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到物件儲存的簽名網址
+         * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到限時簽名的串流網址（Location 為相對路徑）
          * @param {string} variantId 
          * @param {VariantsVariantIdAudioGetSpeedEnum} [speed] 
          * @param {*} [options] Override http request option.
@@ -107,6 +107,61 @@ export const VoiceApiAxiosParamCreator = function (configuration?: Configuration
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 以簽名網址取得 TTS 音檔內容（FR-12）。網址由上一個端點產生，一小時內有效
+         * @param {string} variantId 
+         * @param {VariantsVariantIdAudioStreamGetSpeedEnum} speed 
+         * @param {number} expires 到期時間（Unix 秒）
+         * @param {string} signature 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        variantsVariantIdAudioStreamGet: async (variantId: string, speed: VariantsVariantIdAudioStreamGetSpeedEnum, expires: number, signature: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'variantId' is not null or undefined
+            assertParamExists('variantsVariantIdAudioStreamGet', 'variantId', variantId)
+            // verify required parameter 'speed' is not null or undefined
+            assertParamExists('variantsVariantIdAudioStreamGet', 'speed', speed)
+            // verify required parameter 'expires' is not null or undefined
+            assertParamExists('variantsVariantIdAudioStreamGet', 'expires', expires)
+            // verify required parameter 'signature' is not null or undefined
+            assertParamExists('variantsVariantIdAudioStreamGet', 'signature', signature)
+            const localVarPath = `/variants/{variant_id}/audio/stream`
+                .replace('{variant_id}', encodeURIComponent(String(variantId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (speed !== undefined) {
+                localVarQueryParameter['speed'] = speed;
+            }
+
+            if (expires !== undefined) {
+                localVarQueryParameter['expires'] = expires;
+            }
+
+            if (signature !== undefined) {
+                localVarQueryParameter['signature'] = signature;
+            }
+
+            localVarHeaderParameter['Accept'] = 'audio/mpeg,application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -194,7 +249,7 @@ export const VoiceApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到物件儲存的簽名網址
+         * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到限時簽名的串流網址（Location 為相對路徑）
          * @param {string} variantId 
          * @param {VariantsVariantIdAudioGetSpeedEnum} [speed] 
          * @param {*} [options] Override http request option.
@@ -204,6 +259,22 @@ export const VoiceApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.variantsVariantIdAudioGet(variantId, speed, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['VoiceApi.variantsVariantIdAudioGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 以簽名網址取得 TTS 音檔內容（FR-12）。網址由上一個端點產生，一小時內有效
+         * @param {string} variantId 
+         * @param {VariantsVariantIdAudioStreamGetSpeedEnum} speed 
+         * @param {number} expires 到期時間（Unix 秒）
+         * @param {string} signature 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async variantsVariantIdAudioStreamGet(variantId: string, speed: VariantsVariantIdAudioStreamGetSpeedEnum, expires: number, signature: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.variantsVariantIdAudioStreamGet(variantId, speed, expires, signature, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['VoiceApi.variantsVariantIdAudioStreamGet']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -242,7 +313,7 @@ export const VoiceApiFactory = function (configuration?: Configuration, basePath
         },
         /**
          * 
-         * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到物件儲存的簽名網址
+         * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到限時簽名的串流網址（Location 為相對路徑）
          * @param {string} variantId 
          * @param {VariantsVariantIdAudioGetSpeedEnum} [speed] 
          * @param {*} [options] Override http request option.
@@ -250,6 +321,19 @@ export const VoiceApiFactory = function (configuration?: Configuration, basePath
          */
         variantsVariantIdAudioGet(variantId: string, speed?: VariantsVariantIdAudioGetSpeedEnum, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.variantsVariantIdAudioGet(variantId, speed, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 以簽名網址取得 TTS 音檔內容（FR-12）。網址由上一個端點產生，一小時內有效
+         * @param {string} variantId 
+         * @param {VariantsVariantIdAudioStreamGetSpeedEnum} speed 
+         * @param {number} expires 到期時間（Unix 秒）
+         * @param {string} signature 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        variantsVariantIdAudioStreamGet(variantId: string, speed: VariantsVariantIdAudioStreamGetSpeedEnum, expires: number, signature: string, options?: RawAxiosRequestConfig): AxiosPromise<File> {
+            return localVarFp.variantsVariantIdAudioStreamGet(variantId, speed, expires, signature, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -283,7 +367,7 @@ export class VoiceApi extends BaseAPI {
 
     /**
      * 
-     * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到物件儲存的簽名網址
+     * @summary 取得 TTS 音檔（FR-12）。回傳 302 轉址到限時簽名的串流網址（Location 為相對路徑）
      * @param {string} variantId 
      * @param {VariantsVariantIdAudioGetSpeedEnum} [speed] 
      * @param {*} [options] Override http request option.
@@ -291,6 +375,20 @@ export class VoiceApi extends BaseAPI {
      */
     public variantsVariantIdAudioGet(variantId: string, speed?: VariantsVariantIdAudioGetSpeedEnum, options?: RawAxiosRequestConfig) {
         return VoiceApiFp(this.configuration).variantsVariantIdAudioGet(variantId, speed, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 以簽名網址取得 TTS 音檔內容（FR-12）。網址由上一個端點產生，一小時內有效
+     * @param {string} variantId 
+     * @param {VariantsVariantIdAudioStreamGetSpeedEnum} speed 
+     * @param {number} expires 到期時間（Unix 秒）
+     * @param {string} signature 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public variantsVariantIdAudioStreamGet(variantId: string, speed: VariantsVariantIdAudioStreamGetSpeedEnum, expires: number, signature: string, options?: RawAxiosRequestConfig) {
+        return VoiceApiFp(this.configuration).variantsVariantIdAudioStreamGet(variantId, speed, expires, signature, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -315,3 +413,11 @@ export const VariantsVariantIdAudioGetSpeedEnum = {
     NUMBER_1_DOT_5: 1.5,
 } as const;
 export type VariantsVariantIdAudioGetSpeedEnum = typeof VariantsVariantIdAudioGetSpeedEnum[keyof typeof VariantsVariantIdAudioGetSpeedEnum];
+export const VariantsVariantIdAudioStreamGetSpeedEnum = {
+    NUMBER_0_DOT_5: 0.5,
+    NUMBER_0_DOT_75: 0.75,
+    NUMBER_1_DOT_0: 1.0,
+    NUMBER_1_DOT_25: 1.25,
+    NUMBER_1_DOT_5: 1.5,
+} as const;
+export type VariantsVariantIdAudioStreamGetSpeedEnum = typeof VariantsVariantIdAudioStreamGetSpeedEnum[keyof typeof VariantsVariantIdAudioStreamGetSpeedEnum];

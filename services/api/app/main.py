@@ -47,6 +47,7 @@ async def apply_persisted_admin_settings(app: FastAPI) -> None:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    settings.ensure_safe_secrets()
 
     from collections.abc import AsyncIterator
     from contextlib import asynccontextmanager
@@ -71,9 +72,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     redis = Redis.from_url(settings.redis_url)
     app.state.redis = redis
     deps.set_redis_singleton(redis)
-    from app.services.audio_store import MemoryAudioStore
+    from app.services.audio_store import build_audio_store
 
-    app.state.audio_store = MemoryAudioStore()  # S3 實作於部署時替換（T1.20）
+    app.state.audio_store = build_audio_store(settings)
 
     @app.get("/healthz", tags=["infra"])
     async def healthz() -> dict[str, str]:

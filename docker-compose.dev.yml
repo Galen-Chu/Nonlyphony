@@ -69,6 +69,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+      s3:
+        condition: service_started
     networks: [public, internal]
 
   translate:
