@@ -711,6 +711,7 @@ class DailyLimitsIn(BaseModel):
     translations: int | None = Field(default=None, ge=0)
     pronunciation_checks: int | None = Field(default=None, ge=0)
     tutor_questions: int | None = Field(default=None, ge=0)
+    voice_inputs: int | None = Field(default=None, ge=0)
 
 
 class AdminSettingsModel(BaseModel):
@@ -738,13 +739,8 @@ async def get_admin_settings(
     request: Request, user: CurrentUser, session: SessionDep, settings: SettingsDep
 ) -> dict[str, Any]:
     _require_system(user)
-    overrides = await admin_settings.get_daily_limits(session)
-    effective = {
-        cap: (overrides[cap] if overrides is not None else getattr(settings, attr))
-        for cap, attr in admin_settings.LIMIT_ATTRS.items()
-    }
     return {
-        "daily_limits": effective,
+        "daily_limits": await admin_settings.effective_limits(session, settings),
         "implementations": _active_implementations(request.app.state.adapters),
     }
 
@@ -782,13 +778,8 @@ async def put_admin_settings(
         await admin_settings.put_implementations(session, body.implementations)
         admin_settings.apply_implementations(adapters, body.implementations)
 
-    effective = await admin_settings.get_daily_limits(session)
     return {
-        "daily_limits": (
-            effective
-            if effective is not None
-            else {cap: getattr(settings, attr) for cap, attr in admin_settings.LIMIT_ATTRS.items()}
-        ),
+        "daily_limits": await admin_settings.effective_limits(session, settings),
         "implementations": _active_implementations(adapters),
     }
 

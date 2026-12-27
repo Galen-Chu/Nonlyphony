@@ -21,6 +21,7 @@ from app.adapters.router import build_routers
 from app.api import deps
 from app.api.v1 import admin, auth, community, experiments, learning, phrases, server, tutor, voice
 from app.api.v1 import settings as settings_api
+from app.core.body_limit import BodyLimitMiddleware
 from app.core.errors import error_body, install_error_handlers
 from app.core.settings import Settings, get_settings
 
@@ -64,6 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=_lifespan,
     )
     install_error_handlers(app)
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_request_mb * 1024 * 1024)
 
     app.state.settings = settings
     app.state.engine = create_async_engine(settings.database_url, pool_pre_ping=True)

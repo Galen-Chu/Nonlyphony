@@ -23,7 +23,9 @@ GENERATOR := docker run --rm -v $(CURDIR):/local $(GENERATOR_IMAGE)
 
 ## api-setup：建立後端虛擬環境並安裝相依
 api-setup:
-	cd $(API_DIR) && python -m venv .venv && $(VENV_PY) -m pip install -U pip && $(VENV_PY) -m pip install -e ".[dev]"
+	python -m venv $(API_DIR)/.venv
+	$(VENV_PY) -m pip install --require-hashes -r $(API_DIR)/requirements-dev.lock
+	$(VENV_PY) -m pip install --no-deps -e $(API_DIR)
 
 ## dev：本機一鍵環境（api、postgres、redis、minio、推論服務 mock 模式）
 dev:

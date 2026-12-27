@@ -30,15 +30,21 @@ class ConsentRequest(BaseModel):
 @router.get("/me/languages", response_model=LanguageSettings)
 async def get_languages(user: CurrentUser, session: SessionDep) -> LanguageSettings:
     rows = (
-        await session.execute(
-            select(tables.user_language)
-            .where(
-                tables.user_language.c.user_id == user["user_id"],
-                tables.user_language.c.active.is_(True),
+        (
+            await session.execute(
+                select(tables.user_language)
+                .where(
+                    tables.user_language.c.user_id == user["user_id"],
+                    tables.user_language.c.active.is_(True),
+                )
+                .order_by(tables.user_language.c.position)
             )
-            .order_by(tables.user_language.c.position)
         )
-    ).mappings()
+        .mappings()
+        .all()
+    )
+    if not rows:
+        raise ApiError(404, "languages_not_set", "尚未設定目標語言。")
     return LanguageSettings(
         native_lang=user["native_lang"],
         targets=[r["lang_code"] for r in rows],

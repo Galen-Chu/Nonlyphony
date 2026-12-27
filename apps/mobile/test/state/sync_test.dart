@@ -14,6 +14,9 @@ import 'package:nonlyphony/state/sync.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeApi implements NonlyphonyApi {
+  final consentCalls = <bool>[];
+  bool? serverConsent = true;
+  bool offline = false;
   final syncCalls = <({DateTime? since, List<Map<String, dynamic>> cards, List<Map<String, dynamic>> logs})>[];
 
   @override
@@ -23,8 +26,16 @@ class _FakeApi implements NonlyphonyApi {
     required List<Map<String, dynamic>> logs,
     required String token,
   }) async {
+    if (serverConsent != true) throw ApiException(403, 'no consent');
     syncCalls.add((since: since, cards: cards, logs: logs));
     return SyncResult(serverTime: DateTime.parse('2026-12-10T12:00:00Z'));
+  }
+
+  @override
+  Future<void> putConsent({required bool research, required String token}) async {
+    if (offline) throw ApiException(503, 'offline');
+    consentCalls.add(research);
+    serverConsent = research;
   }
 
   @override
@@ -43,6 +54,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'onboardingComplete': true,
       'researchConsent': true,
+      kServerBaseUrlKey: kDefaultServerBaseUrl,
     });
     prefs = await SharedPreferences.getInstance();
     container = ProviderContainer(overrides: [
@@ -117,5 +129,33 @@ void main() {
     ]);
     await container.read(syncServiceProvider).run();
     expect(api.syncCalls, isEmpty);
+  });
+
+  test('伺服器沒有同意紀錄 → 補送後重試，紀錄不遺失', () async {
+    api.serverConsent = null;
+    await seed();
+    await container.read(syncServiceProvider).run();
+    expect(api.consentCalls, [true]);
+    expect(api.syncCalls.single.cards, hasLength(1));
+  });
+
+  test('離線時撤回 → 之後補送一次，且不再上傳', () async {
+    final sync = container.read(syncServiceProvider);
+    api.offline = true;
+    await container.read(settingsProvider.notifier).setResearchConsent(false);
+    await sync.pushConsent();
+    expect(api.serverConsent, isTrue);
+
+    api.offline = false;
+    await sync.run();
+    await sync.run();
+    expect(api.consentCalls, [false]);
+    expect(api.syncCalls, isEmpty);
+  });
+
+  test('從未同意者不會為此連線伺服器', () async {
+    await container.read(settingsProvider.notifier).setResearchConsent(false);
+    await container.read(syncServiceProvider).run();
+    expect(api.consentCalls, isEmpty);
   });
 }

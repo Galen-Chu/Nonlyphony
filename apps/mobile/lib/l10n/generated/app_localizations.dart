@@ -149,6 +149,54 @@ abstract class AppLocalizations {
   /// **'English'**
   String get nativeLangEn;
 
+  /// No description provided for @onboardingServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a server'**
+  String get onboardingServerTitle;
+
+  /// No description provided for @onboardingServerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nonlyphony needs a self-hosted server to translate. Enter the URL from your server admin.'**
+  String get onboardingServerBody;
+
+  /// No description provided for @onboardingServerConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate & continue'**
+  String get onboardingServerConnect;
+
+  /// No description provided for @onboardingServerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot connect. Check the URL and that the server is running.'**
+  String get onboardingServerFailed;
+
+  /// No description provided for @onboardingServerLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up later'**
+  String get onboardingServerLater;
+
+  /// No description provided for @serverNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get serverNotSet;
+
+  /// No description provided for @serverMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No server set up yet, so translation is unavailable.'**
+  String get serverMissing;
+
+  /// No description provided for @serverSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get serverSetUp;
+
   /// No description provided for @onboardingConsentTitle.
   ///
   /// In en, this message translates to:
@@ -286,6 +334,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete local data'**
   String get settingsDeleteLocalData;
+
+  /// No description provided for @settingsDeleteServerData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete data on server'**
+  String get settingsDeleteServerData;
+
+  /// No description provided for @deleteLocalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards, review records and offline audio'**
+  String get deleteLocalSubtitle;
+
+  /// No description provided for @deleteLocalConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'All cards, review records and offline audio on this device will be deleted. This can\'t be undone. Your learning settings are kept, and data already uploaded to the server is not affected.'**
+  String get deleteLocalConfirm;
+
+  /// No description provided for @deleteLocalDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Local data deleted'**
+  String get deleteLocalDone;
+
+  /// No description provided for @deleteLocalFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion didn\'t finish. Please try again.'**
+  String get deleteLocalFailed;
+
+  /// No description provided for @deleteServerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything linked to you on the current server (guest identity, language settings, pronunciation scores, uploaded review records, translation reports and contribution records) will be deleted immediately. This can\'t be undone, and you will leave the learning research.\n\nPublished community sentences are kept but no longer linked to you. Cards on this device are not affected.'**
+  String get deleteServerConfirm;
+
+  /// No description provided for @deleteServerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Server data deleted'**
+  String get deleteServerDone;
+
+  /// No description provided for @deleteServerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete. Check your connection to the server and try again.'**
+  String get deleteServerFailed;
+
+  /// No description provided for @deleteConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteConfirmButton;
 
   /// No description provided for @settingsAbout.
   ///

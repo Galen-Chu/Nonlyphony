@@ -27,11 +27,13 @@ class DataDeletion {
     _ref.invalidate(tokenProvider);
     final api = _ref.read(apiProvider);
     final syncKey = '$kLastSyncKey:${_ref.read(apiBaseUrlProvider)}';
+    final consentKey = '$kConsentSentKey:${_ref.read(apiBaseUrlProvider)}';
     await api.deleteMe(token: await _ref.read(tokenProvider.future));
 
     // 關閉研究參與，否則下次複習又會把紀錄傳上去
     await _ref.read(settingsProvider.notifier).setResearchConsent(false);
     await _ref.read(sharedPrefsProvider).remove(syncKey);
+    await _ref.read(sharedPrefsProvider).remove(consentKey);
     // 原 Token 已失效；之後使用時會以新的訪客身分連線
     _ref.invalidate(apiProvider);
     _ref.invalidate(tokenProvider);

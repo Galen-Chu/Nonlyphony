@@ -85,10 +85,8 @@ make seed           # 匯入 data/seed/
     `ruff format --check`，手動跑 ruff check 最容易漏掉它。
   - **門檻命令絕不可管過 `tail`/`head`**——pipe 會吃掉非零退出碼（「1 unsafe fix
     available」實為 Found 1 error）。一律 `; echo EXIT=$?` 明確確認。
-  - CI 的 ruff 版本隨 PyPI 最新浮動（新版本會新增判定）；本地與 CI 不一致時，
-    以容器重現 CI 環境：`docker run --rm -v <repo>:/repo -w /repo/services/api
-    python:3.12-slim` 內 `pip install -e ".[dev]"` 後逐項跑（Git Bash 要
-    `MSYS_NO_PATHCONV=1`）。
+  - 後端套件版本由 `services/api/requirements*.lock` 固定，CI、容器與 `make api-setup` 都用它；
+    更新方式見 `services/api/README.md`。本地與 CI 不一致時，先以 `make api-setup` 重裝。
 
 ## 7. 必須停下來問人類的情況
 

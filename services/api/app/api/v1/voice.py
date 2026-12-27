@@ -29,9 +29,9 @@ logger = logging.getLogger("nonlyphony.api")
 
 router = APIRouter(tags=["voice"])
 
-PronounceLimit = Annotated[
-    None, Depends(daily_limit_dependency("pronunciation_checks", "daily_limit_pronunciation"))
-]
+PronounceLimit = Annotated[None, Depends(daily_limit_dependency("pronunciation_checks"))]
+
+VoiceInputLimit = Annotated[None, Depends(daily_limit_dependency("voice_inputs"))]
 
 ALLOWED_SPEEDS = {0.5, 0.75, 1.0, 1.25, 1.5}
 DEFAULT_VOICE = "default"
@@ -56,6 +56,7 @@ async def asr(
     user: CurrentUser,
     adapters: AdaptersDep,
     audio: UploadFile = File(...),
+    _: VoiceInputLimit = None,
 ) -> AsrResultOut:
     """FR-05：語音輸入轉文字（AC-2 偵測語言；錄音不落盤、即用即棄）。"""
     audio_bytes = await audio.read()

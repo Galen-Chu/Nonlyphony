@@ -22,7 +22,7 @@ tests/             # pytest（含 db 標記的整合測試）
 
 ```bash
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install --require-hashes -r requirements-dev.lock && pip install --no-deps -e .
 
 pytest                      # 單元測試
 DATABASE_URL_TEST=postgresql+psycopg://nonlyphony:nonlyphony@localhost:55433/nonlyphony pytest
@@ -37,3 +37,16 @@ mypy app
 - `AdapterRouter`：依設定順序嘗試實作、逾時切換（NFR-05）；逾時值在 `app/core/settings.py`。
 - 開發環境 `INFERENCE_PROFILE=mock` 使用 mock 實作；`cpu|gpu` 改走 HTTP 實作呼叫
   `services/inference/*` 容器（服務位址目前固定為 compose 服務名，階段 1 隨 T1.04 上設定化）。
+
+## 更新相依套件
+
+版本固定在 `requirements.lock`（正式）與 `requirements-dev.lock`（含測試工具），含雜湊驗證。
+修改 `pyproject.toml` 後，或要更新套件時（加上 `--upgrade`），依序執行：
+
+```bash
+uv pip compile pyproject.toml --universal --python-version 3.12 --generate-hashes --no-header -o requirements.lock
+```
+
+```bash
+uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 --generate-hashes --no-header -c requirements.lock -o requirements-dev.lock
+```

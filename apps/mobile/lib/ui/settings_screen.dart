@@ -5,11 +5,13 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../app_info.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/data_deletion.dart';
 import '../state/session.dart';
 import '../state/settings.dart';
+import '../state/sync.dart';
 import 'lang_badge.dart';
 import 'server_setup.dart';
 import 'stats_screen.dart';
@@ -92,7 +94,11 @@ class SettingsScreen extends ConsumerWidget {
           SwitchListTile(
             title: Text(l10n.settingsResearch),
             value: settings.researchConsent,
-            onChanged: notifier.setResearchConsent,
+            onChanged: (value) async {
+              final sync = ref.read(syncServiceProvider);
+              await notifier.setResearchConsent(value);
+              await sync.pushConsent();
+            },
           ),
           ListTile(
             title: Text(l10n.settingsDeleteLocalData),
@@ -122,7 +128,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           _header(context, l10n.settingsAbout),
-          const ListTile(title: Text('Nonlyphony 不只譯'), subtitle: Text('v0.1.0 (phase 0)')),
+          const ListTile(title: Text('Nonlyphony 不只譯'), subtitle: Text('v$kAppVersion')),
           ListTile(
             title: Text(l10n.settingsLicenses),
             onTap: () => showLicensePage(

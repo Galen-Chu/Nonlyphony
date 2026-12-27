@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "dev-secret"
@@ -48,6 +49,25 @@ class Settings(BaseSettings):
     daily_limit_translations: int | None = None
     daily_limit_pronunciation: int | None = None
     daily_limit_tutor: int | None = None
+    daily_limit_voice: int | None = None  # 語音輸入
+    # 每個 IP 每日可建立的新訪客數；留空＝不限（反向代理後方須先設 FORWARDED_ALLOW_IPS）
+    daily_limit_new_guests_per_ip: int | None = None
+
+    # 單一請求內容上限（錄音 ≤15 秒約數百 KB；同步紀錄可能達數 MB）
+    max_request_mb: int = 10
+
+    @field_validator(
+        "daily_limit_translations",
+        "daily_limit_pronunciation",
+        "daily_limit_tutor",
+        "daily_limit_voice",
+        "daily_limit_new_guests_per_ip",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_unlimited(cls, value: object) -> object:
+        """.env 範本以留空表示不設限；環境變數會是空字串而非 None。"""
+        return None if isinstance(value, str) and not value.strip() else value
 
     # 管理後台登入碼（FR-23；未設定＝停用管理碼登入）
     admin_code: str | None = None

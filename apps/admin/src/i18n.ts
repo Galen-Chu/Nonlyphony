@@ -63,6 +63,7 @@ const DICT: Dict = {
   translations: ["翻譯", "Translations"],
   pronunciationChecks: ["發音評分", "Pronunciation checks"],
   tutorQuestions: ["家教提問", "Tutor questions"],
+  voiceInputs: ["語音輸入", "Voice inputs"],
   implementations: ["模型實作（勾選＝啟用）", "Model implementations (checked = enabled)"],
   health: ["服務健康狀態", "Service health"],
   capability: ["能力", "Capability"],

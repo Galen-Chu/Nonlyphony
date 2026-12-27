@@ -37,6 +37,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nativeLangEn => 'English';
 
   @override
+  String get onboardingServerTitle => '連接伺服器';
+
+  @override
+  String get onboardingServerBody => 'Nonlyphony 需要連到自架伺服器才能翻譯。請輸入管理者提供的網址。';
+
+  @override
+  String get onboardingServerConnect => '驗證並繼續';
+
+  @override
+  String get onboardingServerFailed => '無法連線。請確認網址正確，且伺服器已啟動。';
+
+  @override
+  String get onboardingServerLater => '稍後設定';
+
+  @override
+  String get serverNotSet => '尚未設定';
+
+  @override
+  String get serverMissing => '尚未設定伺服器，無法翻譯。';
+
+  @override
+  String get serverSetUp => '設定';
+
+  @override
   String get onboardingConsentTitle => '學習研究（選填）';
 
   @override
@@ -112,6 +136,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteLocalData => '刪除本機資料';
+
+  @override
+  String get settingsDeleteServerData => '刪除伺服器上的資料';
+
+  @override
+  String get deleteLocalSubtitle => '句卡、複習紀錄與離線音檔';
+
+  @override
+  String get deleteLocalConfirm =>
+      '這支裝置上的所有句卡、複習紀錄與離線音檔都會刪除，無法復原。學習設定會保留，已上傳到伺服器的資料不受影響。';
+
+  @override
+  String get deleteLocalDone => '已刪除本機資料';
+
+  @override
+  String get deleteLocalFailed => '刪除未完成，請再試一次';
+
+  @override
+  String get deleteServerConfirm =>
+      '目前伺服器上與你有關的資料（訪客身分、語言設定、發音分數、已上傳的複習紀錄、翻譯回報與投稿紀錄）會立即刪除，無法復原，並停止參與學習研究。\n\n已公開的社群句子會保留，但不再連結到你。這支裝置上的句卡不受影響。';
+
+  @override
+  String get deleteServerDone => '已刪除伺服器上的資料';
+
+  @override
+  String get deleteServerFailed => '無法刪除，請確認已連上伺服器後再試';
+
+  @override
+  String get deleteConfirmButton => '刪除';
 
   @override
   String get settingsAbout => '關於';
